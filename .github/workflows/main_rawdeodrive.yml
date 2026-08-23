@@ -36,6 +36,14 @@ jobs:
           cp -r .next/static build-output/.next/static
           cp -r public build-output/public
           cp -r prisma build-output/prisma
+          cat << 'EOF' > build-output/startup.sh
+          #!/bin/sh
+          export HOSTNAME="0.0.0.0"
+          export PORT="${PORT:-8080}"
+          echo "Starting RAWdeoDRIVE standalone server on $HOSTNAME:$PORT..."
+          exec node server.js
+          EOF
+          chmod +x build-output/startup.sh
 
       - name: Upload standalone artifact for deployment
         uses: actions/upload-artifact@v4
