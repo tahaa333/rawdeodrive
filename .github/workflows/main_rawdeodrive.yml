@@ -37,6 +37,7 @@ jobs:
           cp -r prisma release/ 2>/dev/null || true
           cp package.json release/
           cp next.config.mjs release/
+          cp server.js release/
 
       - name: Upload artifact for deployment
         uses: actions/upload-artifact@v4
