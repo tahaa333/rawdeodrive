@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import { loadStripe, StripeElementsOptions } from '@stripe/stripe-js';
@@ -242,6 +242,11 @@ export default function StripeElementsCheckout(props: StripeCheckoutFormProps) {
 
   const options: StripeElementsOptions = {
     clientSecret: props.clientSecret,
+    fonts: [
+      {
+        cssSrc: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cinzel:wght@600;700&display=swap',
+      },
+    ],
     appearance: {
       theme: 'night',
       variables: {
@@ -249,8 +254,12 @@ export default function StripeElementsCheckout(props: StripeCheckoutFormProps) {
         colorBackground: '#09090B',
         colorText: '#FFFFFF',
         colorDanger: '#EF4444',
-        fontFamily: 'inherit',
-        borderRadius: '4px',
+        colorTextSecondary: '#A1A1AA',
+        colorTextPlaceholder: '#52525B',
+        fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+        fontSizeBase: '13px',
+        fontWeightNormal: '400',
+        borderRadius: '6px',
         spacingUnit: '4px',
       },
       rules: {
@@ -258,17 +267,56 @@ export default function StripeElementsCheckout(props: StripeCheckoutFormProps) {
           border: '1px solid #27272A',
           backgroundColor: '#09090B',
           color: '#FFFFFF',
+          fontSize: '13px',
+          padding: '12px 14px',
+          boxShadow: 'none',
+          transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
         },
         '.Input:focus': {
           border: '1px solid #D4AF37',
-          boxShadow: '0 0 10px rgba(212, 175, 55, 0.2)',
+          boxShadow: '0 0 12px rgba(212, 175, 55, 0.25)',
         },
         '.Label': {
-          color: '#A1A1AA',
+          color: '#D4AF37',
           fontSize: '11px',
           textTransform: 'uppercase',
-          letterSpacing: '0.05em',
+          letterSpacing: '0.08em',
+          fontWeight: '700',
+          marginBottom: '6px',
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        },
+        '.Tab': {
+          border: '1px solid #27272A',
+          backgroundColor: '#0C0C0E',
+          color: '#A1A1AA',
+          fontSize: '12px',
           fontWeight: '600',
+          letterSpacing: '0.05em',
+          textTransform: 'uppercase',
+          padding: '12px 16px',
+          transition: 'all 0.2s ease',
+        },
+        '.Tab--selected': {
+          border: '1px solid #D4AF37',
+          backgroundColor: '#1C1917',
+          color: '#D4AF37',
+          boxShadow: '0 0 12px rgba(212, 175, 55, 0.2)',
+        },
+        '.Tab:hover': {
+          border: '1px solid #52525B',
+          color: '#FFFFFF',
+        },
+        '.TabIcon--selected': {
+          color: '#D4AF37',
+        },
+        '.Block': {
+          backgroundColor: '#09090B',
+          borderColor: '#27272A',
+          borderRadius: '6px',
+        },
+        '.TermsText': {
+          color: '#71717A',
+          fontSize: '11px',
         },
       },
     },
