@@ -29,15 +29,19 @@ jobs:
           npm ci --legacy-peer-deps || npm install
           npx prisma generate
           npm run build
-          cp -r public .next/standalone/public
-          cp -r .next/static .next/standalone/.next/static
-          cp -r prisma .next/standalone/prisma
+          mkdir -p build-output
+          cp -r .next/standalone/* build-output/
+          cp -r .next/standalone/.* build-output/ 2>/dev/null || true
+          mkdir -p build-output/.next
+          cp -r .next/static build-output/.next/static
+          cp -r public build-output/public
+          cp -r prisma build-output/prisma
 
       - name: Upload standalone artifact for deployment
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: .next/standalone
+          path: build-output
 
   deploy:
     runs-on: ubuntu-latest
@@ -50,6 +54,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: node-app
+          path: ./deploy-package
 
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
@@ -57,5 +62,5 @@ jobs:
         with:
           app-name: 'rawdeodrive'
           slot-name: 'Production'
-          package: .
+          package: ./deploy-package
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_837CC3B4BBB1442E93EE5FAE87081AE3 }}
