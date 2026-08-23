@@ -30,18 +30,20 @@ jobs:
           npx prisma generate
           npm run build
           npm prune --production --legacy-peer-deps || npm prune --production
+          mkdir -p release
+          cp -r .next release/
+          cp -r public release/ 2>/dev/null || true
+          cp -r node_modules release/
+          cp -r prisma release/ 2>/dev/null || true
+          cp package.json release/
+          cp next.config.mjs release/
 
       - name: Upload artifact for deployment
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: |
-            .next
-            public
-            node_modules
-            package.json
-            prisma
-            next.config.mjs
+          path: release
+          include-hidden-files: true
 
   deploy:
     runs-on: ubuntu-latest
