@@ -1,0 +1,118 @@
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ShoppingBag, Eye, Sparkles } from 'lucide-react';
+import { useCart } from '@/lib/cart/CartContext';
+import { formatPrice } from '@/lib/utils';
+import { MockProduct } from '@/lib/db/mockStore';
+
+interface ProductCardProps {
+  product: MockProduct;
+}
+
+export function ProductCard({ product }: ProductCardProps) {
+  const { addItem } = useCart();
+  const effectivePrice = product.salePrice || product.price;
+  const isDiscounted = !!product.salePrice && product.salePrice < product.price;
+  const thumbnail = product.images.find((img) => img.isThumbnail)?.url || product.images[0]?.url || '/assets/images/s3x-cophee.png';
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    addItem({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      sku: product.sku,
+      price: product.price,
+      salePrice: product.salePrice,
+      thumbnailUrl: thumbnail,
+    });
+  };
+
+  return (
+    <div className="group relative bg-[#0C0C0E] border border-amber-500/20 rounded-md overflow-hidden transition-all duration-500 hover:border-amber-400/60 hover:shadow-[0_10px_35px_rgba(212,175,55,0.15)] flex flex-col justify-between">
+      {/* Discount / Category Badge */}
+      <div className="absolute top-3 left-3 z-10 flex flex-col space-y-1">
+        {isDiscounted && (
+          <span className="px-2.5 py-1 bg-amber-400 text-black font-extrabold text-[10px] tracking-widest uppercase rounded shadow">
+            SAVE {product.discountPercent ? `${product.discountPercent}%` : 'PRIVILEGE'}
+          </span>
+        )}
+        <span className="px-2 py-0.5 bg-black/70 backdrop-blur-sm border border-white/10 text-zinc-300 text-[9px] tracking-wider uppercase rounded">
+          {product.categoryName}
+        </span>
+      </div>
+
+      {/* Product Image Stage */}
+      <Link href={`/products/${product.slug}`} className="block relative w-full h-72 sm:h-80 bg-gradient-to-b from-[#141418] to-[#0A0A0C] overflow-hidden p-6">
+        <div className="absolute inset-0 bg-gold-shimmer opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+        <div className="relative w-full h-full">
+          <Image
+            src={thumbnail}
+            alt={product.name}
+            fill
+            className="object-contain transition-transform duration-700 ease-out group-hover:scale-110"
+          />
+        </div>
+      </Link>
+
+      {/* Product Info */}
+      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+        <div>
+          <Link href={`/products/${product.slug}`} className="block group-hover:text-amber-300 transition-colors">
+            <h3 className="font-serif-luxury text-lg font-bold text-zinc-100 tracking-wide">
+              {product.name}
+            </h3>
+          </Link>
+          <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed font-light">
+            {product.shortDescription}
+          </p>
+        </div>
+
+        {/* Pricing & Stock Status */}
+        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
+          <div>
+            <div className="flex items-baseline space-x-2">
+              <span className="text-lg font-bold text-amber-400">
+                {formatPrice(effectivePrice)}
+              </span>
+              {isDiscounted && (
+                <span className="text-xs text-zinc-500 line-through">
+                  {formatPrice(product.price)}
+                </span>
+              )}
+            </div>
+            <span className="text-[10px] text-zinc-500 uppercase tracking-widest block">
+              {product.stockQuantity > 0 ? 'In Stock · USA Direct' : 'Out of Stock'}
+            </span>
+          </div>
+
+          <div className="flex space-x-2">
+            <Link
+              href={`/products/${product.slug}`}
+              className="p-2.5 bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-500/50 rounded transition-colors"
+              title="View Product Details"
+              aria-label={`View details for ${product.name}`}
+            >
+              <Eye className="w-4 h-4" />
+            </Link>
+
+            <button
+              onClick={handleAddToCart}
+              disabled={product.stockQuantity <= 0}
+              className="px-3.5 py-2.5 bg-gold-gradient text-black font-bold text-xs uppercase tracking-wider rounded hover:brightness-110 active:scale-95 transition-all flex items-center space-x-1 shadow-md disabled:opacity-50"
+              title="Add to Cart"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline-block">Add</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ProductCard;

@@ -1,0 +1,273 @@
+'use client';
+
+import React, { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, Sparkles } from 'lucide-react';
+import { useCart } from '@/lib/cart/CartContext';
+import { formatPrice } from '@/lib/utils';
+
+export default function CartPage() {
+  const {
+    items,
+    removeItem,
+    updateQuantity,
+    subtotal,
+    appliedCoupon,
+    applyCoupon,
+    removeCoupon,
+  } = useCart();
+
+  const [couponInput, setCouponInput] = useState('');
+  const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
+
+  const freeShippingThreshold = 75.0;
+  const discountedSubtotal = Math.max(0, subtotal - (appliedCoupon?.discountAmount || 0));
+  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - discountedSubtotal);
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    setIsApplying(true);
+    setCouponMessage(null);
+
+    const result = await applyCoupon(couponInput.trim());
+    if (result.success) {
+      setCouponMessage({ text: result.message, isError: false });
+      setCouponInput('');
+    } else {
+      setCouponMessage({ text: result.message, isError: true });
+    }
+    setIsApplying(false);
+  };
+
+  return (
+    <div className="bg-[#050505] text-white pt-28 pb-24 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="text-center space-y-4 mb-12">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-gold-gradient tracking-tight">
+            YOUR LUXURY BAG
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-400 font-light">
+            Review your artisanal Cophee selections before entering our secure checkout vault.
+          </p>
+        </div>
+
+        {items.length === 0 ? (
+          <div className="bg-[#0C0C0E] border border-zinc-800 rounded-lg p-16 text-center space-y-6 max-w-xl mx-auto">
+            <div className="w-20 h-20 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto text-zinc-500">
+              <ShoppingBag className="w-10 h-10" />
+            </div>
+            <h2 className="font-serif-luxury text-2xl text-white">Your Bag is Empty</h2>
+            <p className="text-xs text-zinc-400">
+              Explore our signature caffeine-free instant botanical Cophee and face elixirs.
+            </p>
+            <Link
+              href="/shop"
+              className="inline-block px-8 py-4 bg-gold-gradient text-black font-bold text-xs uppercase tracking-[0.2em] rounded-sm shadow-xl hover:brightness-110"
+            >
+              Explore The Collection
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            {/* Items Table / List (7 cols) */}
+            <div className="lg:col-span-8 space-y-6">
+              {/* Free Shipping Alert Bar */}
+              <div className="bg-zinc-950 border border-amber-500/20 p-4 rounded-md">
+                {remainingForFreeShipping > 0 ? (
+                  <p className="text-xs text-zinc-300 font-light flex items-center justify-between">
+                    <span>
+                      Add <strong className="text-amber-400">{formatPrice(remainingForFreeShipping)}</strong> more to unlock <strong className="text-white">Complimentary USA Priority Shipping</strong>.
+                    </span>
+                  </p>
+                ) : (
+                  <div className="flex items-center space-x-2 text-xs text-amber-300 font-semibold">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span>You qualify for Complimentary USA Priority Shipping!</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Items Card List */}
+              <div className="bg-[#0C0C0E] border border-zinc-800 rounded-lg divide-y divide-zinc-800/80 overflow-hidden">
+                {items.map((item) => {
+                  const effectivePrice = item.salePrice || item.price;
+                  return (
+                    <div key={item.id} className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+                      {/* Image + Title */}
+                      <div className="flex items-center space-x-4 w-full sm:w-auto">
+                        <div className="relative w-20 h-24 bg-zinc-950 rounded border border-zinc-800 p-2 flex-shrink-0">
+                          <Image
+                            src={item.thumbnailUrl || '/assets/images/s3x-cophee.png'}
+                            alt={item.name}
+                            fill
+                            className="object-contain p-1"
+                          />
+                        </div>
+                        <div>
+                          <Link href={`/products/${item.slug}`} className="hover:text-amber-300 transition-colors">
+                            <h3 className="font-serif-luxury text-base font-bold text-white">
+                              {item.name}
+                            </h3>
+                          </Link>
+                          <span className="text-[10px] text-zinc-500 uppercase tracking-widest block mt-1">
+                            SKU: {item.sku}
+                          </span>
+                          <span className="text-xs font-semibold text-amber-400 block mt-1">
+                            {formatPrice(effectivePrice)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Quantity Controls + Line Total */}
+                      <div className="flex items-center justify-between sm:justify-end space-x-6 w-full sm:w-auto">
+                        <div className="flex items-center space-x-3 bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5">
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            className="text-zinc-400 hover:text-white"
+                            aria-label="Decrease"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-xs font-bold text-white w-6 text-center">
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            className="text-zinc-400 hover:text-white"
+                            aria-label="Increase"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="text-right min-w-[80px]">
+                          <span className="text-sm font-bold text-amber-400">
+                            {formatPrice(effectivePrice * item.quantity)}
+                          </span>
+                        </div>
+
+                        <button
+                          onClick={() => removeItem(item.id)}
+                          className="text-zinc-500 hover:text-red-400 transition-colors p-2"
+                          title="Remove item"
+                          aria-label="Remove item"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-between items-center text-xs text-zinc-400 pt-2">
+                <Link href="/shop" className="hover:text-amber-300 uppercase tracking-wider underline">
+                  ← Continue Shopping
+                </Link>
+              </div>
+            </div>
+
+            {/* Order Summary & Checkout Box (5 cols) */}
+            <div className="lg:col-span-4 space-y-6">
+              <div className="bg-[#0C0C0E] border border-amber-500/30 rounded-lg p-6 space-y-6 shadow-2xl">
+                <h3 className="font-serif-luxury text-lg font-bold text-gold-gradient uppercase tracking-wider">
+                  Order Summary
+                </h3>
+
+                {/* Promo Code Form */}
+                <div className="pt-2 border-t border-zinc-800">
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between bg-amber-950/40 border border-amber-500/40 p-3 rounded text-xs">
+                      <div className="flex items-center space-x-2 text-amber-300">
+                        <Tag className="w-4 h-4 text-amber-400" />
+                        <span>
+                          Code: <strong>{appliedCoupon.code}</strong> (-{formatPrice(appliedCoupon.discountAmount)})
+                        </span>
+                      </div>
+                      <button
+                        onClick={removeCoupon}
+                        className="text-[10px] text-zinc-400 hover:text-red-400 uppercase tracking-wider"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleApplyCoupon} className="flex">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="PROMO CODE (LUXURY15)"
+                        className="bg-zinc-950 border border-zinc-700 text-xs px-3 py-2.5 rounded-l text-white focus:outline-none focus:border-amber-400 flex-1 uppercase tracking-wider placeholder:text-zinc-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isApplying || !couponInput.trim()}
+                        className="bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-bold px-4 py-2.5 rounded-r border-y border-r border-zinc-700 uppercase tracking-wider"
+                      >
+                        Apply
+                      </button>
+                    </form>
+                  )}
+                  {couponMessage && (
+                    <p className={`text-[11px] mt-1.5 ${couponMessage.isError ? 'text-red-400' : 'text-amber-300'}`}>
+                      {couponMessage.text}
+                    </p>
+                  )}
+                </div>
+
+                {/* Line Items Calculations */}
+                <div className="space-y-3 text-xs text-zinc-400 border-t border-zinc-800 pt-4">
+                  <div className="flex justify-between">
+                    <span>Bag Subtotal</span>
+                    <span className="text-white font-medium">{formatPrice(subtotal)}</span>
+                  </div>
+
+                  {appliedCoupon && (
+                    <div className="flex justify-between text-amber-300">
+                      <span>Privilege Discount ({appliedCoupon.code})</span>
+                      <span>-{formatPrice(appliedCoupon.discountAmount)}</span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between">
+                    <span>Standard US Shipping</span>
+                    <span>{remainingForFreeShipping === 0 ? 'COMPLIMENTARY' : '$7.95 (Calculated at checkout)'}</span>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <span>Estimated Sales Tax</span>
+                    <span>Calculated at checkout</span>
+                  </div>
+
+                  <div className="flex justify-between text-base font-bold text-amber-400 pt-4 border-t border-zinc-800">
+                    <span>Estimated Total</span>
+                    <span>{formatPrice(discountedSubtotal)}</span>
+                  </div>
+                </div>
+
+                {/* Checkout Link */}
+                <Link
+                  href="/checkout"
+                  className="w-full py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
+                >
+                  <span>PROCEED TO SECURE CHECKOUT</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                <div className="flex items-center justify-center space-x-2 text-[11px] text-zinc-500 pt-2">
+                  <ShieldCheck className="w-4 h-4 text-amber-400" />
+                  <span>Stripe & PayPal 256-Bit Encrypted Vault</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

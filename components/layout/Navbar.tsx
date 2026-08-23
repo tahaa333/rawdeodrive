@@ -1,0 +1,279 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { ShoppingBag, Menu, X, User, ChevronRight } from 'lucide-react';
+import { useCart } from '@/lib/cart/CartContext';
+import { cn } from '@/lib/utils';
+
+export function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { itemCount, setIsCartOpen } = useCart();
+  const pathname = usePathname();
+
+  // Hide customer navbar on all /admin pages
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
+  // Scroll detection for sticky luxury blur
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [mobileMenuOpen]);
+
+  const navLinksLeft = [
+    { label: 'About Us', href: '/about' },
+    { label: 'Shop', href: '/shop' },
+    { label: 'Catalogue', href: '/catalogue' },
+  ];
+
+  const navLinksRight = [
+    { label: 'User Profile', href: '/account' },
+    { label: 'Contact', href: '/contact' },
+  ];
+
+  const allNavLinks = [
+    { label: 'Home', href: '/' },
+    { label: 'About Us', href: '/about' },
+    { label: 'Shop All', href: '/shop' },
+    { label: 'Curated Catalogue', href: '/catalogue' },
+    { label: 'Track Order', href: '/track-order' },
+    { label: 'User Profile', href: '/account' },
+    { label: 'Contact Concierge', href: '/contact' },
+  ];
+
+  return (
+    <>
+      <header
+        className={cn(
+          'fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b',
+          isScrolled
+            ? 'bg-black/90 backdrop-blur-md border-amber-500/20 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)]'
+            : 'bg-gradient-to-b from-black/95 via-black/80 to-transparent border-white/5 py-5'
+        )}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* ================= DESKTOP NAVBAR ================= */}
+          <div className="hidden lg:grid grid-cols-12 items-center">
+            {/* 1. Left: Secondary Text Logo + Left Links */}
+            <div className="col-span-5 flex items-center space-x-8">
+              <Link href="/" className="group flex items-center space-x-2 flex-shrink-0" title="RAWdeoDRIVE™">
+                <div className="relative h-7 w-28 transition-transform duration-300 group-hover:scale-105">
+                  <Image
+                    src="/assets/images/rawwhite.png"
+                    alt="RAWdeoDRIVE Secondary Mark"
+                    fill
+                    className="object-contain object-left filter brightness-110"
+                    priority
+                  />
+                </div>
+              </Link>
+
+              <nav className="flex items-center space-x-6">
+                {navLinksLeft.map((link) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={cn(
+                        'text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 relative py-1 hover:text-amber-300',
+                        isActive ? 'text-amber-400 font-semibold' : 'text-zinc-300'
+                      )}
+                    >
+                      {link.label}
+                      {isActive && (
+                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 rounded-full" />
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* 2. Center: Primary RAWdeoDRIVE Emblem Logo */}
+            <div className="col-span-2 flex justify-center">
+              <Link href="/" className="group relative block" title="RAWdeoDRIVE Homepage">
+                <div className="relative w-24 h-14 transition-transform duration-500 group-hover:scale-105">
+                  <Image
+                    src="/assets/images/logo.png"
+                    alt="RAWdeoDRIVE Primary Logo"
+                    fill
+                    className="object-contain drop-shadow-[0_0_12px_rgba(212,175,55,0.4)]"
+                    priority
+                  />
+                </div>
+              </Link>
+            </div>
+
+            {/* 3. Right: Right Navigation Links + Cart Icon */}
+            <div className="col-span-5 flex items-center justify-end space-x-8">
+              <nav className="flex items-center space-x-6">
+                {navLinksRight.map((link) => {
+                  const isActive = pathname === link.href || (link.href === '/account' && pathname.startsWith('/account'));
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={cn(
+                        'text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 relative py-1 hover:text-amber-300',
+                        isActive ? 'text-amber-400 font-semibold' : 'text-zinc-300'
+                      )}
+                    >
+                      {link.label}
+                      {isActive && (
+                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 rounded-full" />
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              {/* Cart Drawer Trigger Button */}
+              <button
+                onClick={() => setIsCartOpen(true)}
+                className="relative p-2 text-zinc-200 hover:text-amber-400 transition-colors group flex items-center space-x-2"
+                aria-label={`Shopping Cart with ${itemCount} items`}
+              >
+                <div className="relative">
+                  <ShoppingBag className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                  {itemCount > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-600 text-black font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-lg animate-pulse-slow">
+                      {itemCount}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] tracking-[0.18em] uppercase hidden xl:inline-block font-semibold">
+                  Cart
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* ================= MOBILE NAVBAR ================= */}
+          <div className="flex lg:hidden items-center justify-between">
+            {/* Hamburger Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 text-zinc-300 hover:text-amber-400 focus:outline-none transition-colors"
+              aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+
+            {/* Both Logos Side by Side on Mobile */}
+            <Link href="/" className="flex items-center space-x-3" onClick={() => setMobileMenuOpen(false)}>
+              <div className="relative w-12 h-12">
+                <Image
+                  src="/assets/images/logo.png"
+                  alt="RAWdeoDRIVE Primary Logo"
+                  fill
+                  className="object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.3)]"
+                />
+              </div>
+              <div className="relative h-5 w-24">
+                <Image
+                  src="/assets/images/rawwhite.png"
+                  alt="RAWdeoDRIVE Wordmark"
+                  fill
+                  className="object-contain object-left"
+                />
+              </div>
+            </Link>
+
+            {/* Mobile Cart Trigger */}
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative p-2 text-zinc-200 hover:text-amber-400 transition-colors"
+              aria-label={`Shopping Cart with ${itemCount} items`}
+            >
+              <ShoppingBag className="w-6 h-6" />
+              {itemCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-amber-400 text-black font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
+                  {itemCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* ================= MOBILE ANIMATED DRAWER ================= */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl lg:hidden flex flex-col justify-between pt-24 pb-8 px-6 animate-in fade-in duration-300">
+          <div className="space-y-6">
+            <div className="text-center pb-4 border-b border-amber-500/20">
+              <div className="text-[11px] uppercase tracking-[0.3em] text-amber-400 font-semibold">
+                The Art of Health
+              </div>
+              <div className="text-xs text-zinc-400 mt-1 tracking-wider">
+                Creative Health Culture
+              </div>
+            </div>
+
+            <nav className="flex flex-col space-y-4">
+              {allNavLinks.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      'flex items-center justify-between py-2 text-sm tracking-[0.2em] uppercase transition-colors',
+                      isActive ? 'text-amber-400 font-bold' : 'text-zinc-300 hover:text-white'
+                    )}
+                  >
+                    <span>{link.label}</span>
+                    <ChevronRight className="w-4 h-4 text-amber-500/50" />
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="space-y-4 pt-6 border-t border-zinc-800 text-center">
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setIsCartOpen(true);
+              }}
+              className="w-full py-3 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-600 text-black font-bold text-xs uppercase tracking-[0.2em] rounded-sm shadow-lg"
+            >
+              View Cart ({itemCount})
+            </button>
+            <p className="text-[11px] text-zinc-500 tracking-widest uppercase">
+              RAWdeoDRIVE™ · USA Direct Concierge
+            </p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default Navbar;

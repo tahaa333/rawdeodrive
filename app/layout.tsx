@@ -1,0 +1,116 @@
+import type { Metadata } from 'next';
+import './globals.css';
+import { CartProvider } from '@/lib/cart/CartContext';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { CartDrawer } from '@/components/cart/CartDrawer';
+import { generateOrganizationSchema } from '@/lib/seo/schema';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://rawdeodrive.com'),
+  title: {
+    default: 'RAWdeoDRIVE™ | Creative Health Culture · The Art of Health',
+    template: '%s | RAWdeoDRIVE™',
+  },
+  description:
+    'RAWdeoDRIVE™ is a creative health culture brand. Discover our avant-garde caffeine-free Cophee instant elixirs (S3X COPHEE & PRIMUS COPHEE), botanical face oils, and the art of feeling fabulous.',
+  keywords: [
+    'RAWdeoDRIVE',
+    'S3X COPHEE',
+    'PRIMUS COPHEE',
+    'Caffeine-free Cophee',
+    'Adaptogenic beverage',
+    'Sexual wellness',
+    'Luxury wellness',
+    'Botanical Face Oils',
+    'The Art of Health',
+  ],
+  authors: [{ name: 'RAWdeoDRIVE™ Concierge' }],
+  creator: 'RAWdeoDRIVE™ LLC',
+  publisher: 'RAWdeoDRIVE™',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://rawdeodrive.com',
+    siteName: 'RAWdeoDRIVE™',
+    title: 'RAWdeoDRIVE™ | Creative Health Culture · The Art of Health',
+    description:
+      'The greatest luxury is feeling faaabulous in your own body. Refinement over restriction. Savor our caffeine-free Cophee elixirs.',
+    images: [
+      {
+        url: '/assets/images/gold-wave.JPG',
+        width: 1200,
+        height: 630,
+        alt: 'RAWdeoDRIVE™ Luxury Brand Experience',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'RAWdeoDRIVE™ | Creative Health Culture',
+    description: 'The greatest luxury is feeling faaabulous in your own body. Savor our caffeine-free Cophee elixirs.',
+    images: ['/assets/images/gold-wave.JPG'],
+  },
+  icons: {
+    icon: '/assets/images/goldlogo.png',
+    apple: '/assets/images/goldlogo.png',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const orgSchema = generateOrganizationSchema();
+
+  return (
+    <html lang="en" className="dark">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+        />
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}', {
+                    page_path: window.location.pathname,
+                  });
+                `,
+              }}
+            />
+          </>
+        )}
+      </head>
+      <body className="bg-[#050505] text-white min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-black">
+        <CartProvider>
+          <Navbar />
+          <CartDrawer />
+          <main className="flex-1 w-full">{children}</main>
+          <Footer />
+        </CartProvider>
+      </body>
+    </html>
+  );
+}

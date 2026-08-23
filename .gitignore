@@ -1,0 +1,40 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vercel / Hostinger temp
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Uploads / Storage runtime files (keep directory, exclude uploaded user files from git)
+/storage/products/*
+!/storage/products/.gitkeep
+/storage/cms/*
+!/storage/cms/.gitkeep
+/storage/documents/*
+!/storage/documents/.gitkeep
+/storage/lab-reports/*
+!/storage/lab-reports/.gitkeep
