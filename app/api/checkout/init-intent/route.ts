@@ -1,0 +1,63 @@
+import { NextRequest, NextResponse } from 'next/server';
+import PaymentService from '@/lib/services/PaymentService';
+import { TaxService, ShippingService } from '@/lib/services/TaxAndShippingService';
+import CouponService from '@/lib/services/CouponService';
+import prisma from '@/lib/db/prisma';
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { items, couponCode, email } = body;
+
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return NextResponse.json({ error: 'No items in cart' }, { status: 400 });
+    }
+
+    // Calculate verified prices from database
+    const productIds = items.map((i: any) => i.id || i.productId);
+    const dbProducts = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+    });
+
+    let rawSubtotal = 0;
+    for (const item of items) {
+      const p = dbProducts.find((dbP) => dbP.id === (item.id || item.productId));
+      const price = p ? Number(p.salePrice || p.price) : Number(item.price || 0);
+      rawSubtotal += price * (item.quantity || 1);
+    }
+
+    let discountAmount = 0;
+    if (couponCode) {
+      const couponRes = await CouponService.validateAndCalculate(couponCode, rawSubtotal);
+      if (couponRes.isValid) {
+        discountAmount = couponRes.discountAmount;
+      }
+    }
+
+    const subtotalAfterDiscount = Math.max(0, rawSubtotal - discountAmount);
+    const { taxAmount } = await TaxService.calculateTax(subtotalAfterDiscount);
+    const { shippingAmount } = await ShippingService.calculateShipping(subtotalAfterDiscount, 'US');
+
+    const totalAmount = Number((subtotalAfterDiscount + taxAmount + shippingAmount).toFixed(2));
+
+    const stripeIntent = await PaymentService.createDraftPaymentIntent(
+      totalAmount,
+      email,
+      { calculatedTotal: totalAmount.toFixed(2) }
+    );
+
+    return NextResponse.json({
+      success: true,
+      clientSecret: stripeIntent.clientSecret,
+      paymentIntentId: stripeIntent.paymentIntentId,
+      totalAmount,
+      subtotal: rawSubtotal,
+      discountAmount,
+      taxAmount,
+      shippingAmount,
+    });
+  } catch (error: any) {
+    console.error('Init Payment Intent Error:', error);
+    return NextResponse.json({ error: error.message || 'Failed to initialize payment' }, { status: 500 });
+  }
+}

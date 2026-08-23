@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OrderService from '@/lib/services/OrderService';
+import PaymentService from '@/lib/services/PaymentService';
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,6 +9,10 @@ export async function POST(req: NextRequest) {
 
     if (!orderNumber || !provider || !providerPaymentId) {
       return NextResponse.json({ error: 'Missing payment confirmation parameters.' }, { status: 400 });
+    }
+
+    if (provider === 'STRIPE') {
+      await PaymentService.verifyAndConfirmStripePayment(providerPaymentId, orderNumber);
     }
 
     const updatedOrder = await OrderService.markOrderAsPaid(

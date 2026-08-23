@@ -1,6 +1,6 @@
-'use client';
+﻿'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -14,10 +14,12 @@ import {
   Sparkles,
   ArrowRight,
   Tag,
+  Loader2,
 } from 'lucide-react';
 import { useCart } from '@/lib/cart/CartContext';
 import { formatPrice } from '@/lib/utils';
 import { AnalyticsEvents } from '@/lib/analytics/events';
+import StripeElementsCheckout from '@/components/checkout/StripeElementsCheckout';
 
 const US_STATES = [
   'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
@@ -45,13 +47,7 @@ export default function CheckoutPage() {
   });
 
   const [paymentMethod, setPaymentMethod] = useState<'STRIPE' | 'PAYPAL'>('STRIPE');
-  const [cardDetails, setCardDetails] = useState({
-    cardNumber: '4242 •••• •••• 4242',
-    expDate: '12/28',
-    cvv: '888',
-    cardholder: '',
-  });
-
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -63,32 +59,59 @@ export default function CheckoutPage() {
   const estimatedTax = Number(((discountedSubtotal * taxRate) / 100).toFixed(2));
   const finalTotal = Number((discountedSubtotal + shippingCharge + estimatedTax).toFixed(2));
 
+  // Initialize or update Stripe Client Secret
+  useEffect(() => {
+    if (items.length === 0) return;
+
+    let isMounted = true;
+    async function initStripeIntent() {
+      try {
+        const res = await fetch('/api/checkout/init-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items,
+            couponCode: appliedCoupon?.code,
+            email: formData.email,
+          }),
+        });
+
+        const data = await res.json();
+        if (isMounted && data.success && data.clientSecret) {
+          setClientSecret(data.clientSecret);
+        }
+      } catch (err) {
+        console.error('Failed to initialize Stripe PaymentIntent:', err);
+      }
+    }
+
+    initStripeIntent();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [items, appliedCoupon?.code, formData.email]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleCardChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCardDetails({ ...cardDetails, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmitOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handlePayPalCheckout = async () => {
     setErrorMessage(null);
 
     if (items.length === 0) {
-      setErrorMessage('Your luxury bag is empty.');
+      setErrorMessage('Your bag is empty.');
       return;
     }
 
     if (!formData.fullName || !formData.email || !formData.phone || !formData.addressLine1 || !formData.city || !formData.zipCode) {
-      setErrorMessage('Please fill in all mandatory customer and delivery fields.');
+      setErrorMessage('Please complete all mandatory delivery address fields.');
       return;
     }
 
     setIsProcessing(true);
 
     try {
-      // 1. Create order on server with verified prices and tax/shipping
       const res = await fetch('/api/checkout/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -108,42 +131,34 @@ export default function CheckoutPage() {
           },
           items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
           couponCode: appliedCoupon?.code,
-          paymentMethod,
+          paymentMethod: 'PAYPAL',
         }),
       });
 
       const orderData = await res.json();
-
       if (!res.ok || !orderData.success) {
-        throw new Error(orderData.error || 'Failed to process order.');
+        throw new Error(orderData.error || 'Failed to initialize PayPal order.');
       }
 
-      // 2. Simulate / Confirm Payment Capture on Server
+      // Confirm PayPal order
       const confirmRes = await fetch('/api/payments/confirm', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderNumber: orderData.orderNumber,
-          provider: paymentMethod,
-          providerPaymentId:
-            paymentMethod === 'STRIPE'
-              ? orderData.stripe?.paymentIntentId || `pi_stripe_${Date.now()}`
-              : orderData.paypal?.orderId || `paypal_${Date.now()}`,
+          provider: 'PAYPAL',
+          providerPaymentId: orderData.paypal?.orderId || `paypal_${Date.now()}`,
           details: {
-            brand: paymentMethod === 'STRIPE' ? 'Visa' : 'PayPal Vault',
-            last4: '4242',
             payerEmail: formData.email,
           },
         }),
       });
 
       const confirmData = await confirmRes.json();
-
       if (!confirmRes.ok || !confirmData.success) {
-        throw new Error(confirmData.error || 'Payment verification failed.');
+        throw new Error(confirmData.error || 'PayPal verification failed.');
       }
 
-      // 3. Track Purchase Analytics Event
       AnalyticsEvents.purchase({
         orderNumber: orderData.orderNumber,
         totalAmount: orderData.totalAmount,
@@ -153,12 +168,11 @@ export default function CheckoutPage() {
         items,
       });
 
-      // 4. Clear bag & redirect to confirmation
       clearCart();
       router.push(`/checkout/success?orderNumber=${orderData.orderNumber}`);
     } catch (err: any) {
-      console.error('Checkout failed:', err);
-      setErrorMessage(err.message || 'An unexpected error occurred during checkout.');
+      console.error('PayPal checkout error:', err);
+      setErrorMessage(err.message || 'PayPal transaction failed.');
       setIsProcessing(false);
     }
   };
@@ -195,369 +209,353 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmitOrder}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            {/* Customer & Shipping Form (7 cols) */}
-            <div className="lg:col-span-7 space-y-8">
-              {/* Section 1: Customer Identification */}
-              <div className="bg-[#0C0C0E] border border-amber-500/20 rounded-lg p-6 sm:p-8 space-y-6">
-                <div className="flex items-center space-x-3 pb-3 border-b border-zinc-800">
-                  <div className="w-7 h-7 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-400 text-xs font-bold flex items-center justify-center">
-                    1
-                  </div>
-                  <h2 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
-                    Customer Information
-                  </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* Customer & Shipping Form (7 cols) */}
+          <div className="lg:col-span-7 space-y-8">
+            {/* Section 1: Customer Identification */}
+            <div className="bg-[#0C0C0E] border border-amber-500/20 rounded-lg p-6 sm:p-8 space-y-6">
+              <div className="flex items-center space-x-3 pb-3 border-b border-zinc-800">
+                <div className="w-7 h-7 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-400 text-xs font-bold flex items-center justify-center">
+                  1
+                </div>
+                <h2 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
+                  Customer Information
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Full Legal Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    placeholder="e.g. Victoria Sterling"
+                    required
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                  />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Email Address (For Order Confirmation & Tracking) *
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="v.sterling@luxurymail.com"
+                    required
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Mobile Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="+1 (555) 019-2834"
+                    required
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: US Shipping Destination */}
+            <div className="bg-[#0C0C0E] border border-amber-500/20 rounded-lg p-6 sm:p-8 space-y-6">
+              <div className="flex items-center space-x-3 pb-3 border-b border-zinc-800">
+                <div className="w-7 h-7 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-400 text-xs font-bold flex items-center justify-center">
+                  2
+                </div>
+                <h2 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
+                  USA Shipping Destination
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Street Address *
+                  </label>
+                  <input
+                    type="text"
+                    name="addressLine1"
+                    value={formData.addressLine1}
+                    onChange={handleChange}
+                    placeholder="740 Park Avenue"
+                    required
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Suite / Apartment / Floor (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    name="addressLine2"
+                    value={formData.addressLine2}
+                    onChange={handleChange}
+                    placeholder="Suite 14B"
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
+                    City *
+                  </label>
+                  <input
+                    type="text"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleChange}
+                    placeholder="New York"
+                    required
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
                     <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Full Legal Name *
+                      State *
+                    </label>
+                    <select
+                      name="state"
+                      value={formData.state}
+                      onChange={handleChange}
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                    >
+                      {US_STATES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
+                      ZIP Code *
                     </label>
                     <input
                       type="text"
-                      name="fullName"
-                      value={formData.fullName}
+                      name="zipCode"
+                      value={formData.zipCode}
                       onChange={handleChange}
-                      placeholder="e.g. Victoria Sterling"
+                      placeholder="10021"
                       required
-                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Email Address (For Order Updates) *
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="v.sterling@luxurymail.com"
-                      required
-                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Mobile Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="+1 (555) 019-2834"
-                      required
-                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
                     />
                   </div>
                 </div>
               </div>
+            </div>
 
-              {/* Section 2: US Shipping Destination */}
-              <div className="bg-[#0C0C0E] border border-amber-500/20 rounded-lg p-6 sm:p-8 space-y-6">
-                <div className="flex items-center space-x-3 pb-3 border-b border-zinc-800">
-                  <div className="w-7 h-7 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-400 text-xs font-bold flex items-center justify-center">
-                    2
-                  </div>
-                  <h2 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
-                    USA Shipping Destination
-                  </h2>
+            {/* Section 3: Payment Method & Stripe Elements */}
+            <div className="bg-[#0C0C0E] border border-amber-500/20 rounded-lg p-6 sm:p-8 space-y-6">
+              <div className="flex items-center space-x-3 pb-3 border-b border-zinc-800">
+                <div className="w-7 h-7 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-400 text-xs font-bold flex items-center justify-center">
+                  3
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Street Address *
-                    </label>
-                    <input
-                      type="text"
-                      name="addressLine1"
-                      value={formData.addressLine1}
-                      onChange={handleChange}
-                      placeholder="740 Park Avenue"
-                      required
-                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Suite / Apartment / Floor (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      name="addressLine2"
-                      value={formData.addressLine2}
-                      onChange={handleChange}
-                      placeholder="Suite 14B"
-                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                      City *
-                    </label>
-                    <input
-                      type="text"
-                      name="city"
-                      value={formData.city}
-                      onChange={handleChange}
-                      placeholder="New York"
-                      required
-                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                        State *
-                      </label>
-                      <select
-                        name="state"
-                        value={formData.state}
-                        onChange={handleChange}
-                        className="w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
-                      >
-                        {US_STATES.map((st) => (
-                          <option key={st} value={st}>
-                            {st}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                        ZIP Code *
-                      </label>
-                      <input
-                        type="text"
-                        name="zipCode"
-                        value={formData.zipCode}
-                        onChange={handleChange}
-                        placeholder="10021"
-                        required
-                        className="w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
-                      />
-                    </div>
-                  </div>
-                </div>
+                <h2 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
+                  Payment Method
+                </h2>
               </div>
 
-              {/* Section 3: Payment Method Selector */}
-              <div className="bg-[#0C0C0E] border border-amber-500/20 rounded-lg p-6 sm:p-8 space-y-6">
-                <div className="flex items-center space-x-3 pb-3 border-b border-zinc-800">
-                  <div className="w-7 h-7 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-400 text-xs font-bold flex items-center justify-center">
-                    3
-                  </div>
-                  <h2 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
-                    Payment Method
-                  </h2>
-                </div>
-
-                {/* Method Options */}
-                <div className="grid grid-cols-2 gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('STRIPE')}
-                    className={`p-4 rounded border text-left flex flex-col justify-between space-y-2 transition-all ${
-                      paymentMethod === 'STRIPE'
-                        ? 'bg-amber-950/30 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-                        : 'bg-zinc-950 border-zinc-800 opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-white">
-                        Credit / Debit Card
-                      </span>
-                      <CreditCard className="w-4 h-4 text-amber-400" />
-                    </div>
-                    <span className="text-[10px] text-zinc-400">
-                      Stripe 256-Bit Vault (Visa, Mastercard, AMEX)
+              {/* Method Options */}
+              <div className="grid grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('STRIPE')}
+                  className={`p-4 rounded border text-left flex flex-col justify-between space-y-2 transition-all ${
+                    paymentMethod === 'STRIPE'
+                      ? 'bg-amber-950/30 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+                      : 'bg-zinc-950 border-zinc-800 opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-white">
+                      Credit / Debit Card
                     </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('PAYPAL')}
-                    className={`p-4 rounded border text-left flex flex-col justify-between space-y-2 transition-all ${
-                      paymentMethod === 'PAYPAL'
-                        ? 'bg-amber-950/30 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-                        : 'bg-zinc-950 border-zinc-800 opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-white">
-                        PayPal
-                      </span>
-                      <span className="text-xs font-bold text-[#0079C1]">PayPal</span>
-                    </div>
-                    <span className="text-[10px] text-zinc-400">
-                      Express Checkout / Balance
-                    </span>
-                  </button>
-                </div>
-
-                {/* Card Fields Preview */}
-                {paymentMethod === 'STRIPE' ? (
-                  <div className="space-y-4 pt-4 border-t border-zinc-800/80">
-                    <div>
-                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                        Card Number
-                      </label>
-                      <input
-                        type="text"
-                        name="cardNumber"
-                        value={cardDetails.cardNumber}
-                        onChange={handleCardChange}
-                        className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                          Expiration Date
-                        </label>
-                        <input
-                          type="text"
-                          name="expDate"
-                          value={cardDetails.expDate}
-                          onChange={handleCardChange}
-                          placeholder="MM/YY"
-                          className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">
-                          Security CVV
-                        </label>
-                        <input
-                          type="password"
-                          name="cvv"
-                          value={cardDetails.cvv}
-                          onChange={handleCardChange}
-                          placeholder="•••"
-                          maxLength={4}
-                          className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                        />
-                      </div>
-                    </div>
+                    <CreditCard className="w-4 h-4 text-amber-400" />
                   </div>
-                ) : (
+                  <span className="text-[10px] text-zinc-400">
+                    Stripe 256-Bit Vault (Visa, Mastercard, AMEX, Apple Pay)
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('PAYPAL')}
+                  className={`p-4 rounded border text-left flex flex-col justify-between space-y-2 transition-all ${
+                    paymentMethod === 'PAYPAL'
+                      ? 'bg-amber-950/30 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+                      : 'bg-zinc-950 border-zinc-800 opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-white">
+                      PayPal
+                    </span>
+                    <span className="text-xs font-bold text-[#0079C1]">PayPal</span>
+                  </div>
+                  <span className="text-[10px] text-zinc-400">
+                    Express Checkout / Balance
+                  </span>
+                </button>
+              </div>
+
+              {/* Payment Section Renders */}
+              {paymentMethod === 'STRIPE' ? (
+                <div className="pt-2">
+                  {clientSecret ? (
+                    <StripeElementsCheckout
+                      clientSecret={clientSecret}
+                      totalAmount={finalTotal}
+                      formData={formData}
+                      items={items}
+                      appliedCoupon={appliedCoupon}
+                      shippingCharge={shippingCharge}
+                      estimatedTax={estimatedTax}
+                      clearCart={clearCart}
+                      onSuccess={(orderNum) => router.push(`/checkout/success?orderNumber=${orderNum}`)}
+                      onError={(msg) => setErrorMessage(msg)}
+                    />
+                  ) : (
+                    <div className="p-6 bg-zinc-950 border border-zinc-800 rounded-lg text-center space-y-3">
+                      <Loader2 className="w-6 h-6 animate-spin text-amber-400 mx-auto" />
+                      <p className="text-xs text-zinc-400">Connecting to Stripe Secure Payments...</p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-4 pt-2">
                   <div className="p-4 bg-zinc-950 border border-zinc-800 rounded text-center text-xs text-zinc-400">
                     You will be connected to PayPal to authenticate your transaction safely.
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Order Summary Column (5 cols) */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="bg-[#0C0C0E] border border-amber-500/30 rounded-lg p-6 sm:p-8 space-y-6 sticky top-28 shadow-2xl">
-                <h3 className="font-serif-luxury text-lg font-bold text-gold-gradient uppercase tracking-wider">
-                  Order Review ({items.length} {items.length === 1 ? 'Item' : 'Items'})
-                </h3>
-
-                {/* Items Mini List */}
-                <div className="divide-y divide-zinc-800/80 max-h-60 overflow-y-auto pr-2 space-y-3">
-                  {items.map((item) => (
-                    <div key={item.id} className="pt-3 first:pt-0 flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="relative w-12 h-14 bg-zinc-950 rounded border border-zinc-800 p-1 flex-shrink-0">
-                          <Image
-                            src={item.thumbnailUrl || '/assets/images/s3x-cophee.png'}
-                            alt={item.name}
-                            fill
-                            className="object-contain p-1"
-                          />
-                        </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-white line-clamp-1">{item.name}</h4>
-                          <span className="text-[10px] text-zinc-500">
-                            Qty: {item.quantity} × {formatPrice(item.salePrice || item.price)}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="text-xs font-bold text-amber-400">
-                        {formatPrice((item.salePrice || item.price) * item.quantity)}
-                      </span>
-                    </div>
-                  ))}
+                  <button
+                    type="button"
+                    onClick={handlePayPalCheckout}
+                    disabled={isProcessing}
+                    className="w-full py-4 bg-[#FFC439] hover:bg-[#F2BA36] text-[#003087] font-bold text-xs uppercase tracking-widest rounded transition-all flex items-center justify-center space-x-2"
+                  >
+                    {isProcessing ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <span>PAY WITH PAYPAL ({formatPrice(finalTotal)})</span>
+                    )}
+                  </button>
                 </div>
-
-                {/* Price Breakdown */}
-                <div className="space-y-3 text-xs text-zinc-400 border-t border-zinc-800 pt-4">
-                  <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span className="text-white font-semibold">{formatPrice(subtotal)}</span>
-                  </div>
-
-                  {appliedCoupon && (
-                    <div className="flex justify-between text-amber-300">
-                      <span>Privilege Code ({appliedCoupon.code})</span>
-                      <span>-{formatPrice(appliedCoupon.discountAmount)}</span>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between">
-                    <span>US Domestic Shipping</span>
-                    <span className="text-white">
-                      {isFreeShipping ? (
-                        <span className="text-amber-400 font-bold">COMPLIMENTARY</span>
-                      ) : (
-                        formatPrice(shippingCharge)
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span>Estimated US Sales Tax (8.0%)</span>
-                    <span className="text-white">{formatPrice(estimatedTax)}</span>
-                  </div>
-
-                  <div className="flex justify-between text-lg font-bold text-amber-400 pt-4 border-t border-zinc-800">
-                    <span>Total Amount (USD)</span>
-                    <span>{formatPrice(finalTotal)}</span>
-                  </div>
-                </div>
-
-                {errorMessage && (
-                  <div className="p-3 bg-red-950/60 border border-red-500/50 rounded text-xs text-red-300 flex items-center space-x-2">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                {/* Submit Action Button */}
-                <button
-                  type="submit"
-                  disabled={isProcessing}
-                  className="w-full py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
-                >
-                  {isProcessing ? (
-                    <span>AUTHORIZING VAULT TRANSACTION...</span>
-                  ) : (
-                    <>
-                      <span>PAY {formatPrice(finalTotal)} & PLACE ORDER</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-
-                <p className="text-[10px] text-zinc-500 text-center leading-relaxed">
-                  By clicking Place Order, you confirm your acceptance of the RAWdeoDRIVE™ Terms & Conditions and Privacy Policy. Direct fulfillment in the United States.
-                </p>
-              </div>
+              )}
             </div>
           </div>
-        </form>
+
+          {/* Order Summary Column (5 cols) */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="bg-[#0C0C0E] border border-amber-500/30 rounded-lg p-6 sm:p-8 space-y-6 sticky top-28 shadow-2xl">
+              <h3 className="font-serif-luxury text-lg font-bold text-gold-gradient uppercase tracking-wider">
+                Order Review ({items.length} {items.length === 1 ? 'Item' : 'Items'})
+              </h3>
+
+              {/* Items Mini List */}
+              <div className="divide-y divide-zinc-800/80 max-h-60 overflow-y-auto pr-2 space-y-3">
+                {items.map((item) => (
+                  <div key={item.id} className="pt-3 first:pt-0 flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="relative w-12 h-14 bg-zinc-950 rounded border border-zinc-800 p-1 flex-shrink-0">
+                        <Image
+                          src={item.thumbnailUrl || '/assets/images/s3x-cophee.png'}
+                          alt={item.name}
+                          fill
+                          className="object-contain p-1"
+                        />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-white line-clamp-1">{item.name}</h4>
+                        <span className="text-[10px] text-zinc-500">
+                          Qty: {item.quantity} × {formatPrice(item.salePrice || item.price)}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-amber-400">
+                      {formatPrice((item.salePrice || item.price) * item.quantity)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Price Breakdown */}
+              <div className="space-y-3 text-xs text-zinc-400 border-t border-zinc-800 pt-4">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span className="text-white font-semibold">{formatPrice(subtotal)}</span>
+                </div>
+
+                {appliedCoupon && (
+                  <div className="flex justify-between text-amber-300">
+                    <span>Privilege Code ({appliedCoupon.code})</span>
+                    <span>-{formatPrice(appliedCoupon.discountAmount)}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-between">
+                  <span>US Domestic Shipping</span>
+                  <span className="text-white">
+                    {isFreeShipping ? (
+                      <span className="text-amber-400 font-bold">COMPLIMENTARY</span>
+                    ) : (
+                      formatPrice(shippingCharge)
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span>Estimated US Sales Tax (8.0%)</span>
+                  <span className="text-white">{formatPrice(estimatedTax)}</span>
+                </div>
+
+                <div className="flex justify-between text-lg font-bold text-amber-400 pt-4 border-t border-zinc-800">
+                  <span>Total Amount (USD)</span>
+                  <span>{formatPrice(finalTotal)}</span>
+                </div>
+              </div>
+
+              {errorMessage && (
+                <div className="p-3 bg-red-950/60 border border-red-500/50 rounded text-xs text-red-300 flex items-center space-x-2">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              <div className="p-4 bg-zinc-950/60 border border-zinc-800/80 rounded space-y-2">
+                <div className="flex items-center space-x-2 text-xs text-amber-400 font-semibold">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Direct USA Laboratory Fulfillment</span>
+                </div>
+                <p className="text-[10px] text-zinc-400 leading-relaxed">
+                  Every order is custom verified, sealed, and dispatched with real-time courier telemetry.
+                </p>
+              </div>
+
+              <p className="text-[10px] text-zinc-500 text-center leading-relaxed">
+                By completing payment, you confirm your acceptance of RAWdeoDRIVE™ Terms & Conditions and Privacy Policy.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

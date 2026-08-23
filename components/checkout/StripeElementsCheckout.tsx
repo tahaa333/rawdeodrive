@@ -1,0 +1,282 @@
+﻿'use client';
+
+import React, { useState, useEffect } from 'react';
+import { loadStripe, StripeElementsOptions } from '@stripe/stripe-js';
+import {
+  Elements,
+  PaymentElement,
+  useStripe,
+  useElements,
+} from '@stripe/react-stripe-js';
+import { Lock, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
+import { formatPrice } from '@/lib/utils';
+import { AnalyticsEvents } from '@/lib/analytics/events';
+
+const stripePublishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_51U7KjzDh73tQeFZgMmECHZDgoDiNQtq57bNrNjpxpWBmFguDZmWMIOAAP2VhiQuwhaWmhXgJ0pc2D17SM1QTDxJ900GlQ2ej1F';
+const stripePromise = loadStripe(stripePublishableKey);
+
+interface StripeCheckoutFormProps {
+  clientSecret: string;
+  totalAmount: number;
+  formData: any;
+  items: any[];
+  appliedCoupon: any;
+  shippingCharge: number;
+  estimatedTax: number;
+  clearCart: () => void;
+  onSuccess: (orderNumber: string) => void;
+  onError: (msg: string) => void;
+}
+
+function InnerStripeForm({
+  clientSecret,
+  totalAmount,
+  formData,
+  items,
+  appliedCoupon,
+  shippingCharge,
+  estimatedTax,
+  clearCart,
+  onSuccess,
+  onError,
+}: StripeCheckoutFormProps) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [isPaying, setIsPaying] = useState(false);
+  const [errorMessage, setLocalError] = useState<string | null>(null);
+
+  const handlePay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+
+    if (!stripe || !elements) {
+      setLocalError('Stripe security engine is still initializing. Please wait a moment.');
+      return;
+    }
+
+    if (!formData.fullName || !formData.email || !formData.phone || !formData.addressLine1 || !formData.city || !formData.zipCode) {
+      setLocalError('Please complete all mandatory delivery address fields above.');
+      onError('Please complete all mandatory delivery address fields above.');
+      return;
+    }
+
+    setIsPaying(true);
+
+    try {
+      // 1. Validate the Elements form before triggering server order creation
+      const { error: submitError } = await elements.submit();
+      if (submitError) {
+        setLocalError(submitError.message || 'Invalid card information provided.');
+        setIsPaying(false);
+        return;
+      }
+
+      // 2. Create the order record in database (in PENDING_PAYMENT status)
+      const orderRes = await fetch('/api/checkout/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: formData.fullName,
+          customerEmail: formData.email,
+          customerPhone: formData.phone,
+          shippingAddress: {
+            fullName: formData.fullName,
+            phone: formData.phone,
+            addressLine1: formData.addressLine1,
+            addressLine2: formData.addressLine2,
+            city: formData.city,
+            state: formData.state,
+            zipCode: formData.zipCode,
+            country: 'US',
+          },
+          items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+          couponCode: appliedCoupon?.code,
+          paymentMethod: 'STRIPE',
+        }),
+      });
+
+      const orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData.success) {
+        throw new Error(orderData.error || 'Failed to create order reference.');
+      }
+
+      const activeOrderNumber = orderData.orderNumber;
+
+      // 3. Confirm Payment with Stripe API
+      const result = await stripe.confirmPayment({
+        elements,
+        clientSecret,
+        confirmParams: {
+          return_url: `${window.location.origin}/checkout/success?orderNumber=${activeOrderNumber}`,
+          payment_method_data: {
+            billing_details: {
+              name: formData.fullName,
+              email: formData.email,
+              phone: formData.phone,
+              address: {
+                line1: formData.addressLine1,
+                line2: formData.addressLine2 || undefined,
+                city: formData.city,
+                state: formData.state,
+                postal_code: formData.zipCode,
+                country: 'US',
+              },
+            },
+          },
+        },
+        redirect: 'if_required',
+      });
+
+      if (result.error) {
+        // Payment failed or declined by issuing bank
+        console.error('[Stripe Payment Failed]:', result.error);
+        const msg = result.error.message || 'Payment authorization failed. Your card has not been charged.';
+        setLocalError(msg);
+        onError(msg);
+        setIsPaying(false);
+        return;
+      }
+
+      // 4. Payment succeeded on Stripe!
+      const paymentIntent = result.paymentIntent;
+      if (paymentIntent && paymentIntent.status === 'succeeded') {
+        // Server-side verification and confirmation
+        const confirmRes = await fetch('/api/payments/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderNumber: activeOrderNumber,
+            provider: 'STRIPE',
+            providerPaymentId: paymentIntent.id,
+            details: {
+              brand: paymentIntent.payment_method_types?.[0] || 'card',
+              payerEmail: formData.email,
+            },
+          }),
+        });
+
+        const confirmData = await confirmRes.json();
+        if (!confirmRes.ok || !confirmData.success) {
+          console.warn('[Confirm Warning]:', confirmData.error);
+        }
+
+        // Track purchase event
+        AnalyticsEvents.purchase({
+          orderNumber: activeOrderNumber,
+          totalAmount,
+          taxAmount: estimatedTax,
+          shippingAmount: shippingCharge,
+          couponCode: appliedCoupon?.code,
+          items,
+        });
+
+        clearCart();
+        onSuccess(activeOrderNumber);
+      } else {
+        throw new Error(`Payment status: ${paymentIntent?.status || 'incomplete'}. Please try again.`);
+      }
+    } catch (err: any) {
+      console.error('Checkout processing error:', err);
+      const msg = err.message || 'An unexpected error occurred during payment processing.';
+      setLocalError(msg);
+      onError(msg);
+      setIsPaying(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {errorMessage && (
+        <div className="p-4 bg-red-950/40 border border-red-500/50 rounded-lg flex items-start space-x-3 text-red-200 text-xs">
+          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <span className="font-bold uppercase tracking-wider block">Payment Authorization Declined</span>
+            <span>{errorMessage}</span>
+          </div>
+        </div>
+      )}
+
+      <div className="p-4 bg-[#09090B] border border-zinc-800 rounded-lg">
+        <PaymentElement
+          options={{
+            layout: 'tabs',
+          }}
+        />
+      </div>
+
+      <button
+        type="button"
+        onClick={handlePay}
+        disabled={isPaying || !stripe || !elements}
+        className={`w-full py-4 rounded font-serif-luxury font-black text-xs uppercase tracking-[0.25em] transition-all flex items-center justify-center space-x-2 shadow-2xl ${
+          isPaying
+            ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+            : 'bg-gold-gradient text-black hover:opacity-95 hover:shadow-[0_0_25px_rgba(212,175,55,0.4)]'
+        }`}
+      >
+        {isPaying ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
+            <span>AUTHORIZING WITH STRIPE...</span>
+          </>
+        ) : (
+          <>
+            <Lock className="w-3.5 h-3.5 text-black" />
+            <span>AUTHORIZE & PAY {formatPrice(totalAmount)}</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
+export default function StripeElementsCheckout(props: StripeCheckoutFormProps) {
+  if (!props.clientSecret) {
+    return (
+      <div className="p-6 bg-zinc-950 border border-zinc-800 rounded-lg text-center space-y-3">
+        <Loader2 className="w-6 h-6 animate-spin text-amber-400 mx-auto" />
+        <p className="text-xs text-zinc-400">Initializing 256-Bit Stripe Secure Gateway...</p>
+      </div>
+    );
+  }
+
+  const options: StripeElementsOptions = {
+    clientSecret: props.clientSecret,
+    appearance: {
+      theme: 'night',
+      variables: {
+        colorPrimary: '#D4AF37',
+        colorBackground: '#09090B',
+        colorText: '#FFFFFF',
+        colorDanger: '#EF4444',
+        fontFamily: 'inherit',
+        borderRadius: '4px',
+        spacingUnit: '4px',
+      },
+      rules: {
+        '.Input': {
+          border: '1px solid #27272A',
+          backgroundColor: '#09090B',
+          color: '#FFFFFF',
+        },
+        '.Input:focus': {
+          border: '1px solid #D4AF37',
+          boxShadow: '0 0 10px rgba(212, 175, 55, 0.2)',
+        },
+        '.Label': {
+          color: '#A1A1AA',
+          fontSize: '11px',
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          fontWeight: '600',
+        },
+      },
+    },
+  };
+
+  return (
+    <Elements stripe={stripePromise} options={options} key={props.clientSecret}>
+      <InnerStripeForm {...props} />
+    </Elements>
+  );
+}
