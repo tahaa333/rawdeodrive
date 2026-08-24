@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
@@ -68,7 +68,11 @@ export default function AdminProductsPage() {
 
   const handleEditClick = (prod: any) => {
     setEditingProduct(prod);
-    setFormData({ ...prod });
+    const resolvedUrl = prod.imageUrl || prod.images?.[0]?.url || '';
+    setFormData({
+      ...prod,
+      imageUrl: resolvedUrl,
+    });
     setIsCreating(false);
   };
 
@@ -93,9 +97,7 @@ export default function AdminProductsPage() {
       lowStockThreshold: 15,
       isPublished: true,
       isFeatured: false,
-      images: [
-        { url: '/assets/images/s3x-cophee.png', altText: 'Product thumbnail' },
-      ],
+      imageUrl: '',
     });
   };
 
@@ -302,7 +304,42 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center space-x-6 pt-5">
+              {/* Custom Image URL / Path */}
+              <div className="md:col-span-2">
+                <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
+                  Custom Product Image URL / Path
+                </label>
+                <div className="flex items-center space-x-3">
+                  <input
+                    type="text"
+                    value={formData.imageUrl || ''}
+                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                    placeholder="e.g. /assets/products/beardfully.png or https://..."
+                    className="flex-1 bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                  />
+                  <div className="relative w-12 h-12 bg-zinc-950 border border-zinc-800 rounded p-1 flex-shrink-0 flex items-center justify-center">
+                    <Image
+                      src={
+                        formData.imageUrl ||
+                        (formData.slug?.includes('beard') ? '/assets/products/beardfully.png' : null) ||
+                        (formData.slug?.includes('face') || formData.slug?.includes('radiance') ? '/assets/products/facefully.png' : null) ||
+                        (formData.slug?.includes('primus') ? '/assets/products/primus.png' : null) ||
+                        (formData.slug?.includes('s3x') ? '/assets/images/s3x-cophee.png' : null) ||
+                        `/assets/products/${formData.slug || 's3x'}.png` ||
+                        '/assets/images/s3x-cophee.png'
+                      }
+                      alt="Preview"
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+                </div>
+                <p className="text-[10px] text-zinc-500 mt-1 font-mono">
+                  Tip: Use <code className="text-amber-300">/assets/products/beardfully.png</code>, <code className="text-amber-300">/assets/products/facefully.png</code>, <code className="text-amber-300">/assets/products/primus.png</code>, <code className="text-amber-300">/assets/images/s3x-cophee.png</code>, or paste any custom CDN image URL.
+                </p>
+              </div>
+
+              <div className="flex items-center space-x-6 pt-2 md:col-span-2">
                 <label className="flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
@@ -403,7 +440,13 @@ export default function AdminProductsPage() {
                 </tr>
               ) : (
                 products.map((p) => {
-                  const thumb = p.images?.[0]?.url || '/assets/images/s3x-cophee.png';
+                  const thumb =
+                    p.imageUrl ||
+                    p.images?.[0]?.url ||
+                    (p.slug?.includes('beard') ? '/assets/products/beardfully.png' : null) ||
+                    (p.slug?.includes('face') || p.slug?.includes('radiance') ? '/assets/products/facefully.png' : null) ||
+                    (p.slug?.includes('primus') ? '/assets/products/primus.png' : null) ||
+                    '/assets/images/s3x-cophee.png';
                   return (
                     <tr key={p.id} className="hover:bg-zinc-950/60 transition-colors">
                       <td className="p-4">

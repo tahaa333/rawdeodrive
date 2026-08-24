@@ -16,7 +16,16 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
   const effectivePrice = product.salePrice || product.price;
   const isDiscounted = !!product.salePrice && product.salePrice < product.price;
-  const thumbnail = product.images.find((img) => img.isThumbnail)?.url || product.images[0]?.url || '/assets/images/s3x-cophee.png';
+  const thumbnail =
+    (product as any).imageUrl ||
+    product.images?.find((img) => img.isThumbnail)?.url ||
+    product.images?.[0]?.url ||
+    (product.slug?.includes('beard') ? '/assets/products/beardfully.png' : null) ||
+    (product.slug?.includes('face') || product.slug?.includes('radiance') ? '/assets/products/facefully.png' : null) ||
+    (product.slug?.includes('primus') ? '/assets/products/primus.png' : null) ||
+    (product.slug?.includes('s3x') ? '/assets/images/s3x-cophee.png' : null) ||
+    `/assets/products/${product.slug}.png` ||
+    '/assets/images/s3x-cophee.png';
 
   const isOutOfStock = (product.stockQuantity ?? 0) <= 0;
 

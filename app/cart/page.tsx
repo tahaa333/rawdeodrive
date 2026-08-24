@@ -22,9 +22,7 @@ export default function CartPage() {
   const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [isApplying, setIsApplying] = useState(false);
 
-  const freeShippingThreshold = 75.0;
   const discountedSubtotal = Math.max(0, subtotal - (appliedCoupon?.discountAmount || 0));
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - discountedSubtotal);
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,20 +73,12 @@ export default function CartPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Items Table / List (7 cols) */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Free Shipping Alert Bar */}
-              <div className="bg-zinc-950 border border-amber-500/20 p-4 rounded-md">
-                {remainingForFreeShipping > 0 ? (
-                  <p className="text-xs text-zinc-300 font-light flex items-center justify-between">
-                    <span>
-                      Add <strong className="text-amber-400">{formatPrice(remainingForFreeShipping)}</strong> more to unlock <strong className="text-white">Complimentary USA Priority Shipping</strong>.
-                    </span>
-                  </p>
-                ) : (
-                  <div className="flex items-center space-x-2 text-xs text-amber-300 font-semibold">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    <span>You qualify for Complimentary USA Priority Shipping!</span>
-                  </div>
-                )}
+              {/* Luxury Cart Offer Announcement */}
+              <div className="bg-zinc-950 border border-amber-500/20 p-4 rounded-md flex items-center space-x-2 text-xs text-amber-300">
+                <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                <span className="font-medium tracking-wide">
+                  Exclusive Privilege · Formulation Orders Prepared For Express US Delivery
+                </span>
               </div>
 
               {/* Items Card List */}
@@ -235,8 +225,8 @@ export default function CartPage() {
                   )}
 
                   <div className="flex justify-between">
-                    <span>Standard US Shipping</span>
-                    <span>{remainingForFreeShipping === 0 ? 'COMPLIMENTARY' : '$7.95 (Calculated at checkout)'}</span>
+                    <span>US Courier Shipping</span>
+                    <span>Calculated at checkout</span>
                   </div>
 
                   <div className="flex justify-between">

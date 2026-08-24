@@ -65,7 +65,7 @@ export function Footer() {
                 US Priority Dispatch
               </h4>
               <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                Complimentary delivery on all orders over $75. Tracked door-to-door.
+                Complimentary tracked courier delivery available nationwide.
               </p>
             </div>
           </div>

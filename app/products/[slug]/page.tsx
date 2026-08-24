@@ -47,7 +47,16 @@ export default function ProductDetailPage() {
           const found = data.products.find((p: any) => p.slug === slug);
           if (found) {
             setProduct(found);
-            setSelectedImage(found.images?.[0]?.url || '/assets/images/s3x-cophee.png');
+            const resolvedImg =
+              found.imageUrl ||
+              found.images?.[0]?.url ||
+              (slug.includes('beard') ? '/assets/products/beardfully.png' : null) ||
+              (slug.includes('face') || slug.includes('radiance') ? '/assets/products/facefully.png' : null) ||
+              (slug.includes('primus') ? '/assets/products/primus.png' : null) ||
+              (slug.includes('s3x') ? '/assets/images/s3x-cophee.png' : null) ||
+              `/assets/products/${slug}.png` ||
+              '/assets/images/s3x-cophee.png';
+            setSelectedImage(resolvedImg);
             AnalyticsEvents.viewItem({
               id: found.id,
               name: found.name,
@@ -58,7 +67,7 @@ export default function ProductDetailPage() {
           }
         }
       } catch (err) {
-        console.warn('Live product query failed:', err);
+        console.warn('Live product query failed, using fallback:', err);
       } finally {
         setLoading(false);
       }
@@ -67,7 +76,12 @@ export default function ProductDetailPage() {
       const fallback = mockStore.products.find((p) => p.slug === slug);
       if (fallback) {
         setProduct(fallback);
-        setSelectedImage(fallback.images[0]?.url || '/assets/images/s3x-cophee.png');
+        const resolvedImg =
+          (fallback as any).imageUrl ||
+          fallback.images?.[0]?.url ||
+          (slug.includes('beard') ? '/assets/products/beardfully.png' : null) ||
+          '/assets/images/s3x-cophee.png';
+        setSelectedImage(resolvedImg);
       }
     }
 
@@ -304,7 +318,7 @@ export default function ProductDetailPage() {
             <div className="grid grid-cols-2 gap-4 text-xs text-zinc-400">
               <div className="flex items-center space-x-2.5">
                 <Truck className="w-4 h-4 text-amber-400" />
-                <span>Complimentary US Shipping over $75</span>
+                <span>Complimentary US Delivery Available</span>
               </div>
               <div className="flex items-center space-x-2.5">
                 <ShieldCheck className="w-4 h-4 text-amber-400" />

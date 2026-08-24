@@ -80,29 +80,14 @@ export function CartDrawer() {
             </button>
           </div>
 
-          {/* Complimentary Shipping Progress Banner */}
+          {/* Luxury Cart Offer Banner */}
           <div className="bg-zinc-950 px-6 py-3 border-b border-zinc-800/80">
-            {remainingForFreeShipping > 0 ? (
-              <div>
-                <p className="text-xs text-zinc-300 font-light flex items-center justify-between">
-                  <span>Add <strong className="text-amber-400">{formatPrice(remainingForFreeShipping)}</strong> for Complimentary USA Shipping</span>
-                  <span className="text-[10px] text-zinc-500">{freeShippingPercent}%</span>
-                </p>
-                <div className="w-full bg-zinc-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                  <div
-                    className="bg-gradient-to-r from-amber-300 to-amber-500 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${freeShippingPercent}%` }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-2 text-xs text-amber-300">
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span className="font-semibold uppercase tracking-wider text-[11px]">
-                  You have unlocked Complimentary USA Priority Shipping!
-                </span>
-              </div>
-            )}
+            <div className="flex items-center space-x-2 text-xs text-amber-300">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+              <span className="font-medium tracking-wide text-[11px]">
+                Exclusive Privilege · Formulation Orders Prepared For Express US Delivery
+              </span>
+            </div>
           </div>
 
           {/* Cart Items List */}
