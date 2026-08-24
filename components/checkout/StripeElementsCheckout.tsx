@@ -92,6 +92,7 @@ function InnerStripeForm({
           items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
           couponCode: appliedCoupon?.code,
           paymentMethod: 'STRIPE',
+          paymentIntentId: clientSecret.includes('_secret') ? clientSecret.split('_secret')[0] : clientSecret,
         }),
       });
 
@@ -101,13 +102,14 @@ function InnerStripeForm({
       }
 
       const activeOrderNumber = orderData.orderNumber;
+      const currentPiId = clientSecret.includes('_secret') ? clientSecret.split('_secret')[0] : clientSecret;
 
       // 3. Confirm Payment with Stripe API
       const result = await stripe.confirmPayment({
         elements,
         clientSecret,
         confirmParams: {
-          return_url: `${window.location.origin}/checkout/success?orderNumber=${activeOrderNumber}`,
+          return_url: `${window.location.origin}/checkout/success?orderNumber=${activeOrderNumber}&payment_intent_id=${currentPiId}`,
           payment_method_data: {
             billing_details: {
               name: formData.fullName,

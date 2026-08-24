@@ -50,6 +50,48 @@ export class PaymentService {
   }
 
   /**
+   * Attach created order reference to an existing draft PaymentIntent
+   */
+  static async attachOrderToPaymentIntent(
+    paymentIntentId: string,
+    orderNumber: string,
+    amount: number,
+    customerEmail?: string
+  ) {
+    const amountInCents = Math.round(amount * 100);
+
+    if (!stripeSecretKey || stripeSecretKey.includes('mock') || !stripeSecretKey.startsWith('sk_')) {
+      return {
+        clientSecret: `mock_pi_${orderNumber}_secret`,
+        paymentIntentId,
+        amount: amountInCents,
+        currency: 'usd',
+        simulated: true,
+      };
+    }
+
+    try {
+      const updated = await stripe.paymentIntents.update(paymentIntentId, {
+        amount: amountInCents,
+        receipt_email: customerEmail || undefined,
+        metadata: {
+          orderNumber,
+        },
+      });
+
+      return {
+        clientSecret: updated.client_secret,
+        paymentIntentId: updated.id,
+        amount: updated.amount,
+        currency: updated.currency,
+      };
+    } catch (err: any) {
+      console.warn('[Stripe attachOrderToPaymentIntent fallback]:', err.message);
+      return this.createStripePaymentIntent(orderNumber, amount, customerEmail || '');
+    }
+  }
+
+  /**
    * Create or update a draft Stripe Payment Intent for frontend Elements
    */
   static async createDraftPaymentIntent(

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import AuthService from '@/lib/services/AuthService';
 import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
@@ -15,11 +15,20 @@ export async function GET(req: NextRequest) {
 
     let orders: any[] = [];
     try {
+      const user = await prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { id: true, email: true, phone: true },
+      });
+
+      const userEmail = (user?.email || session.email || '').toLowerCase().trim();
+      const userPhone = user?.phone?.trim();
+
       orders = await prisma.order.findMany({
         where: {
           OR: [
             { userId: session.userId },
-            { customerEmail: session.email },
+            ...(userEmail ? [{ customerEmail: userEmail }] : []),
+            ...(userPhone ? [{ customerPhone: userPhone }] : []),
           ],
         },
         include: {

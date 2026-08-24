@@ -36,14 +36,12 @@ export default function LoginPage() {
         throw new Error(data.error || 'Invalid credentials.');
       }
 
-      // Check redirect param or default to /account
+      // Immediate redirect to authenticated destination
       const params = new URLSearchParams(window.location.search);
       const redirect = params.get('redirect') || '/account';
-      router.push(redirect);
-      router.refresh();
+      window.location.href = redirect;
     } catch (err: any) {
       setErrorMessage(err.message || 'Login failed.');
-    } finally {
       setIsLoading(false);
     }
   };

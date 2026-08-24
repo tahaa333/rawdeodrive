@@ -51,13 +51,14 @@ function VerifyContent() {
         throw new Error(data.error || 'Invalid verification code.');
       }
 
-      setSuccessMessage('Identity verified successfully. Redirecting to your account...');
+      setSuccessMessage('Identity verified successfully. Entering your private client portal...');
       setTimeout(() => {
-        router.push('/account');
-      }, 1500);
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get('redirect') || '/account';
+        window.location.href = redirect;
+      }, 700);
     } catch (err: any) {
       setErrorMessage(err.message || 'Verification failed.');
-    } finally {
       setIsVerifying(false);
     }
   };

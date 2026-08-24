@@ -1,14 +1,18 @@
 'use client';
 
-import React, { useEffect, Suspense } from 'react';
+import React, { useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Package, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { useCart } from '@/lib/cart/CartContext';
 
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams?.get('orderNumber') || 'RDD-2026-CONFIRMED';
+  const paymentIntentId = searchParams?.get('payment_intent') || searchParams?.get('payment_intent_id');
+  const hasConfirmed = useRef(false);
+  const { clearCart } = useCart();
 
   useEffect(() => {
     try {
@@ -19,7 +23,24 @@ function CheckoutSuccessContent() {
         colors: ['#D4AF37', '#F3E5AB', '#9A7B2C', '#FFFFFF'],
       });
     } catch {}
-  }, []);
+
+    // Always clear local shopping cart
+    clearCart();
+
+    // Auto-confirm order with backend upon direct Link or Card redirect
+    if (!hasConfirmed.current && orderNumber && orderNumber !== 'RDD-2026-CONFIRMED') {
+      hasConfirmed.current = true;
+      fetch('/api/payments/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderNumber,
+          provider: 'STRIPE',
+          providerPaymentId: paymentIntentId || `pi_redirect_${Date.now()}`,
+        }),
+      }).catch((err) => console.warn('[Payment confirm error in success page]:', err));
+    }
+  }, [orderNumber, paymentIntentId, clearCart]);
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center space-y-8">

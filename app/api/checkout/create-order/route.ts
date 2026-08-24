@@ -51,11 +51,24 @@ export async function POST(req: NextRequest) {
 
     // 2. Initialize Payment Provider Intent / Order
     if (paymentMethod === 'STRIPE') {
-      const stripeIntent = await PaymentService.createStripePaymentIntent(
-        order.orderNumber,
-        totalAmount,
-        customerEmail
-      );
+      const { paymentIntentId } = body;
+      let stripeIntent: any = null;
+
+      if (paymentIntentId && paymentIntentId.startsWith('pi_')) {
+        stripeIntent = await PaymentService.attachOrderToPaymentIntent(
+          paymentIntentId,
+          order.orderNumber,
+          totalAmount,
+          customerEmail
+        );
+      } else {
+        stripeIntent = await PaymentService.createStripePaymentIntent(
+          order.orderNumber,
+          totalAmount,
+          customerEmail
+        );
+      }
+
       return NextResponse.json({
         success: true,
         orderNumber: order.orderNumber,
