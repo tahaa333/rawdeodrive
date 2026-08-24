@@ -116,13 +116,6 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Hint */}
-          <div className="p-3 bg-zinc-950 border border-zinc-800 rounded text-[11px] text-zinc-400 space-y-1">
-            <span className="font-bold text-amber-400">Admin Initial Seed Credentials:</span>
-            <div>Email: <code className="text-zinc-300">admin@rawdeodrive.com</code></div>
-            <div>Passphrase: <code className="text-zinc-300">RawDeoAdmin2026!</code></div>
-          </div>
-
           <div className="text-center text-[10px] text-zinc-500 uppercase tracking-widest">
             256-Bit Encrypted Session · Strict Role-Based Enforcement
           </div>

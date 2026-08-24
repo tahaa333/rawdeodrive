@@ -4,7 +4,6 @@ import React, { useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Package, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useCart } from '@/lib/cart/CartContext';
 
 function CheckoutSuccessContent() {
@@ -17,34 +16,6 @@ function CheckoutSuccessContent() {
   useEffect(() => {
     // Always clear local shopping cart
     clearCart();
-
-    // Subtle luxury golden shimmer burst from screen corners
-    try {
-      const end = Date.now() + 1800;
-      const interval: any = setInterval(() => {
-        if (Date.now() > end) {
-          return clearInterval(interval);
-        }
-        confetti({
-          startVelocity: 30,
-          spread: 360,
-          ticks: 60,
-          origin: { x: 0.1, y: 0.85 },
-          colors: ['#D4AF37', '#F3E5AB', '#9A7B2C', '#FFFFFF'],
-          zIndex: 1,
-          disableForReducedMotion: true,
-        });
-        confetti({
-          startVelocity: 30,
-          spread: 360,
-          ticks: 60,
-          origin: { x: 0.9, y: 0.85 },
-          colors: ['#D4AF37', '#F3E5AB', '#9A7B2C', '#FFFFFF'],
-          zIndex: 1,
-          disableForReducedMotion: true,
-        });
-      }, 350);
-    } catch {}
 
     // Auto-confirm order with backend upon direct Link or Card redirect
     if (!hasConfirmed.current && orderNumber && orderNumber !== 'RDD-2026-CONFIRMED') {

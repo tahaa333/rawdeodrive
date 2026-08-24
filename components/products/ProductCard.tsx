@@ -18,8 +18,11 @@ export function ProductCard({ product }: ProductCardProps) {
   const isDiscounted = !!product.salePrice && product.salePrice < product.price;
   const thumbnail = product.images.find((img) => img.isThumbnail)?.url || product.images[0]?.url || '/assets/images/s3x-cophee.png';
 
+  const isOutOfStock = (product.stockQuantity ?? 0) <= 0;
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (isOutOfStock) return;
     addItem({
       id: product.id,
       name: product.name,
@@ -33,13 +36,17 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="group relative bg-[#0C0C0E] border border-amber-500/20 rounded-md overflow-hidden transition-all duration-500 hover:border-amber-400/60 hover:shadow-[0_10px_35px_rgba(212,175,55,0.15)] flex flex-col justify-between">
-      {/* Discount / Category Badge */}
+      {/* Discount / Out of Stock / Category Badge */}
       <div className="absolute top-3 left-3 z-10 flex flex-col space-y-1">
-        {isDiscounted && (
+        {isOutOfStock ? (
+          <span className="px-2.5 py-1 bg-red-950/90 border border-red-500/60 text-red-300 font-extrabold text-[10px] tracking-widest uppercase rounded shadow">
+            OUT OF STOCK
+          </span>
+        ) : isDiscounted ? (
           <span className="px-2.5 py-1 bg-amber-400 text-black font-extrabold text-[10px] tracking-widest uppercase rounded shadow">
             SAVE {product.discountPercent ? `${product.discountPercent}%` : 'PRIVILEGE'}
           </span>
-        )}
+        ) : null}
         <span className="px-2 py-0.5 bg-black/70 backdrop-blur-sm border border-white/10 text-zinc-300 text-[9px] tracking-wider uppercase rounded">
           {product.categoryName}
         </span>
@@ -53,7 +60,9 @@ export function ProductCard({ product }: ProductCardProps) {
             src={thumbnail}
             alt={product.name}
             fill
-            className="object-contain transition-transform duration-700 ease-out group-hover:scale-110"
+            className={`object-contain transition-transform duration-700 ease-out group-hover:scale-110 ${
+              isOutOfStock ? 'opacity-60 grayscale-[40%]' : ''
+            }`}
           />
         </div>
       </Link>
@@ -84,8 +93,10 @@ export function ProductCard({ product }: ProductCardProps) {
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-zinc-500 uppercase tracking-widest block">
-              {product.stockQuantity > 0 ? 'In Stock · USA Direct' : 'Out of Stock'}
+            <span className={`text-[10px] uppercase tracking-widest block font-medium ${
+              isOutOfStock ? 'text-red-400' : 'text-zinc-500'
+            }`}>
+              {isOutOfStock ? 'Out of Stock' : 'In Stock · USA Direct'}
             </span>
           </div>
 
@@ -101,12 +112,18 @@ export function ProductCard({ product }: ProductCardProps) {
 
             <button
               onClick={handleAddToCart}
-              disabled={product.stockQuantity <= 0}
-              className="px-3.5 py-2.5 bg-gold-gradient text-black font-bold text-xs uppercase tracking-wider rounded hover:brightness-110 active:scale-95 transition-all flex items-center space-x-1 shadow-md disabled:opacity-50"
-              title="Add to Cart"
+              disabled={isOutOfStock}
+              className={`px-3.5 py-2.5 rounded font-bold text-xs uppercase tracking-wider transition-all flex items-center space-x-1 shadow-md ${
+                isOutOfStock
+                  ? 'bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60'
+                  : 'bg-gold-gradient text-black hover:brightness-110 active:scale-95'
+              }`}
+              title={isOutOfStock ? 'Currently Out of Stock' : 'Add to Cart'}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline-block">Add</span>
+              <span className="hidden sm:inline-block">
+                {isOutOfStock ? 'Sold Out' : 'Add'}
+              </span>
             </button>
           </div>
         </div>

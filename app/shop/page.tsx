@@ -1,16 +1,36 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Search, SlidersHorizontal, Sparkles, Filter } from 'lucide-react';
 import ProductCard from '@/components/products/ProductCard';
 import mockStore, { MockProduct } from '@/lib/db/mockStore';
 
 export default function ShopPage() {
+  const [products, setProducts] = useState<any[]>(mockStore.products);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedSort, setSelectedSort] = useState<string>('featured');
   const [onlySale, setOnlySale] = useState(false);
   const [onlyInStock, setOnlyInStock] = useState(false);
+
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/products');
+        const data = await res.json();
+        if (data.success && Array.isArray(data.products)) {
+          setProducts(data.products);
+        }
+      } catch (err) {
+        console.warn('Failed to load products dynamically:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProducts();
+  }, []);
 
   const categories = [
     { id: 'all', label: 'All Formulations' },
@@ -19,7 +39,7 @@ export default function ShopPage() {
   ];
 
   const filteredProducts = useMemo(() => {
-    return mockStore.products
+    return products
       .filter((product) => {
         // Category filter
         if (selectedCategory !== 'all' && product.categoryId !== selectedCategory) {
@@ -38,7 +58,7 @@ export default function ShopPage() {
           return false;
         }
         // Stock filter
-        if (onlyInStock && product.stockQuantity <= 0) {
+        if (onlyInStock && (product.stockQuantity ?? 0) <= 0) {
           return false;
         }
         return true;
@@ -52,7 +72,7 @@ export default function ShopPage() {
         if (selectedSort === 'name_asc') return a.name.localeCompare(b.name);
         return 0; // default featured
       });
-  }, [searchQuery, selectedCategory, selectedSort, onlySale, onlyInStock]);
+  }, [products, searchQuery, selectedCategory, selectedSort, onlySale, onlyInStock]);
 
   return (
     <div className="bg-[#050505] text-white pt-28 pb-24 min-h-screen">

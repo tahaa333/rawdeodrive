@@ -128,13 +128,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Hint */}
-          <div className="p-3 bg-zinc-950 rounded border border-zinc-800 text-[11px] text-zinc-400 space-y-1">
-            <span className="font-bold text-amber-400">Demo Customer Credentials:</span>
-            <div>Email: <code className="text-zinc-300">v.sterling@luxurymail.com</code></div>
-            <div>Password: <code className="text-zinc-300">Password123!</code></div>
-          </div>
-
           <div className="text-center text-xs text-zinc-400 pt-2 border-t border-zinc-800">
             <span>New to RAWdeoDRIVE™? </span>
             <Link href="/register" className="text-amber-400 font-semibold hover:underline">

@@ -320,6 +320,28 @@ export class OrderService {
           },
           include: { items: true, shipments: true },
         });
+
+        // Automatically deduct real inventory stock from MySQL
+        for (const item of order.items) {
+          if (item.productId) {
+            try {
+              const currentP = await prisma.product.findUnique({
+                where: { id: item.productId },
+                select: { stockQuantity: true },
+              });
+              if (currentP) {
+                const updatedStock = Math.max(0, currentP.stockQuantity - item.quantity);
+                await prisma.product.update({
+                  where: { id: item.productId },
+                  data: { stockQuantity: updatedStock },
+                });
+                console.log(`[Inventory Telemetry] Stock deducted for product ${item.productId}: ${currentP.stockQuantity} -> ${updatedStock}`);
+              }
+            } catch (stockDeductErr) {
+              console.warn(`[Inventory Deduction Warning for ${item.productId}]:`, stockDeductErr);
+            }
+          }
+        }
       }
     } catch (dbErr) {
       console.warn('[OrderService] Prisma update in markOrderAsPaid failed:', dbErr);

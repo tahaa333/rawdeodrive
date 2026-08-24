@@ -28,8 +28,8 @@ export default function ProductDetailPage() {
   const router = useRouter();
   const slug = params?.slug as string;
 
-  const product = mockStore.products.find((p) => p.slug === slug);
-
+  const [product, setProduct] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'ingredients' | 'benefits' | 'usage' | 'lab'>('ingredients');
@@ -38,16 +38,50 @@ export default function ProductDetailPage() {
   const { addItem, setIsCartOpen } = useCart();
 
   useEffect(() => {
-    if (product && product.images.length > 0) {
-      setSelectedImage(product.images[0].url);
-      AnalyticsEvents.viewItem({
-        id: product.id,
-        name: product.name,
-        price: product.salePrice || product.price,
-        category: product.categoryName,
-      });
+    async function loadProduct() {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/admin/products');
+        const data = await res.json();
+        if (data.success && Array.isArray(data.products)) {
+          const found = data.products.find((p: any) => p.slug === slug);
+          if (found) {
+            setProduct(found);
+            setSelectedImage(found.images?.[0]?.url || '/assets/images/s3x-cophee.png');
+            AnalyticsEvents.viewItem({
+              id: found.id,
+              name: found.name,
+              price: found.salePrice || found.price,
+              category: found.categoryName,
+            });
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Live product query failed:', err);
+      } finally {
+        setLoading(false);
+      }
+
+      // Fallback
+      const fallback = mockStore.products.find((p) => p.slug === slug);
+      if (fallback) {
+        setProduct(fallback);
+        setSelectedImage(fallback.images[0]?.url || '/assets/images/s3x-cophee.png');
+      }
     }
-  }, [product]);
+
+    loadProduct();
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#050505] text-white pt-32 text-center flex flex-col items-center justify-center space-y-4">
+        <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-zinc-400 font-serif-luxury tracking-widest text-xs uppercase">Accessing Formulation Vault...</p>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
@@ -64,12 +98,14 @@ export default function ProductDetailPage() {
     );
   }
 
+  const isOutOfStock = (product.stockQuantity ?? 0) <= 0;
   const effectivePrice = product.salePrice || product.price;
   const isDiscounted = !!product.salePrice && product.salePrice < product.price;
   const relatedProducts = mockStore.products.filter((p) => p.id !== product.id).slice(0, 3);
   const linkedLabReports = mockStore.labReports.filter((r) => r.productId === product.id);
 
   const handleAddToCart = () => {
+    if (isOutOfStock) return;
     addItem(
       {
         id: product.id,
@@ -78,7 +114,7 @@ export default function ProductDetailPage() {
         sku: product.sku,
         price: product.price,
         salePrice: product.salePrice,
-        thumbnailUrl: product.images[0]?.url || '/assets/images/s3x-cophee.png',
+        thumbnailUrl: product.images?.[0]?.url || '/assets/images/s3x-cophee.png',
       },
       quantity
     );
@@ -87,6 +123,7 @@ export default function ProductDetailPage() {
   };
 
   const handleBuyNow = () => {
+    if (isOutOfStock) return;
     addItem(
       {
         id: product.id,
@@ -95,7 +132,7 @@ export default function ProductDetailPage() {
         sku: product.sku,
         price: product.price,
         salePrice: product.salePrice,
-        thumbnailUrl: product.images[0]?.url || '/assets/images/s3x-cophee.png',
+        thumbnailUrl: product.images?.[0]?.url || '/assets/images/s3x-cophee.png',
       },
       quantity
     );
@@ -131,13 +168,13 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Thumbnail Selectors */}
-            {product.images.length > 1 && (
+            {product.images && product.images.length > 1 && (
               <div className="flex space-x-3 overflow-x-auto pb-2">
-                {product.images.map((img) => {
+                {product.images.map((img: any, idx: number) => {
                   const isSelected = selectedImage === img.url;
                   return (
                     <button
-                      key={img.id}
+                      key={img.id || img.url || idx}
                       onClick={() => setSelectedImage(img.url)}
                       className={`relative w-20 h-20 bg-zinc-950 rounded border p-2 flex-shrink-0 transition-all ${
                         isSelected
@@ -145,7 +182,7 @@ export default function ProductDetailPage() {
                           : 'border-zinc-800 opacity-60 hover:opacity-100'
                       }`}
                     >
-                      <Image src={img.url} alt={img.altText} fill className="object-contain p-1" />
+                      <Image src={img.url} alt={img.altText || product.name} fill className="object-contain p-1" />
                     </button>
                   );
                 })}
@@ -189,9 +226,9 @@ export default function ProductDetailPage() {
 
             {/* Stock State */}
             <div className="flex items-center space-x-2 text-xs">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-zinc-300 font-medium">
-                {product.stockQuantity > 0 ? 'In Stock — Guaranteed USA Dispatch' : 'Out of Stock'}
+              <span className={`w-2.5 h-2.5 rounded-full ${isOutOfStock ? 'bg-red-500' : 'bg-emerald-400 animate-pulse'}`} />
+              <span className={`font-medium ${isOutOfStock ? 'text-red-400' : 'text-zinc-300'}`}>
+                {isOutOfStock ? 'Out of Stock · Vault Allocation Closed' : 'In Stock — Guaranteed USA Dispatch'}
               </span>
             </div>
 
@@ -209,7 +246,8 @@ export default function ProductDetailPage() {
                   <div className="flex items-center space-x-3">
                     <button
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="text-zinc-400 hover:text-white"
+                      disabled={isOutOfStock}
+                      className="text-zinc-400 hover:text-white disabled:opacity-30"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="w-4 h-4" />
@@ -217,7 +255,8 @@ export default function ProductDetailPage() {
                     <span className="text-sm font-bold text-white w-6 text-center">{quantity}</span>
                     <button
                       onClick={() => setQuantity(quantity + 1)}
-                      className="text-zinc-400 hover:text-white"
+                      disabled={isOutOfStock}
+                      className="text-zinc-400 hover:text-white disabled:opacity-30"
                       aria-label="Increase quantity"
                     >
                       <Plus className="w-4 h-4" />
@@ -228,22 +267,30 @@ export default function ProductDetailPage() {
                 {/* Add to Cart Button */}
                 <button
                   onClick={handleAddToCart}
-                  disabled={product.stockQuantity <= 0}
-                  className="w-full sm:flex-1 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center space-x-2"
+                  disabled={isOutOfStock}
+                  className={`w-full sm:flex-1 py-4 font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm transition-all flex items-center justify-center space-x-2 shadow-md ${
+                    isOutOfStock
+                      ? 'bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60'
+                      : 'bg-gold-gradient text-black hover:brightness-110 active:scale-95 shadow-[0_0_20px_rgba(212,175,55,0.3)]'
+                  }`}
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>ADD TO LUXURY BAG</span>
+                  <span>{isOutOfStock ? 'OUT OF STOCK' : 'ADD TO LUXURY BAG'}</span>
                 </button>
               </div>
 
               {/* Buy Now Button */}
               <button
                 onClick={handleBuyNow}
-                disabled={product.stockQuantity <= 0}
-                className="w-full py-3.5 bg-zinc-900 border border-amber-500/50 text-amber-300 font-bold text-xs tracking-[0.25em] uppercase rounded-sm hover:bg-amber-500/10 hover:border-amber-400 transition-all flex items-center justify-center space-x-2"
+                disabled={isOutOfStock}
+                className={`w-full py-3.5 font-bold text-xs tracking-[0.25em] uppercase rounded-sm transition-all flex items-center justify-center space-x-2 ${
+                  isOutOfStock
+                    ? 'bg-zinc-950 border border-zinc-800 text-zinc-600 cursor-not-allowed opacity-40'
+                    : 'bg-zinc-900 border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 hover:border-amber-400'
+                }`}
               >
                 <Zap className="w-4 h-4" />
-                <span>INSTANT SECURE CHECKOUT</span>
+                <span>{isOutOfStock ? 'RESERVATION CURRENTLY CLOSED' : 'INSTANT SECURE CHECKOUT'}</span>
               </button>
 
               {addedNotice && (

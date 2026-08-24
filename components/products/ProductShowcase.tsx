@@ -8,32 +8,6 @@ import { formatPrice } from '@/lib/utils';
 import { useCart } from '@/lib/cart/CartContext';
 
 export function ProductShowcase() {
-  const { addItem } = useCart();
-
-  const handleQuickAddS3X = () => {
-    addItem({
-      id: 'prod_s3x_cophee_01',
-      name: 'S3X COPHEE™',
-      slug: 's3x-cophee',
-      sku: 'RDD-S3X-001',
-      price: 48.0,
-      salePrice: 42.0,
-      thumbnailUrl: '/assets/images/s3x-cophee.png',
-    });
-  };
-
-  const handleQuickAddPrimus = () => {
-    addItem({
-      id: 'prod_primus_cophee_02',
-      name: 'PRIMUS COPHEE™ (SPC)',
-      slug: 'primus-cophee',
-      sku: 'RDD-PRM-002',
-      price: 52.0,
-      salePrice: 45.0,
-      thumbnailUrl: '/assets/images/primus.png',
-    });
-  };
-
   return (
     <div className="space-y-24 py-16">
       {/* ================= SECTION 1: S3X COPHEE CAMPAIGN ================= */}
@@ -100,18 +74,11 @@ export function ProductShowcase() {
               </div>
 
               <div className="pt-4 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                <button
-                  onClick={handleQuickAddS3X}
-                  className="w-full sm:w-auto px-8 py-4 bg-gold-gradient text-black font-bold text-xs tracking-[0.2em] uppercase rounded-sm shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
-                >
-                  <span>ADD TO CART · {formatPrice(42.0)}</span>
-                </button>
-
                 <Link
                   href="/products/s3x-cophee"
-                  className="w-full sm:w-auto px-6 py-4 border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-500/50 text-xs tracking-[0.2em] uppercase rounded-sm transition-colors flex items-center justify-center space-x-2"
+                  className="w-full sm:w-auto px-8 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.2em] uppercase rounded-sm shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
                 >
-                  <span>EXPERIENCE DETAILS</span>
+                  <span>VIEW FORMULATION · {formatPrice(42.0)}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -163,18 +130,11 @@ export function ProductShowcase() {
               </div>
 
               <div className="pt-4 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                <button
-                  onClick={handleQuickAddPrimus}
-                  className="w-full sm:w-auto px-8 py-4 bg-gold-gradient text-black font-bold text-xs tracking-[0.2em] uppercase rounded-sm shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
-                >
-                  <span>ADD TO CART · {formatPrice(45.0)}</span>
-                </button>
-
                 <Link
                   href="/products/primus-cophee"
-                  className="w-full sm:w-auto px-6 py-4 border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-500/50 text-xs tracking-[0.2em] uppercase rounded-sm transition-colors flex items-center justify-center space-x-2"
+                  className="w-full sm:w-auto px-8 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.2em] uppercase rounded-sm shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
                 >
-                  <span>EXPERIENCE DETAILS</span>
+                  <span>VIEW FORMULATION · {formatPrice(45.0)}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

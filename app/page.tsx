@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Sparkles, Compass, ShieldCheck } from 'lucide-react';
@@ -6,17 +6,37 @@ import HeroCarousel from '@/components/hero/HeroCarousel';
 import ProductCard from '@/components/products/ProductCard';
 import ProductShowcase from '@/components/products/ProductShowcase';
 import CMSService from '@/lib/services/CMSService';
+import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
 
 // Dynamic server-side rendering for up-to-date CMS & products
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   // Fetch hero slides from CMS or store fallback
   const heroSlides = await CMSService.getHeroSlides();
 
-  // Initial catalogue products on homepage (S3X & PRIMUS + preview)
-  const catalogueProducts = mockStore.products.slice(0, 4);
+  // Query live catalogue products directly from MySQL
+  let catalogueProducts: any[] = [];
+  try {
+    const dbProds = await prisma.product.findMany({
+      where: { isPublished: true },
+      include: { images: true, category: true },
+      orderBy: { displayOrder: 'asc' },
+    });
+    if (dbProds && dbProds.length > 0) {
+      catalogueProducts = dbProds.map((p) => ({
+        ...p,
+        price: Number(p.price),
+        salePrice: p.salePrice ? Number(p.salePrice) : null,
+        categoryName: p.category?.name || 'Luxury Formulation',
+      }));
+    } else {
+      catalogueProducts = mockStore.products;
+    }
+  } catch (err) {
+    catalogueProducts = mockStore.products;
+  }
 
   return (
     <div className="relative flex flex-col w-full bg-[#050505] overflow-hidden min-h-screen">
