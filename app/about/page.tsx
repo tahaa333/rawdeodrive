@@ -34,7 +34,7 @@ export default function AboutPage() {
           <div className="lg:col-span-6 relative">
             <div className="relative w-full h-[450px] sm:h-[550px] rounded-lg overflow-hidden border border-amber-500/30 bg-[#0B0B0E] p-4 group">
               <Image
-                src="/assets/images/female.PNG"
+                src="/assets/images/female.png"
                 alt="RAWdeoDRIVE Brand Ambassador"
                 fill
                 className="object-cover rounded filter contrast-105 transition-transform duration-700 group-hover:scale-105"

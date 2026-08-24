@@ -156,7 +156,7 @@ class MemoryStore {
       isFeatured: false,
       images: [
         { id: 'img_oil_1', url: '/assets/products/facefully.png', altText: 'RAW Radiance Face Oil Bottle', isThumbnail: true },
-        { id: 'img_oil_2', url: '/assets/images/female.PNG', altText: 'RAW Radiance Campaign Model', isThumbnail: false },
+        { id: 'img_oil_2', url: '/assets/images/female.png', altText: 'RAW Radiance Campaign Model', isThumbnail: false },
       ],
       seoTitle: 'RAW Radiance Face Oil™ | Luxury Botanical Skincare | RAWdeoDRIVE™',
       seoDescription: 'Luminescent botanical luxury face oil by RAWdeoDRIVE. Cold-pressed rare oils for supple, sculpted, radiant skin.',

@@ -21,7 +21,7 @@ export default function AdminMediaPage() {
     { id: '5', name: 'facefully.png', url: '/assets/products/facefully.png', size: '180 KB', category: 'Skincare' },
     { id: '6', name: 'hero1.png', url: '/assets/images/hero1.png', size: '420 KB', category: 'Homepage' },
     { id: '7', name: 's3x-hero.jpg', url: '/assets/images/s3x-hero.jpg', size: '510 KB', category: 'Editorial' },
-    { id: '8', name: 'gold-wave.JPG', url: '/assets/images/gold-wave.JPG', size: '620 KB', category: 'Backgrounds' },
+    { id: '8', name: 'gold-wave.jpg', url: '/assets/images/gold-wave.jpg', size: '620 KB', category: 'Backgrounds' },
   ]);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);

@@ -117,12 +117,12 @@ export function Navbar() {
             {/* 2. Center: Primary RAWdeoDRIVE Emblem Logo */}
             <div className="col-span-2 flex justify-center">
               <Link href="/" className="group relative block" title="RAWdeoDRIVE Homepage">
-                <div className="relative w-24 h-14 transition-transform duration-500 group-hover:scale-105">
+                <div className="relative w-28 h-16 sm:w-32 sm:h-18 transition-transform duration-500 group-hover:scale-105">
                   <Image
                     src="/assets/images/logo.png"
                     alt="RAWdeoDRIVE Primary Logo"
                     fill
-                    className="object-contain drop-shadow-[0_0_12px_rgba(212,175,55,0.4)]"
+                    className="object-contain drop-shadow-[0_0_15px_rgba(212,175,55,0.45)]"
                     priority
                   />
                 </div>

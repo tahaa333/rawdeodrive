@@ -94,12 +94,12 @@ export default async function HomePage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 z-10">
-          <div className="relative w-40 h-14 mx-auto mb-2">
+          <div className="relative w-64 sm:w-80 md:w-96 h-20 sm:h-24 md:h-28 mx-auto mb-4">
             <Image
               src="/assets/images/white-logo.png"
               alt="RAWdeoDRIVE Luxury Logo"
               fill
-              className="object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.25)]"
+              className="object-contain drop-shadow-[0_0_25px_rgba(255,255,255,0.35)]"
             />
           </div>
 

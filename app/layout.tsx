@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { CartProvider } from '@/lib/cart/CartContext';
+import { ThemeProvider } from '@/lib/theme/ThemeContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { CartDrawer } from '@/components/cart/CartDrawer';
+import { AccessibilityMenu } from '@/components/accessibility/AccessibilityMenu';
 import { generateOrganizationSchema } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
@@ -49,7 +51,7 @@ export const metadata: Metadata = {
       'The greatest luxury is feeling faaabulous in your own body. Refinement over restriction. Savor our caffeine-free Cophee elixirs.',
     images: [
       {
-        url: '/assets/images/gold-wave.JPG',
+        url: '/assets/images/gold-wave.jpg',
         width: 1200,
         height: 630,
         alt: 'RAWdeoDRIVE™ Luxury Brand Experience',
@@ -60,7 +62,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'RAWdeoDRIVE™ | Creative Health Culture',
     description: 'The greatest luxury is feeling faaabulous in your own body. Savor our caffeine-free Cophee elixirs.',
-    images: ['/assets/images/gold-wave.JPG'],
+    images: ['/assets/images/gold-wave.jpg'],
   },
   icons: {
     icon: '/assets/images/goldlogo.png',
@@ -76,7 +78,7 @@ export default function RootLayout({
   const orgSchema = generateOrganizationSchema();
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" data-mode="dark" data-color="gold" data-font="default" data-font-size="normal">
       <head>
         <script
           type="application/ld+json"
@@ -104,12 +106,15 @@ export default function RootLayout({
         )}
       </head>
       <body className="bg-[#050505] text-white min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-black">
-        <CartProvider>
-          <Navbar />
-          <CartDrawer />
-          <main className="flex-1 w-full">{children}</main>
-          <Footer />
-        </CartProvider>
+        <ThemeProvider>
+          <CartProvider>
+            <Navbar />
+            <CartDrawer />
+            <main className="flex-1 w-full">{children}</main>
+            <AccessibilityMenu />
+            <Footer />
+          </CartProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
