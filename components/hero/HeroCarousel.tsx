@@ -144,20 +144,12 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                     {/* Glowing Backdrop halo */}
                     <div className="absolute inset-0 bg-gradient-to-tr from-amber-500/20 via-transparent to-amber-300/10 rounded-3xl blur-2xl transform group-hover:scale-110 transition-transform duration-700 pointer-events-none" />
                     
-                    <div
-                      className={`relative w-full h-full flex items-center justify-center p-4 ${
-                        index === 0
-                          ? 'border-none bg-transparent shadow-none'
-                          : 'rounded-2xl overflow-hidden border border-amber-500/30 bg-zinc-950/60 shadow-[0_20px_50px_rgba(0,0,0,0.9)]'
-                      }`}
-                    >
+                    <div className="relative w-full h-full flex items-center justify-center p-4 border-none bg-transparent shadow-none">
                       <Image
                         src={slide.imageUrl || '/assets/images/gold-logo.png'}
                         alt={slide.title}
                         fill
-                        className={`object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-105 ${
-                          index === 0 ? 'drop-shadow-[0_0_30px_rgba(212,175,55,0.45)]' : ''
-                        }`}
+                        className="object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-105 drop-shadow-[0_0_30px_rgba(212,175,55,0.35)]"
                         priority={index === 0}
                       />
                     </div>

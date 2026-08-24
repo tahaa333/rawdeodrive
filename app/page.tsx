@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Sparkles, Compass, ShieldCheck } from 'lucide-react';
@@ -19,116 +19,152 @@ export default async function HomePage() {
   const catalogueProducts = mockStore.products.slice(0, 4);
 
   return (
-    <div className="flex flex-col w-full bg-[#050505] overflow-hidden">
-      {/* 1. HERO CAROUSEL */}
-      <HeroCarousel slides={heroSlides} />
+    <div className="relative flex flex-col w-full bg-[#050505] overflow-hidden min-h-screen">
+      {/* 1. HERO CAROUSEL (Top showcase without silhouettes) */}
+      <div className="relative z-20">
+        <HeroCarousel slides={heroSlides} />
+      </div>
 
-      {/* 2. ABOUT COMPANY SECTION (Summary on Homepage) */}
-      <section className="relative py-24 bg-[#08080A] border-y border-amber-500/20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
-            <Compass className="w-3.5 h-3.5 text-amber-400" />
-            <span>The Creative Health Philosophy</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-gold-gradient tracking-tight leading-tight max-w-3xl mx-auto">
-            "The Greatest Luxury Is Feeling Faaabulous In Your Own Body."
-          </h2>
-
-          <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-3xl mx-auto font-light">
-            RAWdeo Drive™ is a creative health culture. Every formulation begins with experience—then ingredients. Health need not feel restrictive, intimidating, or joyless. It can be beautiful. Effortless. Intelligent. Refinement over restriction. Enhancement over excess. An experience to savour, a pleasure to return to.
-          </p>
-
-          <div className="pt-4">
-            <Link
-              href="/about"
-              className="inline-flex items-center space-x-3 px-8 py-4 bg-transparent border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 hover:border-amber-400 font-bold text-xs tracking-[0.25em] uppercase rounded-sm transition-all shadow-[0_0_15px_rgba(212,175,55,0.15)]"
-            >
-              <span>READ THE FULL BRAND STORY</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. MAIN PRODUCT CATALOGUE SECTION */}
-      <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center space-y-4 mb-16">
-          <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.3em] text-amber-400 font-semibold">
-            <Sparkles className="w-4 h-4" />
-            <span>Featured Formulations</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-white tracking-tight">
-            The RAWdeoDRIVE™ Collection
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto font-light">
-            Artisanal caffeine-free instant Cophee elixirs and botanical face oils. Handcrafted for supreme sensation, vitality, and physical presence.
-          </p>
+      {/* 2. PC DESKTOP SILHOUETTE BACKGROUND LAYER (Active below Carousel across dark sections) */}
+      <div className="hidden lg:block pointer-events-none absolute inset-x-0 top-[85vh] bottom-0 z-0 overflow-hidden">
+        {/* Left Side: Male Silhouette */}
+        <div className="fixed top-24 left-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 mix-blend-screen select-none">
+          <Image
+            src="/assets/images/male.png"
+            alt="RAWdeoDRIVE Masculine Silhouette"
+            fill
+            className="object-contain object-left-top filter grayscale contrast-125 brightness-95"
+            priority
+          />
+          {/* Subtle horizontal & vertical gradient masks */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/40 via-transparent to-[#050505] pointer-events-none" />
         </div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {catalogueProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+        {/* Right Side: Female Silhouette */}
+        <div className="fixed top-24 right-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 mix-blend-screen select-none">
+          <Image
+            src="/assets/images/female.png"
+            alt="RAWdeoDRIVE Feminine Silhouette"
+            fill
+            className="object-contain object-right-top filter grayscale contrast-125 brightness-95"
+            priority
+          />
+          {/* Subtle horizontal & vertical gradient masks */}
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/40 via-transparent to-[#050505] pointer-events-none" />
         </div>
+      </div>
 
-        {/* SHOP MORE Button */}
-        <div className="mt-16 text-center">
-          <Link
-            href="/shop"
-            className="inline-flex items-center space-x-3 px-10 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.35)] hover:shadow-[0_0_40px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300"
-          >
-            <span>SHOP MORE FORMULATIONS</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
+      {/* 3. MAIN HOMEPAGE CONTENT (Rendered with relative z-10 for supreme contrast & elegance) */}
+      <div className="relative z-10 flex flex-col w-full">
+        {/* 2. ABOUT COMPANY SECTION (Summary on Homepage) */}
+        <section className="relative py-24 bg-[#08080A]/85 backdrop-blur-sm border-y border-amber-500/20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
+              <Compass className="w-3.5 h-3.5 text-amber-400" />
+              <span>The Creative Health Philosophy</span>
+            </div>
 
-      {/* 4. PRODUCT SHOWCASE SECTIONS (S3X COPHEE & PRIMUS COPHEE EDITORIALS) */}
-      <ProductShowcase />
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-gold-gradient tracking-tight leading-tight max-w-3xl mx-auto">
+              "The Greatest Luxury Is Feeling Faaabulous In Your Own Body."
+            </h2>
 
-      {/* 5. POWERFUL BRAND CALL-TO-ACTION (CTA SECTION) */}
-      <section className="relative py-24 bg-gradient-to-b from-[#0A0A0E] via-[#111116] to-[#050505] border-t border-amber-500/20 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-dark-radial pointer-events-none opacity-80" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
+            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-3xl mx-auto font-light">
+              RAWdeo Drive™ is a creative health culture. Every formulation begins with experience—then ingredients. Health need not feel restrictive, intimidating, or joyless. It can be beautiful. Effortless. Intelligent. Refinement over restriction. Enhancement over excess. An experience to savour, a pleasure to return to.
+            </p>
 
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 z-10">
-          <div className="relative w-64 sm:w-80 md:w-96 h-20 sm:h-24 md:h-28 mx-auto mb-4">
-            <Image
-              src="/assets/images/white-logo.png"
-              alt="RAWdeoDRIVE Luxury Logo"
-              fill
-              className="object-contain drop-shadow-[0_0_25px_rgba(255,255,255,0.35)]"
-            />
+            <div className="pt-4">
+              <Link
+                href="/about"
+                className="inline-flex items-center space-x-3 px-8 py-4 bg-transparent border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 hover:border-amber-400 font-bold text-xs tracking-[0.25em] uppercase rounded-sm transition-all shadow-[0_0_15px_rgba(212,175,55,0.15)]"
+              >
+                <span>READ THE FULL BRAND STORY</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. MAIN PRODUCT CATALOGUE SECTION */}
+        <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="text-center space-y-4 mb-16">
+            <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.3em] text-amber-400 font-semibold">
+              <Sparkles className="w-4 h-4" />
+              <span>Featured Formulations</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-white tracking-tight">
+              The RAWdeoDRIVE™ Collection
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto font-light">
+              Artisanal caffeine-free instant Cophee elixirs and botanical face oils. Handcrafted for supreme sensation, vitality, and physical presence.
+            </p>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-gold-gradient tracking-tight">
-            ELEVATE YOUR EVERYDAY RITUAL
-          </h2>
+          {/* Product Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {catalogueProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
 
-          <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl mx-auto font-light">
-            Join the circle of connoisseurs who refuse to compromise between pleasure, performance, and purity. Savor the art of feeling truly faaabulous.
-          </p>
-
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+          {/* SHOP MORE Button */}
+          <div className="mt-16 text-center">
             <Link
               href="/shop"
-              className="w-full sm:w-auto px-10 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
+              className="inline-flex items-center space-x-3 px-10 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.35)] hover:shadow-[0_0_40px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300"
             >
-              <span>EXPERIENCE THE COLLECTION</span>
+              <span>SHOP MORE FORMULATIONS</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-
-            <Link
-              href="/catalogue"
-              className="w-full sm:w-auto px-8 py-4 bg-transparent border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-400 font-bold text-xs tracking-[0.25em] uppercase rounded-sm transition-all"
-            >
-              CURATED DISCOVERY
-            </Link>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* 4. PRODUCT SHOWCASE SECTIONS (S3X COPHEE & PRIMUS COPHEE EDITORIALS) */}
+        <ProductShowcase />
+
+        {/* 5. POWERFUL BRAND CALL-TO-ACTION (CTA SECTION) */}
+        <section className="relative py-24 bg-gradient-to-b from-[#0A0A0E]/90 via-[#111116]/90 to-[#050505] border-t border-amber-500/20 text-center overflow-hidden">
+          <div className="absolute inset-0 bg-dark-radial pointer-events-none opacity-80" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
+
+          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 z-10">
+            <div className="relative w-64 sm:w-80 md:w-96 h-20 sm:h-24 md:h-28 mx-auto mb-4">
+              <Image
+                src="/assets/images/white-logo.png"
+                alt="RAWdeoDRIVE Luxury Logo"
+                fill
+                className="object-contain drop-shadow-[0_0_25px_rgba(255,255,255,0.35)]"
+              />
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-gold-gradient tracking-tight">
+              ELEVATE YOUR EVERYDAY RITUAL
+            </h2>
+
+            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl mx-auto font-light">
+              Join the circle of connoisseurs who refuse to compromise between pleasure, performance, and purity. Savor the art of feeling truly faaabulous.
+            </p>
+
+            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+              <Link
+                href="/shop"
+                className="w-full sm:w-auto px-10 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
+              >
+                <span>EXPERIENCE THE COLLECTION</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+
+              <Link
+                href="/catalogue"
+                className="w-full sm:w-auto px-8 py-4 bg-transparent border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-400 font-bold text-xs tracking-[0.25em] uppercase rounded-sm transition-all"
+              >
+                CURATED DISCOVERY
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
