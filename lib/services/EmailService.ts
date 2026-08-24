@@ -3,7 +3,11 @@ import { formatPrice } from '@/lib/utils';
 
 const resendApiKey = process.env.RESEND_API_KEY || 're_mock_api_key';
 const resend = new Resend(resendApiKey);
-const fromEmail = process.env.RESEND_FROM_EMAIL || 'RAWdeoDRIVE™ <concierge@rawdeodrive.com>';
+
+// Production Sender Address from verified domain rawdeodrive.com
+const fromEmail = (process.env.RESEND_FROM_EMAIL && !process.env.RESEND_FROM_EMAIL.includes('resend.dev'))
+  ? process.env.RESEND_FROM_EMAIL
+  : 'RAWdeoDRIVE™ <concierge@rawdeodrive.com>';
 
 function getEmailBaseTemplate(contentHtml: string, previewText: string = ''): string {
   return `
@@ -333,7 +337,7 @@ export class EmailService {
   }
 
   /**
-   * Centralized sender with automatic sandbox fallback (delivered@resend.dev)
+   * Production Transactional Email Dispatcher via Resend
    */
   private static async sendWithFallback(options: {
     to: string;
@@ -346,63 +350,24 @@ export class EmailService {
       return { success: true, simulated: true };
     }
 
-    const cleanRecipient = options.to.trim();
-    const targetRecipient = process.env.RESEND_OVERRIDE_RECIPIENT || cleanRecipient;
+    const recipient = options.to.trim();
 
     try {
-      // 1. Initial attempt with standard fromEmail
-      let res = await resend.emails.send({
+      console.log(`[EmailService] Sending production email from "${fromEmail}" to "${recipient}"...`);
+      const res = await resend.emails.send({
         from: fromEmail,
-        to: targetRecipient,
+        to: recipient,
         subject: options.subject,
         html: options.html,
         text: options.text,
       });
 
-      // 2. Fallback: If custom domain is not yet verified on Resend, switch to onboarding@resend.dev
-      if (
-        res.error &&
-        (res.error.message?.includes('domain') ||
-          res.error.name === 'validation_error' ||
-          (res.error as any).statusCode === 403)
-      ) {
-        console.warn(`[EmailService] Retrying with onboarding@resend.dev: ${res.error.message}`);
-        res = await resend.emails.send({
-          from: 'RAWdeoDRIVE™ <onboarding@resend.dev>',
-          to: targetRecipient,
-          subject: options.subject,
-          html: options.html,
-          text: options.text,
-        });
-      }
-
-      // 3. Fallback: If recipient is not authorized in Resend sandbox (i.e. not the owner rawdeodrive@proton.me),
-      // route to the official Resend test sink (delivered@resend.dev) per official Resend documentation.
-      if (
-        res.error &&
-        (res.error.message?.includes('only send testing emails to your own email address') ||
-          res.error.message?.includes('delivered@resend.dev') ||
-          (res.error as any).statusCode === 403)
-      ) {
-        const testSink = 'delivered@resend.dev';
-        console.warn(
-          `[EmailService Sandbox] Redirecting test email intended for "${cleanRecipient}" to official Resend test sink: ${testSink}`
-        );
-        res = await resend.emails.send({
-          from: 'RAWdeoDRIVE™ <onboarding@resend.dev>',
-          to: testSink,
-          subject: `[TEST FOR ${cleanRecipient}] ${options.subject}`,
-          html: options.html,
-          text: options.text,
-        });
-      }
-
       if (res.error) {
-        console.error('[EmailService Error] Final Resend error:', res.error);
+        console.error('[EmailService Error]:', res.error);
         return { success: false, error: res.error };
       }
 
-      console.log(`[EmailService] Email sent successfully via Resend. ID: ${res.data?.id}`);
+      console.log(`[EmailService] Production email sent successfully to ${recipient}. ID: ${res.data?.id}`);
       return { success: true, data: res.data };
     } catch (error: any) {
       console.error('[EmailService Exception]:', error);
