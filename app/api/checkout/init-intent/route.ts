@@ -7,7 +7,7 @@ import prisma from '@/lib/db/prisma';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { items, couponCode, email } = body;
+    const { items, couponCode, email, existingPaymentIntentId } = body;
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: 'No items in cart' }, { status: 400 });
@@ -43,7 +43,8 @@ export async function POST(req: NextRequest) {
     const stripeIntent = await PaymentService.createDraftPaymentIntent(
       totalAmount,
       email,
-      { calculatedTotal: totalAmount.toFixed(2) }
+      { calculatedTotal: totalAmount.toFixed(2) },
+      existingPaymentIntentId
     );
 
     return NextResponse.json({

@@ -1,6 +1,6 @@
-﻿'use client';
+'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -48,6 +48,8 @@ export default function CheckoutPage() {
 
   const [paymentMethod, setPaymentMethod] = useState<'STRIPE' | 'PAYPAL'>('STRIPE');
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
+  const paymentIntentIdRef = useRef<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -59,7 +61,12 @@ export default function CheckoutPage() {
   const estimatedTax = Number(((discountedSubtotal * taxRate) / 100).toFixed(2));
   const finalTotal = Number((discountedSubtotal + shippingCharge + estimatedTax).toFixed(2));
 
-  // Initialize or update Stripe Client Secret
+  // Keep paymentIntentId ref synced
+  useEffect(() => {
+    paymentIntentIdRef.current = paymentIntentId;
+  }, [paymentIntentId]);
+
+  // Initialize or update Stripe Client Secret when items or coupon changes
   useEffect(() => {
     if (items.length === 0) return;
 
@@ -72,13 +79,15 @@ export default function CheckoutPage() {
           body: JSON.stringify({
             items,
             couponCode: appliedCoupon?.code,
-            email: formData.email,
+            email: formData.email || undefined,
+            existingPaymentIntentId: paymentIntentIdRef.current || undefined,
           }),
         });
 
         const data = await res.json();
-        if (isMounted && data.success && data.clientSecret) {
-          setClientSecret(data.clientSecret);
+        if (isMounted && data.success) {
+          if (data.clientSecret) setClientSecret(data.clientSecret);
+          if (data.paymentIntentId) setPaymentIntentId(data.paymentIntentId);
         }
       } catch (err) {
         console.error('Failed to initialize Stripe PaymentIntent:', err);
@@ -90,7 +99,7 @@ export default function CheckoutPage() {
     return () => {
       isMounted = false;
     };
-  }, [items, appliedCoupon?.code, formData.email]);
+  }, [items, appliedCoupon?.code]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
