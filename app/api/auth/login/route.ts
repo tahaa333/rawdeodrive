@@ -37,6 +37,28 @@ export async function POST(req: NextRequest) {
       if (!isValid) {
         return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
       }
+
+      // STRICT VERIFICATION CHECK: If user has neither email nor phone verified, reject and redirect to verify
+      if (!user.emailVerified && !user.phoneVerified) {
+        const targetIdentifier = user.email;
+        const channel = 'email';
+        try {
+          const VerificationService = (await import('@/lib/services/VerificationService')).default;
+          await VerificationService.sendOtp(targetIdentifier, channel, 'EMAIL_VERIFY');
+        } catch (otpErr) {
+          console.warn('Error auto-dispatching OTP on login attempt:', otpErr);
+        }
+
+        return NextResponse.json(
+          {
+            error: 'Your account is pending verification. Please enter the verification code sent to your email.',
+            requiresVerification: true,
+            identifier: targetIdentifier,
+            channel,
+          },
+          { status: 403 }
+        );
+      }
     } else {
       return NextResponse.json({ error: 'Account not found with those credentials.' }, { status: 404 });
     }

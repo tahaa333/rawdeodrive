@@ -66,6 +66,49 @@ export default function CheckoutPage() {
     paymentIntentIdRef.current = paymentIntentId;
   }, [paymentIntentId]);
 
+  // Autofill Logged-In User Information and Default Address (Strict Login Enforcement)
+  useEffect(() => {
+    async function loadUserData() {
+      try {
+        const [profileRes, addrRes] = await Promise.all([
+          fetch('/api/account/profile'),
+          fetch('/api/account/addresses'),
+        ]);
+
+        if (profileRes.status === 401) {
+          router.push('/login?redirect=/checkout');
+          return;
+        }
+
+        const profileData = await profileRes.json();
+        const addrData = await addrRes.json();
+
+        if (profileData.success && profileData.user) {
+          const user = profileData.user;
+          const addresses = addrData.success ? addrData.addresses || [] : [];
+          const defaultAddr = addresses.find((a: any) => a.isDefaultShipping) || addresses[0];
+
+          setFormData((prev) => ({
+            ...prev,
+            fullName: defaultAddr?.fullName || user.name || prev.fullName,
+            email: user.email || prev.email,
+            phone: defaultAddr?.phone || user.phone || prev.phone,
+            addressLine1: defaultAddr?.addressLine1 || prev.addressLine1,
+            addressLine2: defaultAddr?.addressLine2 || prev.addressLine2,
+            city: defaultAddr?.city || prev.city,
+            state: defaultAddr?.state || prev.state,
+            zipCode: defaultAddr?.zipCode || prev.zipCode,
+            country: defaultAddr?.country || prev.country,
+          }));
+        }
+      } catch (err) {
+        console.warn('Could not prefill user checkout profile:', err);
+      }
+    }
+
+    loadUserData();
+  }, [router]);
+
   // Initialize or update Stripe Client Secret when items or coupon changes
   useEffect(() => {
     if (items.length === 0) return;

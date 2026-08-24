@@ -12,8 +12,8 @@ const ADMIN_JWT_SECRET = new TextEncoder().encode(
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // 1. Protect Customer Portal routes (/account/*)
-  if (pathname.startsWith('/account')) {
+  // 1. Protect Customer Portal routes (/account/*) and Checkout (/checkout)
+  if (pathname.startsWith('/account') || pathname.startsWith('/checkout')) {
     const customerToken = request.cookies.get('rdd_customer_token')?.value;
 
     if (!customerToken) {
@@ -56,5 +56,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/account/:path*', '/admin/:path*'],
+  matcher: ['/account/:path*', '/admin/:path*', '/checkout/:path*'],
 };

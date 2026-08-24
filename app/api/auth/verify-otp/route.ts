@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import VerificationService from '@/lib/services/VerificationService';
+import AuthService from '@/lib/services/AuthService';
 import prisma from '@/lib/db/prisma';
 
 export async function POST(req: NextRequest) {
@@ -11,31 +12,64 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Identifier and OTP code are required.' }, { status: 400 });
     }
 
-    const result = await VerificationService.verifyOtp(identifier, code, channel || 'sms');
+    const cleanIdentifier = identifier.trim().toLowerCase();
+    const result = await VerificationService.verifyOtp(cleanIdentifier, code, channel || 'sms');
 
     if (!result.success) {
       return NextResponse.json({ error: result.message }, { status: 400 });
     }
 
-    // Update DB verification flag if user exists
+    // Update DB verification flag
+    let user: any = null;
     try {
       if (channel === 'sms') {
-        await prisma.user.updateMany({
-          where: { phone: identifier },
-          data: { phoneVerified: true, phoneVerifiedAt: new Date() },
-        });
+        const found = await prisma.user.findFirst({ where: { phone: cleanIdentifier } });
+        if (found) {
+          user = await prisma.user.update({
+            where: { id: found.id },
+            data: { phoneVerified: true, phoneVerifiedAt: new Date() },
+          });
+        }
       } else {
-        await prisma.user.updateMany({
-          where: { email: identifier },
-          data: { emailVerified: true, emailVerifiedAt: new Date() },
-        });
+        const found = await prisma.user.findFirst({ where: { email: cleanIdentifier } });
+        if (found) {
+          user = await prisma.user.update({
+            where: { id: found.id },
+            data: { emailVerified: true, emailVerifiedAt: new Date() },
+          });
+        }
       }
-    } catch {}
+    } catch (dbErr) {
+      console.warn('DB error during OTP verification update:', dbErr);
+    }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: 'Identity verified successfully.',
+      user: user ? { id: user.id, name: user.name, email: user.email } : undefined,
     });
+
+    // Issue customer session token if user exists
+    if (user) {
+      const token = await AuthService.createCustomerToken({
+        userId: user.id,
+        email: user.email,
+        name: user.name,
+        role: 'CUSTOMER',
+        phoneVerified: user.phoneVerified || false,
+        emailVerified: user.emailVerified || false,
+      });
+
+      response.cookies.set('rdd_customer_token', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 30 * 24 * 60 * 60, // 30 days
+      });
+    }
+
+    return response;
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Verification failed.' }, { status: 500 });
   }

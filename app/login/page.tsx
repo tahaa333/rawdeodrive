@@ -27,10 +27,19 @@ export default function LoginPage() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
+        if (data.requiresVerification && data.identifier) {
+          router.push(
+            `/verify?identifier=${encodeURIComponent(data.identifier)}&channel=${data.channel || 'email'}`
+          );
+          return;
+        }
         throw new Error(data.error || 'Invalid credentials.');
       }
 
-      router.push('/account');
+      // Check redirect param or default to /account
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect') || '/account';
+      router.push(redirect);
       router.refresh();
     } catch (err: any) {
       setErrorMessage(err.message || 'Login failed.');

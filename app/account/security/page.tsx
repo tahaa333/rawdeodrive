@@ -68,9 +68,17 @@ export default function AccountSecurityPage() {
               </span>
             </div>
           </div>
-          <div className="flex items-center space-x-2 text-xs text-emerald-400 pt-2 border-t border-zinc-800">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>{user?.phoneVerified || user?.phone ? 'Identity Verified via SMS OTP' : 'Verification pending'}</span>
+          <div className={`flex items-center space-x-2 text-xs pt-2 border-t border-zinc-800 ${
+            user?.phoneVerified ? 'text-emerald-400' : 'text-amber-400'
+          }`}>
+            {user?.phoneVerified ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+            <span>
+              {user?.phoneVerified
+                ? 'Identity Verified via SMS OTP'
+                : user?.phone
+                ? 'Verification Pending (Action Required)'
+                : 'No phone number linked'}
+            </span>
           </div>
         </div>
 
@@ -88,9 +96,15 @@ export default function AccountSecurityPage() {
               </span>
             </div>
           </div>
-          <div className="flex items-center space-x-2 text-xs text-emerald-400 pt-2 border-t border-zinc-800">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Verified Primary Notification Channel</span>
+          <div className={`flex items-center space-x-2 text-xs pt-2 border-t border-zinc-800 ${
+            user?.emailVerified ? 'text-emerald-400' : 'text-amber-400'
+          }`}>
+            {user?.emailVerified ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+            <span>
+              {user?.emailVerified
+                ? 'Verified Primary Notification Channel'
+                : 'Email Verification Pending'}
+            </span>
           </div>
         </div>
       </div>
