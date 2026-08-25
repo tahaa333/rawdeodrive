@@ -36,6 +36,7 @@ export default function ProductDetailPage() {
   const [addedNotice, setAddedNotice] = useState(false);
 
   const { addItem, setIsCartOpen } = useCart();
+  const [allProducts, setAllProducts] = useState<any[]>([]);
 
   useEffect(() => {
     async function loadProduct() {
@@ -43,7 +44,8 @@ export default function ProductDetailPage() {
         setLoading(true);
         const res = await fetch('/api/admin/products');
         const data = await res.json();
-        if (data.success && Array.isArray(data.products)) {
+        if (data.success && Array.isArray(data.products) && data.products.length > 0) {
+          setAllProducts(data.products);
           const found = data.products.find((p: any) => p.slug === slug);
           if (found) {
             setProduct(found);
@@ -73,6 +75,7 @@ export default function ProductDetailPage() {
       }
 
       // Fallback
+      setAllProducts(mockStore.products);
       const fallback = mockStore.products.find((p) => p.slug === slug);
       if (fallback) {
         setProduct(fallback);
@@ -115,7 +118,10 @@ export default function ProductDetailPage() {
   const isOutOfStock = (product.stockQuantity ?? 0) <= 0;
   const effectivePrice = product.salePrice || product.price;
   const isDiscounted = !!product.salePrice && product.salePrice < product.price;
-  const relatedProducts = mockStore.products.filter((p) => p.id !== product.id).slice(0, 3);
+  const liveSource = allProducts.length > 0 ? allProducts : mockStore.products;
+  const relatedProducts = liveSource
+    .filter((p) => (p.slug ? p.slug !== slug : p.id !== product.id))
+    .slice(0, 3);
   const linkedLabReports = mockStore.labReports.filter((r) => r.productId === product.id);
 
   const handleAddToCart = () => {
