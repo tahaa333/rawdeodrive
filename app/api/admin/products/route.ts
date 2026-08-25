@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
+import AuditService from '@/lib/services/AuditService';
+import AuthService from '@/lib/services/AuthService';
+import { revalidatePath } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
-// Helper to resolve product image
+// Helper to resolve product image fallback
 function resolveProductImage(p: any): string {
   if (p.images && p.images.length > 0 && p.images[0].url) {
     return p.images[0].url;
@@ -16,13 +19,14 @@ function resolveProductImage(p: any): string {
   return `/assets/products/${slug}.png`;
 }
 
-// GET all products for Admin
+// GET all products for Admin / Storefront
 export async function GET(req: NextRequest) {
   try {
     const products = await prisma.product.findMany({
       include: {
         category: true,
         images: { orderBy: { displayOrder: 'asc' } },
+        labReports: { orderBy: { createdAt: 'desc' } },
       },
       orderBy: { displayOrder: 'asc' },
     });
@@ -30,22 +34,39 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       products: products.map((p) => {
-        const resolvedImage = resolveProductImage(p);
+        const primaryImage = resolveProductImage(p);
+        const img1 = p.images?.[0]?.url || primaryImage;
+        const img2 = p.images?.[1]?.url || '';
+        const img3 = p.images?.[2]?.url || '';
+        const lab = p.labReports?.[0] || null;
+
+        // Auto calculate discount percent if not strictly saved
+        const pNum = Number(p.price);
+        const sNum = p.salePrice ? Number(p.salePrice) : null;
+        let calculatedDiscount = p.discountPercent;
+        if (pNum > 0 && sNum && sNum < pNum) {
+          calculatedDiscount = Math.round(((pNum - sNum) / pNum) * 100);
+        }
+
+        const imageList = (p.images && p.images.length > 0)
+          ? p.images.map((img) => ({ id: img.id, url: img.url, altText: img.altText || p.name, isThumbnail: img.isThumbnail, displayOrder: img.displayOrder }))
+          : [{ id: `img_${p.id}_1`, url: primaryImage, altText: p.name, isThumbnail: true, displayOrder: 1 }];
+
         return {
           id: p.id,
           name: p.name,
           slug: p.slug,
           sku: p.sku,
-          shortDescription: p.shortDescription,
-          description: p.description,
-          ingredients: p.ingredients,
-          benefits: p.benefits,
-          usageInstructions: p.usageInstructions,
-          warnings: p.warnings,
-          disclaimers: p.disclaimers,
-          price: Number(p.price),
-          salePrice: p.salePrice ? Number(p.salePrice) : null,
-          discountPercent: p.discountPercent,
+          shortDescription: p.shortDescription || '',
+          description: p.description || '',
+          ingredients: p.ingredients || '',
+          benefits: p.benefits || '',
+          usageInstructions: p.usageInstructions || '',
+          warnings: p.warnings || '',
+          disclaimers: p.disclaimers || '',
+          price: pNum,
+          salePrice: sNum,
+          discountPercent: calculatedDiscount,
           stockQuantity: p.stockQuantity,
           lowStockThreshold: p.lowStockThreshold,
           isPublished: p.isPublished,
@@ -53,8 +74,15 @@ export async function GET(req: NextRequest) {
           displayOrder: p.displayOrder,
           categoryName: p.category?.name || 'Luxury Formulation',
           categoryId: p.categoryId,
-          imageUrl: resolvedImage,
-          images: p.images && p.images.length > 0 ? p.images : [{ id: `img_${p.id}`, url: resolvedImage, altText: p.name, isThumbnail: true }],
+          imageUrl: img1,
+          image2Url: img2,
+          image3Url: img3,
+          images: imageList,
+          labReportTitle: lab?.title || `${p.name} - Official Certificate of Analysis (COA)`,
+          batchNumber: lab?.batchNumber || `RDD-${p.slug.toUpperCase().slice(0, 4)}-LOT1`,
+          labSummary: lab?.summary || 'Third-party independent laboratory assayed for heavy metals, microbiological purity, and botanical active constituents.',
+          labPdfUrl: lab?.filePath || '/lab-reports',
+          labReports: p.labReports || [],
         };
       }),
     });
@@ -87,14 +115,38 @@ export async function POST(req: NextRequest) {
       isPublished,
       isFeatured,
       imageUrl,
-      images,
+      image2Url,
+      image3Url,
+      labReportTitle,
+      batchNumber,
+      labSummary,
+      labPdfUrl,
     } = body;
 
     if (!name || !slug || !sku || price === undefined) {
       return NextResponse.json({ error: 'Name, slug, SKU, and price are required' }, { status: 400 });
     }
 
-    const effectiveImageUrl = imageUrl || (images && images[0]?.url) || resolveProductImage({ slug });
+    const regPrice = parseFloat(price);
+    const sPrice = salePrice ? parseFloat(salePrice) : null;
+    let discPercent: number | null = null;
+    if (regPrice > 0 && sPrice && sPrice < regPrice) {
+      discPercent = Math.round(((regPrice - sPrice) / regPrice) * 100);
+    }
+
+    const effectiveImg1 = imageUrl?.trim() || resolveProductImage({ slug });
+    const effectiveImg2 = image2Url?.trim() || null;
+    const effectiveImg3 = image3Url?.trim() || null;
+
+    const imagesToCreate: any[] = [
+      { url: effectiveImg1, altText: name, isThumbnail: true, displayOrder: 1 },
+    ];
+    if (effectiveImg2) {
+      imagesToCreate.push({ url: effectiveImg2, altText: `${name} Detail`, isThumbnail: false, displayOrder: 2 });
+    }
+    if (effectiveImg3) {
+      imagesToCreate.push({ url: effectiveImg3, altText: `${name} Aesthetic`, isThumbnail: false, displayOrder: 3 });
+    }
 
     const created = await prisma.product.create({
       data: {
@@ -104,29 +156,53 @@ export async function POST(req: NextRequest) {
         categoryId: categoryId || undefined,
         shortDescription: shortDescription || '',
         description: description || '',
-        ingredients,
-        benefits,
-        usageInstructions,
-        warnings,
-        disclaimers,
-        price: parseFloat(price),
-        salePrice: salePrice ? parseFloat(salePrice) : null,
+        ingredients: ingredients || '',
+        benefits: benefits || '',
+        usageInstructions: usageInstructions || '',
+        warnings: warnings || '',
+        disclaimers: disclaimers || '',
+        price: regPrice,
+        salePrice: sPrice,
+        discountPercent: discPercent,
         stockQuantity: stockQuantity !== undefined ? parseInt(stockQuantity, 10) : 0,
         lowStockThreshold: lowStockThreshold !== undefined ? parseInt(lowStockThreshold, 10) : 10,
         isPublished: isPublished !== undefined ? isPublished : true,
         isFeatured: isFeatured !== undefined ? isFeatured : false,
         images: {
-          create: [
-            {
-              url: effectiveImageUrl,
-              altText: name,
-              isThumbnail: true,
-              displayOrder: 1,
-            },
-          ],
+          create: imagesToCreate,
         },
       },
       include: { category: true, images: true },
+    });
+
+    // Create linked Lab Report if info provided
+    if (labReportTitle || labPdfUrl || batchNumber || labSummary) {
+      await prisma.labReport.create({
+        data: {
+          productId: created.id,
+          title: labReportTitle || `${name} Official Certificate of Analysis (COA)`,
+          batchNumber: batchNumber || 'RDD-LOT-01',
+          summary: labSummary || 'Third-party tested for purity and botanical potency.',
+          filePath: labPdfUrl || '/lab-reports',
+          isPublic: true,
+        },
+      });
+    }
+
+    try {
+      revalidatePath('/');
+      revalidatePath('/shop');
+      revalidatePath(`/products/${slug}`);
+      revalidatePath('/admin/products');
+    } catch {}
+
+    const session = await AuthService.getAdminSession();
+    await AuditService.log({
+      adminUserId: session?.adminId || undefined,
+      action: 'PRODUCT_CREATED',
+      entityType: 'PRODUCT',
+      entityId: created.id,
+      details: { name: created.name, slug: created.slug, sku: created.sku },
     });
 
     return NextResponse.json({ success: true, product: created });
@@ -140,7 +216,17 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, imageUrl, ...data } = body;
+    const {
+      id,
+      imageUrl,
+      image2Url,
+      image3Url,
+      labReportTitle,
+      batchNumber,
+      labSummary,
+      labPdfUrl,
+      ...data
+    } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
@@ -150,6 +236,7 @@ export async function PUT(req: NextRequest) {
     if (data.name !== undefined) updateData.name = data.name;
     if (data.slug !== undefined) updateData.slug = data.slug;
     if (data.sku !== undefined) updateData.sku = data.sku;
+    if (data.categoryId !== undefined) updateData.categoryId = data.categoryId || null;
     if (data.shortDescription !== undefined) updateData.shortDescription = data.shortDescription;
     if (data.description !== undefined) updateData.description = data.description;
     if (data.ingredients !== undefined) updateData.ingredients = data.ingredients;
@@ -157,37 +244,153 @@ export async function PUT(req: NextRequest) {
     if (data.usageInstructions !== undefined) updateData.usageInstructions = data.usageInstructions;
     if (data.warnings !== undefined) updateData.warnings = data.warnings;
     if (data.disclaimers !== undefined) updateData.disclaimers = data.disclaimers;
-    if (data.price !== undefined) updateData.price = parseFloat(data.price);
-    if (data.salePrice !== undefined) updateData.salePrice = data.salePrice ? parseFloat(data.salePrice) : null;
-    if (data.discountPercent !== undefined) updateData.discountPercent = data.discountPercent ? parseInt(data.discountPercent, 10) : null;
+
+    // Pricing & auto-calc discount
+    let finalPrice = data.price !== undefined ? parseFloat(data.price) : undefined;
+    let finalSalePrice = data.salePrice !== undefined ? (data.salePrice ? parseFloat(data.salePrice) : null) : undefined;
+
+    if (finalPrice !== undefined) updateData.price = finalPrice;
+    if (finalSalePrice !== undefined) updateData.salePrice = finalSalePrice;
+
+    // Determine current/new price for discount calculation
+    const existing = await prisma.product.findUnique({ where: { id } });
+    const effPrice = finalPrice !== undefined ? finalPrice : (existing ? Number(existing.price) : 0);
+    const effSale = finalSalePrice !== undefined ? finalSalePrice : (existing?.salePrice ? Number(existing.salePrice) : null);
+
+    if (effPrice > 0 && effSale && effSale < effPrice) {
+      updateData.discountPercent = Math.round(((effPrice - effSale) / effPrice) * 100);
+    } else {
+      updateData.discountPercent = null;
+    }
+
     if (data.stockQuantity !== undefined) updateData.stockQuantity = parseInt(data.stockQuantity, 10);
     if (data.lowStockThreshold !== undefined) updateData.lowStockThreshold = parseInt(data.lowStockThreshold, 10);
     if (data.isPublished !== undefined) updateData.isPublished = data.isPublished;
     if (data.isFeatured !== undefined) updateData.isFeatured = data.isFeatured;
 
-    // Handle custom image URL update
-    if (imageUrl) {
+    // Handle 3 Image URLs (Main + Extra 2)
+    if (imageUrl !== undefined || image2Url !== undefined || image3Url !== undefined) {
+      const cleanImg1 = (imageUrl || '').trim() || resolveProductImage({ slug: data.slug || existing?.slug });
+      const cleanImg2 = (image2Url || '').trim();
+      const cleanImg3 = (image3Url || '').trim();
+
       await prisma.productImage.deleteMany({ where: { productId: id } });
-      await prisma.productImage.create({
-        data: {
-          productId: id,
-          url: imageUrl.trim(),
-          altText: data.name || 'Product Image',
-          isThumbnail: true,
-          displayOrder: 1,
-        },
-      });
+
+      const newImages: any[] = [
+        { productId: id, url: cleanImg1, altText: data.name || existing?.name || 'Product Main', isThumbnail: true, displayOrder: 1 },
+      ];
+      if (cleanImg2) {
+        newImages.push({ productId: id, url: cleanImg2, altText: `${data.name || existing?.name} Detail`, isThumbnail: false, displayOrder: 2 });
+      }
+      if (cleanImg3) {
+        newImages.push({ productId: id, url: cleanImg3, altText: `${data.name || existing?.name} Extra`, isThumbnail: false, displayOrder: 3 });
+      }
+
+      await prisma.productImage.createMany({ data: newImages });
+    }
+
+    // Handle Lab Tests & COA report
+    if (labReportTitle !== undefined || batchNumber !== undefined || labSummary !== undefined || labPdfUrl !== undefined) {
+      const existingLab = await prisma.labReport.findFirst({ where: { productId: id } });
+      if (existingLab) {
+        await prisma.labReport.update({
+          where: { id: existingLab.id },
+          data: {
+            title: labReportTitle || existingLab.title,
+            batchNumber: batchNumber !== undefined ? batchNumber : existingLab.batchNumber,
+            summary: labSummary !== undefined ? labSummary : existingLab.summary,
+            filePath: labPdfUrl || existingLab.filePath,
+          },
+        });
+      } else if (labReportTitle || labPdfUrl || batchNumber || labSummary) {
+        await prisma.labReport.create({
+          data: {
+            productId: id,
+            title: labReportTitle || `${data.name || existing?.name} Certificate of Analysis (COA)`,
+            batchNumber: batchNumber || 'RDD-LOT-01',
+            summary: labSummary || 'Third-party tested for purity and potency.',
+            filePath: labPdfUrl || '/lab-reports',
+            isPublic: true,
+          },
+        });
+      }
     }
 
     const updated = await prisma.product.update({
       where: { id },
       data: updateData,
-      include: { category: true, images: true },
+      include: {
+        category: true,
+        images: { orderBy: { displayOrder: 'asc' } },
+        labReports: true,
+      },
     });
 
-    return NextResponse.json({ success: true, product: updated });
+    try {
+      revalidatePath('/');
+      revalidatePath('/shop');
+      revalidatePath(`/products/${updated.slug}`);
+      revalidatePath('/admin/products');
+    } catch {}
+
+    const session = await AuthService.getAdminSession();
+    await AuditService.log({
+      adminUserId: session?.adminId || undefined,
+      action: 'PRODUCT_UPDATED',
+      entityType: 'PRODUCT',
+      entityId: id,
+      details: {
+        name: updated.name,
+        price: Number(updated.price),
+        salePrice: updated.salePrice ? Number(updated.salePrice) : null,
+        stock: updated.stockQuantity,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      product: updated,
+      message: `Formulation "${updated.name}" successfully updated in MySQL.`,
+    });
   } catch (error: any) {
     console.error('[Admin Products PUT Error]:', error);
     return NextResponse.json({ error: error.message || 'Failed to update product' }, { status: 500 });
   }
 }
+
+// DELETE product
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+
+    if (!id) {
+      return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
+    }
+
+    const deleted = await prisma.product.delete({
+      where: { id },
+    });
+
+    try {
+      revalidatePath('/');
+      revalidatePath('/shop');
+      revalidatePath('/admin/products');
+    } catch {}
+
+    const session = await AuthService.getAdminSession();
+    await AuditService.log({
+      adminUserId: session?.adminId || undefined,
+      action: 'PRODUCT_DELETED',
+      entityType: 'PRODUCT',
+      entityId: id,
+      details: { name: deleted.name, slug: deleted.slug },
+    });
+
+    return NextResponse.json({ success: true, message: `Product "${deleted.name}" deleted.` });
+  } catch (error: any) {
+    console.error('[Admin Products DELETE Error]:', error);
+    return NextResponse.json({ error: error.message || 'Failed to delete product' }, { status: 500 });
+  }
+}
+

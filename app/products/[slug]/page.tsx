@@ -16,6 +16,7 @@ import {
   ArrowRight,
   Truck,
   RotateCcw,
+  ExternalLink,
 } from 'lucide-react';
 import { useCart } from '@/lib/cart/CartContext';
 import { formatPrice } from '@/lib/utils';
@@ -48,17 +49,35 @@ export default function ProductDetailPage() {
           setAllProducts(data.products);
           const found = data.products.find((p: any) => p.slug === slug);
           if (found) {
-            setProduct(found);
-            const resolvedImg =
-              found.imageUrl ||
-              found.images?.[0]?.url ||
-              (slug.includes('beard') ? '/assets/products/beardfully.png' : null) ||
-              (slug.includes('face') || slug.includes('radiance') ? '/assets/products/facefully.png' : null) ||
-              (slug.includes('primus') ? '/assets/products/primus.png' : null) ||
-              (slug.includes('s3x') ? '/assets/images/s3x-cophee.png' : null) ||
-              `/assets/products/${slug}.png` ||
-              '/assets/images/s3x-cophee.png';
-            setSelectedImage(resolvedImg);
+            // Build gallery array
+            let gallery: any[] = [];
+            if (found.images && Array.isArray(found.images) && found.images.length > 0) {
+              gallery = [...found.images];
+            } else if (found.imageUrl) {
+              gallery.push({ id: `img_${found.id}_1`, url: found.imageUrl, altText: found.name, isThumbnail: true });
+            }
+            if (found.image2Url && !gallery.some((g) => g.url === found.image2Url)) {
+              gallery.push({ id: `img_${found.id}_2`, url: found.image2Url, altText: `${found.name} Angle 2`, isThumbnail: false });
+            }
+            if (found.image3Url && !gallery.some((g) => g.url === found.image3Url)) {
+              gallery.push({ id: `img_${found.id}_3`, url: found.image3Url, altText: `${found.name} Angle 3`, isThumbnail: false });
+            }
+
+            if (gallery.length === 0) {
+              const fallbackUrl =
+                (slug.includes('beard') ? '/assets/products/beardfully.png' : null) ||
+                (slug.includes('face') || slug.includes('radiance') ? '/assets/products/facefully.png' : null) ||
+                (slug.includes('primus') ? '/assets/products/primus.png' : null) ||
+                (slug.includes('s3x') ? '/assets/images/s3x-cophee.png' : null) ||
+                `/assets/products/${slug}.png` ||
+                '/assets/images/s3x-cophee.png';
+              gallery.push({ id: `img_${found.id}_1`, url: fallbackUrl, altText: found.name, isThumbnail: true });
+            }
+
+            const initialImg = gallery[0]?.url || found.imageUrl || '/assets/images/s3x-cophee.png';
+            setProduct({ ...found, images: gallery });
+            setSelectedImage(initialImg);
+
             AnalyticsEvents.viewItem({
               id: found.id,
               name: found.name,
@@ -118,11 +137,21 @@ export default function ProductDetailPage() {
   const isOutOfStock = (product.stockQuantity ?? 0) <= 0;
   const effectivePrice = product.salePrice || product.price;
   const isDiscounted = !!product.salePrice && product.salePrice < product.price;
+  const discountPercent = isDiscounted
+    ? (product.discountPercent || Math.round(((Number(product.price) - Number(product.salePrice)) / Number(product.price)) * 100))
+    : 0;
+
   const liveSource = allProducts.length > 0 ? allProducts : mockStore.products;
   const relatedProducts = liveSource
     .filter((p) => (p.slug ? p.slug !== slug : p.id !== product.id))
     .slice(0, 3);
-  const linkedLabReports = mockStore.labReports.filter((r) => r.productId === product.id);
+
+  // Lab report resolution
+  const linkedLabReports = product.labReports && product.labReports.length > 0 ? product.labReports : [];
+  const primaryLabTitle = product.labReportTitle || linkedLabReports[0]?.title || `${product.name} Certificate of Analysis (COA)`;
+  const primaryBatchNumber = product.batchNumber || linkedLabReports[0]?.batchNumber || `RDD-${product.slug?.toUpperCase().slice(0, 4)}-LOT1`;
+  const primaryLabSummary = product.labSummary || linkedLabReports[0]?.summary || 'Third-party independent laboratory assayed for purity, heavy metals, and botanical active constituents.';
+  const primaryLabPdfUrl = product.labPdfUrl || linkedLabReports[0]?.filePath || linkedLabReports[0]?.fileUrl || '/lab-reports';
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
@@ -134,7 +163,7 @@ export default function ProductDetailPage() {
         sku: product.sku,
         price: product.price,
         salePrice: product.salePrice,
-        thumbnailUrl: product.images?.[0]?.url || '/assets/images/s3x-cophee.png',
+        thumbnailUrl: product.images?.[0]?.url || product.imageUrl || '/assets/images/s3x-cophee.png',
       },
       quantity
     );
@@ -152,7 +181,7 @@ export default function ProductDetailPage() {
         sku: product.sku,
         price: product.price,
         salePrice: product.salePrice,
-        thumbnailUrl: product.images?.[0]?.url || '/assets/images/s3x-cophee.png',
+        thumbnailUrl: product.images?.[0]?.url || product.imageUrl || '/assets/images/s3x-cophee.png',
       },
       quantity
     );
@@ -173,15 +202,16 @@ export default function ProductDetailPage() {
       {/* Main Product Presentation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-          {/* Gallery Column (5 cols) */}
+          {/* Gallery Column (6 cols) */}
           <div className="lg:col-span-6 space-y-4">
             {/* Primary Main Image Box */}
             <div className="relative w-full h-[400px] sm:h-[500px] bg-[#0A0A0D] border border-amber-500/30 rounded-lg p-8 flex items-center justify-center shadow-2xl overflow-hidden group">
               <div className="absolute inset-0 bg-gold-shimmer opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
               <Image
-                src={selectedImage || product.images[0]?.url || '/assets/images/s3x-cophee.png'}
+                src={selectedImage || product.images?.[0]?.url || product.imageUrl || '/assets/images/s3x-cophee.png'}
                 alt={product.name}
                 fill
+                unoptimized
                 className="object-contain p-6 transition-transform duration-500 group-hover:scale-105"
                 priority
               />
@@ -198,11 +228,17 @@ export default function ProductDetailPage() {
                       onClick={() => setSelectedImage(img.url)}
                       className={`relative w-20 h-20 bg-zinc-950 rounded border p-2 flex-shrink-0 transition-all ${
                         isSelected
-                          ? 'border-amber-400 shadow-[0_0_12px_rgba(212,175,55,0.4)]'
+                          ? 'border-amber-400 shadow-[0_0_12px_rgba(212,175,55,0.4)] scale-105'
                           : 'border-zinc-800 opacity-60 hover:opacity-100'
                       }`}
                     >
-                      <Image src={img.url} alt={img.altText || product.name} fill className="object-contain p-1" />
+                      <Image
+                        src={img.url}
+                        alt={img.altText || product.name}
+                        fill
+                        unoptimized
+                        className="object-contain p-1"
+                      />
                     </button>
                   );
                 })}
@@ -210,14 +246,14 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          {/* Product Purchasing Details Column (7 cols) */}
+          {/* Product Purchasing Details Column (6 cols) */}
           <div className="lg:col-span-6 space-y-6">
             {/* Category & SKU */}
             <div className="flex items-center justify-between">
               <span className="text-[10px] uppercase tracking-[0.3em] text-amber-400 font-bold">
-                {product.categoryName}
+                {product.categoryName || 'Luxury Formulation'}
               </span>
-              <span className="text-xs text-zinc-500 tracking-wider">
+              <span className="text-xs text-zinc-500 tracking-wider font-mono">
                 SKU: {product.sku}
               </span>
             </div>
@@ -229,17 +265,17 @@ export default function ProductDetailPage() {
 
             {/* Price & Stock */}
             <div className="flex items-baseline space-x-4">
-              <span className="text-3xl font-extrabold text-amber-400">
+              <span className="text-3xl font-extrabold text-amber-400 font-mono">
                 {formatPrice(effectivePrice)}
               </span>
               {isDiscounted && (
-                <span className="text-base text-zinc-500 line-through">
+                <span className="text-base text-zinc-500 line-through font-mono">
                   {formatPrice(product.price)}
                 </span>
               )}
-              {isDiscounted && (
-                <span className="px-2.5 py-0.5 bg-amber-400 text-black font-extrabold text-xs uppercase tracking-widest rounded">
-                  SAVE {product.discountPercent}%
+              {isDiscounted && discountPercent > 0 && (
+                <span className="px-2.5 py-0.5 bg-amber-400 text-black font-extrabold text-xs uppercase tracking-widest rounded shadow">
+                  SAVE {discountPercent}%
                 </span>
               )}
             </div>
@@ -272,7 +308,7 @@ export default function ProductDetailPage() {
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className="text-sm font-bold text-white w-6 text-center">{quantity}</span>
+                    <span className="text-sm font-bold text-white w-6 text-center font-mono">{quantity}</span>
                     <button
                       onClick={() => setQuantity(quantity + 1)}
                       disabled={isOutOfStock}
@@ -390,7 +426,7 @@ export default function ProductDetailPage() {
           {/* Tab Content Panes */}
           <div className="py-8 text-zinc-300 text-sm leading-relaxed max-w-4xl">
             {activeTab === 'ingredients' && (
-              <div className="space-y-4">
+              <div className="space-y-4 animate-in fade-in">
                 <h3 className="font-serif-luxury text-xl font-bold text-white">Full Ingredient Profile</h3>
                 <p className="bg-zinc-950 p-6 rounded border border-zinc-800 font-mono text-xs text-amber-200/90 leading-loose">
                   {product.ingredients || 'Organic botanical formulation.'}
@@ -402,7 +438,7 @@ export default function ProductDetailPage() {
             )}
 
             {activeTab === 'benefits' && (
-              <div className="space-y-4">
+              <div className="space-y-4 animate-in fade-in">
                 <h3 className="font-serif-luxury text-xl font-bold text-white">Sensory & Physiological Experience</h3>
                 <div className="whitespace-pre-line text-sm text-zinc-300 leading-relaxed bg-zinc-950 p-6 rounded border border-zinc-800">
                   {product.benefits || 'Crafted for sensory elevation and physical vitality.'}
@@ -411,10 +447,10 @@ export default function ProductDetailPage() {
             )}
 
             {activeTab === 'usage' && (
-              <div className="space-y-4">
+              <div className="space-y-4 animate-in fade-in">
                 <h3 className="font-serif-luxury text-xl font-bold text-white">The Daily Ritual</h3>
                 <div className="bg-zinc-950 p-6 rounded border border-zinc-800 space-y-4">
-                  <p>{product.usageInstructions || 'Stir into hot water or plant milk.'}</p>
+                  <p>{product.usageInstructions || 'Stir 1 scoop into hot water or plant milk.'}</p>
                   {product.warnings && (
                     <div className="mt-4 pt-4 border-t border-zinc-800 text-xs text-amber-300/80">
                       <strong>Notice:</strong> {product.warnings}
@@ -425,38 +461,29 @@ export default function ProductDetailPage() {
             )}
 
             {activeTab === 'lab' && (
-              <div className="space-y-4">
+              <div className="space-y-4 animate-in fade-in">
                 <h3 className="font-serif-luxury text-xl font-bold text-white">Independent Laboratory Assays</h3>
-                {linkedLabReports.length > 0 ? (
-                  <div className="space-y-4">
-                    {linkedLabReports.map((report) => (
-                      <div key={report.id} className="p-6 bg-zinc-950 border border-amber-500/20 rounded space-y-2">
-                        <div className="flex justify-between items-start">
-                          <h4 className="font-bold text-white">{report.title}</h4>
-                          <span className="text-xs text-amber-400 font-mono">Lot: {report.batchNumber}</span>
-                        </div>
-                        <p className="text-xs text-zinc-400">{report.summary}</p>
-                        <div className="pt-2">
-                          <Link
-                            href="/lab-reports"
-                            className="inline-flex items-center space-x-2 text-xs text-amber-400 hover:text-white uppercase tracking-wider font-semibold"
-                          >
-                            <FileText className="w-4 h-4" />
-                            <span>View Full Certificate of Analysis (COA)</span>
-                          </Link>
-                        </div>
-                      </div>
-                    ))}
+                <div className="p-6 bg-zinc-950 border border-amber-500/30 rounded space-y-3 shadow-lg">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h4 className="font-bold text-white text-base">{primaryLabTitle}</h4>
+                    <span className="text-xs text-amber-400 font-mono bg-amber-400/10 px-2.5 py-1 rounded border border-amber-400/30 w-fit">
+                      Lot / Batch: {primaryBatchNumber}
+                    </span>
                   </div>
-                ) : (
-                  <p className="text-xs text-zinc-400">
-                    All batches undergo testing for heavy metals and purity. View our central{' '}
-                    <Link href="/lab-reports" className="text-amber-400 underline">
-                      Lab Reports
-                    </Link>{' '}
-                    depository.
-                  </p>
-                )}
+                  <p className="text-xs text-zinc-400 leading-relaxed">{primaryLabSummary}</p>
+                  <div className="pt-3">
+                    <a
+                      href={primaryLabPdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-2 text-xs text-amber-400 hover:text-black hover:bg-amber-400 border border-amber-400/50 px-4 py-2.5 rounded font-semibold uppercase tracking-wider transition-all"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>View Official Certificate of Analysis (COA PDF)</span>
+                      <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                    </a>
+                  </div>
+                </div>
               </div>
             )}
           </div>

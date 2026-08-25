@@ -53,7 +53,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </span>
         ) : isDiscounted ? (
           <span className="px-2.5 py-1 bg-amber-400 text-black font-extrabold text-[10px] tracking-widest uppercase rounded shadow">
-            SAVE {product.discountPercent ? `${product.discountPercent}%` : 'PRIVILEGE'}
+            SAVE {product.discountPercent || Math.round(((Number(product.price) - Number(product.salePrice)) / Number(product.price)) * 100)}%
           </span>
         ) : null}
         <span className="px-2 py-0.5 bg-black/70 backdrop-blur-sm border border-white/10 text-zinc-300 text-[9px] tracking-wider uppercase rounded">

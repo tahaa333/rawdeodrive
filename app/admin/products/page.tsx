@@ -10,12 +10,17 @@ import {
   Trash2,
   Check,
   Eye,
-  Sparkles,
   AlertTriangle,
   Save,
   X,
   Loader2,
   RefreshCw,
+  Image as ImageIcon,
+  FileText,
+  Coffee,
+  ShieldCheck,
+  ExternalLink,
+  Percent,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 
@@ -26,11 +31,13 @@ export default function AdminProductsPage() {
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [activeEditorTab, setActiveEditorTab] = useState<'core' | 'images' | 'formulation' | 'experience' | 'ritual' | 'lab'>('core');
 
   const [formData, setFormData] = useState<any>({
     name: '',
     slug: '',
     sku: '',
+    categoryId: '',
     shortDescription: '',
     description: '',
     ingredients: '',
@@ -39,12 +46,19 @@ export default function AdminProductsPage() {
     warnings: '',
     disclaimers: '',
     price: 48.0,
-    salePrice: undefined,
-    discountPercent: undefined,
-    stockQuantity: 0,
+    salePrice: 42.0,
+    discountPercent: 12,
+    stockQuantity: 100,
     lowStockThreshold: 15,
     isPublished: true,
     isFeatured: false,
+    imageUrl: '',
+    image2Url: '',
+    image3Url: '',
+    labReportTitle: '',
+    batchNumber: '',
+    labSummary: '',
+    labPdfUrl: '',
   });
 
   const fetchProducts = async () => {
@@ -66,38 +80,65 @@ export default function AdminProductsPage() {
     fetchProducts();
   }, []);
 
+  // Compute live discount %
+  const currentPrice = parseFloat(formData.price) || 0;
+  const currentSalePrice = formData.salePrice ? parseFloat(formData.salePrice) : null;
+  let liveDiscountPercent: number | null = null;
+  if (currentPrice > 0 && currentSalePrice && currentSalePrice < currentPrice) {
+    liveDiscountPercent = Math.round(((currentPrice - currentSalePrice) / currentPrice) * 100);
+  }
+
   const handleEditClick = (prod: any) => {
     setEditingProduct(prod);
-    const resolvedUrl = prod.imageUrl || prod.images?.[0]?.url || '';
+    setIsCreating(false);
+    setActiveEditorTab('core');
+
+    const img1 = prod.imageUrl || prod.images?.[0]?.url || '';
+    const img2 = prod.image2Url || prod.images?.[1]?.url || '';
+    const img3 = prod.image3Url || prod.images?.[2]?.url || '';
+
     setFormData({
       ...prod,
-      imageUrl: resolvedUrl,
+      imageUrl: img1,
+      image2Url: img2,
+      image3Url: img3,
+      labReportTitle: prod.labReportTitle || `${prod.name} Official Certificate of Analysis (COA)`,
+      batchNumber: prod.batchNumber || `RDD-${(prod.slug || 'LOT').toUpperCase().slice(0, 4)}-01`,
+      labSummary: prod.labSummary || 'Third-party independent laboratory assayed for purity, heavy metals, and active constituents.',
+      labPdfUrl: prod.labPdfUrl || '/lab-reports',
     });
-    setIsCreating(false);
   };
 
   const handleCreateClick = () => {
     setEditingProduct(null);
     setIsCreating(true);
+    setActiveEditorTab('core');
     setFormData({
       name: '',
       slug: '',
-      sku: `RDD-NEW-${Math.floor(100 + Math.random() * 900)}`,
+      sku: `RDD-FORM-${Math.floor(100 + Math.random() * 900)}`,
+      categoryId: '',
       shortDescription: '',
       description: '',
-      ingredients: '',
-      benefits: '',
-      usageInstructions: '',
-      warnings: 'Consult your physician prior to use if pregnant or nursing.',
-      disclaimers: 'These statements have not been evaluated by the FDA.',
+      ingredients: 'Organic Roasted Chicory Root, Dandelion Root Extract, Organic Maca Root, Ashwagandha KSM-66.',
+      benefits: 'An intimate botanical elixir engineered to ignite presence, physical endurance, and full-body vitality.',
+      usageInstructions: 'Stir 1 full scoop into hot water or pure plant milk once or twice daily.',
+      warnings: 'Consult your physician prior to use if pregnant, nursing, or taking prescription medications.',
+      disclaimers: 'These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.',
       price: 48.0,
       salePrice: 42.0,
       discountPercent: 12,
-      stockQuantity: 0,
+      stockQuantity: 100,
       lowStockThreshold: 15,
       isPublished: true,
       isFeatured: false,
-      imageUrl: '',
+      imageUrl: '/assets/images/s3x-cophee.png',
+      image2Url: '/assets/images/s3x-hero.jpg',
+      image3Url: '/assets/images/lips-left.png',
+      labReportTitle: 'Certificate of Analysis (COA) - Third-Party Purity Assay',
+      batchNumber: 'RDD-LOT-2026-01',
+      labSummary: 'Third-party HPLC tested for heavy metals, pesticides, and residual solvents. Zero detectable contaminants.',
+      labPdfUrl: '/lab-reports',
     });
   };
 
@@ -109,6 +150,8 @@ export default function AdminProductsPage() {
     }
 
     setSaving(true);
+    setStatusMsg(null);
+
     try {
       if (editingProduct) {
         // PUT update
@@ -119,7 +162,7 @@ export default function AdminProductsPage() {
         });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error(data.error || 'Failed to update product');
-        setStatusMsg(`Product "${formData.name}" updated successfully.`);
+        setStatusMsg(`Formulation "${formData.name}" updated successfully.`);
       } else {
         // POST create
         const res = await fetch('/api/admin/products', {
@@ -129,17 +172,32 @@ export default function AdminProductsPage() {
         });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error(data.error || 'Failed to create product');
-        setStatusMsg(`Product "${formData.name}" created and published.`);
+        setStatusMsg(`Formulation "${formData.name}" created and published.`);
       }
 
       setEditingProduct(null);
       setIsCreating(false);
       await fetchProducts();
-      setTimeout(() => setStatusMsg(null), 3000);
+      setTimeout(() => setStatusMsg(null), 4000);
     } catch (err: any) {
       alert(err.message || 'Error saving product');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (prod: any) => {
+    if (!confirm(`Are you sure you want to permanently delete formulation "${prod.name}"?`)) return;
+
+    try {
+      const res = await fetch(`/api/admin/products?id=${prod.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to delete');
+
+      setStatusMsg(`Product "${prod.name}" removed.`);
+      fetchProducts();
+    } catch (err: any) {
+      alert(err.message || 'Error deleting product');
     }
   };
 
@@ -150,13 +208,13 @@ export default function AdminProductsPage() {
         <div>
           <div className="inline-flex items-center space-x-2 text-[10px] uppercase tracking-[0.3em] text-amber-400 font-bold mb-1">
             <Package className="w-3.5 h-3.5" />
-            <span>Catalog & Formulation Control</span>
+            <span>Catalog & Formulation Control Studio</span>
           </div>
           <h1 className="font-serif-luxury text-3xl font-black text-white">
             Formulation & Product Management
           </h1>
           <p className="text-xs text-zinc-400 font-light">
-            Live database sync with Azure MySQL. Adjust pricing, inventory allocations, botanical descriptions, and publication status.
+            Live database sync with Azure MySQL. Edit product image gallery, auto-calculated discount pills, formulation botanical tabs, daily rituals, and custom COA lab report links.
           </p>
         </div>
 
@@ -164,15 +222,16 @@ export default function AdminProductsPage() {
           <button
             onClick={fetchProducts}
             disabled={loading}
-            className="p-2 bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-zinc-300 text-xs rounded transition-colors"
+            className="px-4 py-2.5 bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-zinc-300 hover:text-white text-xs rounded transition-all flex items-center space-x-2"
             title="Sync with database"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-amber-400' : ''}`} />
+            <span>{loading ? 'Syncing...' : 'Sync Formulations'}</span>
           </button>
           {!isCreating && !editingProduct && (
             <button
               onClick={handleCreateClick}
-              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gold-gradient text-black font-extrabold text-xs tracking-wider uppercase rounded-sm shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 active:scale-95 transition-all"
+              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-gold-gradient text-black font-extrabold text-xs tracking-wider uppercase rounded shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:brightness-110 active:scale-95 transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Create Formulation</span>
@@ -182,19 +241,27 @@ export default function AdminProductsPage() {
       </div>
 
       {statusMsg && (
-        <div className="p-3.5 bg-emerald-950/60 border border-emerald-500/40 rounded flex items-center space-x-2 text-xs text-emerald-300 animate-in fade-in duration-200">
+        <div className="p-4 bg-emerald-950/70 border border-emerald-500/50 rounded flex items-center space-x-3 text-xs text-emerald-300 animate-in fade-in duration-200">
           <Check className="w-4 h-4 flex-shrink-0" />
           <span>{statusMsg}</span>
+          <button onClick={() => setStatusMsg(null)} className="ml-auto text-zinc-400 hover:text-white">
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
 
-      {/* Editor Modal / Drawer */}
+      {/* ================= COMPREHENSIVE FORMULATION EDITOR ================= */}
       {(isCreating || editingProduct) && (
-        <div className="bg-[#0C0C0E] border border-amber-500/40 rounded-lg p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in duration-200">
+        <div className="bg-[#0A0A0D] border-2 border-amber-500/50 rounded-lg p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in duration-200">
           <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-            <h2 className="font-serif-luxury text-xl font-bold text-amber-400 uppercase tracking-wider">
-              {editingProduct ? `Edit Formulation: ${editingProduct.name}` : 'New Luxury Formulation'}
-            </h2>
+            <div>
+              <span className="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">
+                {editingProduct ? 'Formulation Customization Studio' : 'New Luxury Formulation'}
+              </span>
+              <h2 className="font-serif-luxury text-xl font-bold text-white uppercase tracking-wider">
+                {editingProduct ? `EDIT FORMULATION: ${editingProduct.name}` : 'CREATE NEW LUXURY PRODUCT'}
+              </h2>
+            </div>
             <button
               onClick={() => {
                 setEditingProduct(null);
@@ -206,204 +273,550 @@ export default function AdminProductsPage() {
             </button>
           </div>
 
+          {/* Editor Category Tabs */}
+          <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
+            {[
+              { id: 'core', label: '1. Core & Pricing' },
+              { id: 'images', label: '2. Product Gallery (3 Images)' },
+              { id: 'formulation', label: '3. Formulation & Botanicals' },
+              { id: 'experience', label: '4. Experience & Benefits' },
+              { id: 'ritual', label: '5. Ritual & Preparation' },
+              { id: 'lab', label: '6. Lab Tests & COA' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveEditorTab(tab.id as any)}
+                className={`px-3.5 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-all ${
+                  activeEditorTab === tab.id
+                    ? 'bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(212,175,55,0.4)]'
+                    : 'bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <form onSubmit={handleSave} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                  Product / Formulation Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. S3X COPHEE™"
-                  className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
-                />
-              </div>
+            {/* ================= TAB 1: CORE & PRICING ================= */}
+            {activeEditorTab === 'core' && (
+              <div className="space-y-5 animate-in fade-in">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Product / Formulation Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g. S3X COPHEE™"
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-serif-luxury font-bold"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                  URL Slug *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  placeholder="e.g. s3x-cophee"
-                  className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                />
-              </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      URL Slug *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.slug}
+                      onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                      placeholder="e.g. s3x-cophee"
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                  SKU (Stock Keeping Unit) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.sku}
-                  onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                  placeholder="e.g. RDD-S3X-001"
-                  className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                />
-              </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      SKU (Stock Keeping Unit) *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.sku}
+                      onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                      placeholder="e.g. RDD-S3X-001"
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                    Regular Price ($) *
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    required
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                  />
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Category
+                    </label>
+                    <select
+                      value={formData.categoryId || ''}
+                      onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-amber-300 focus:outline-none focus:border-amber-400 font-mono"
+                    >
+                      <option value="">Default (Luxury Formulation)</option>
+                      <option value="cat_beverages">Caffeine-Free Cophee (cat_beverages)</option>
+                      <option value="cat_skincare">Botanical Skincare & Oils (cat_skincare)</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                    Sale Price ($)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={formData.salePrice || ''}
-                    onChange={(e) => setFormData({ ...formData, salePrice: e.target.value })}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                    Stock Units Available *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={formData.stockQuantity}
-                    onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value })}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                    Low Stock Threshold
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.lowStockThreshold}
-                    onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
-                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                  />
-                </div>
-              </div>
+                {/* Pricing & Automatic Discount Pill */}
+                <div className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs uppercase tracking-wider text-amber-400 font-bold">
+                      Pricing & Dynamic Discount Pill
+                    </span>
+                    {liveDiscountPercent && (
+                      <span className="px-2.5 py-1 bg-amber-400 text-black font-extrabold text-[11px] tracking-widest uppercase rounded shadow animate-pulse">
+                        SAVE {liveDiscountPercent}% (Auto-Calculated)
+                      </span>
+                    )}
+                  </div>
 
-              {/* Custom Image URL / Path */}
-              <div className="md:col-span-2">
-                <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                  Custom Product Image URL / Path
-                </label>
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="text"
-                    value={formData.imageUrl || ''}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                    placeholder="e.g. /assets/products/beardfully.png or https://..."
-                    className="flex-1 bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-                  />
-                  <div className="relative w-12 h-12 bg-zinc-950 border border-zinc-800 rounded p-1 flex-shrink-0 flex items-center justify-center">
-                    <Image
-                      src={
-                        formData.imageUrl ||
-                        (formData.slug?.includes('beard') ? '/assets/products/beardfully.png' : null) ||
-                        (formData.slug?.includes('face') || formData.slug?.includes('radiance') ? '/assets/products/facefully.png' : null) ||
-                        (formData.slug?.includes('primus') ? '/assets/products/primus.png' : null) ||
-                        (formData.slug?.includes('s3x') ? '/assets/images/s3x-cophee.png' : null) ||
-                        `/assets/products/${formData.slug || 's3x'}.png` ||
-                        '/assets/images/s3x-cophee.png'
-                      }
-                      alt="Preview"
-                      fill
-                      className="object-contain"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
+                        Regular Price ($) *
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        required
+                        value={formData.price}
+                        onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                        className="w-full bg-zinc-900 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
+                        Sale Price ($) (Optional)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={formData.salePrice || ''}
+                        onChange={(e) => setFormData({ ...formData, salePrice: e.target.value })}
+                        placeholder="Leave blank if no sale discount"
+                        className="w-full bg-zinc-900 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-zinc-500">
+                    The &quot;SAVE X%&quot; badge is automatically computed as: <code className="text-amber-300">((Regular - Sale) / Regular) * 100</code> and rendered across product pages and shop catalogues.
+                  </p>
+                </div>
+
+                {/* Stock Control */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Stock Units Available *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={0}
+                      value={formData.stockQuantity}
+                      onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value })}
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Low Stock Threshold
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={formData.lowStockThreshold}
+                      onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
                     />
                   </div>
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-1 font-mono">
-                  Tip: Use <code className="text-amber-300">/assets/products/beardfully.png</code>, <code className="text-amber-300">/assets/products/facefully.png</code>, <code className="text-amber-300">/assets/products/primus.png</code>, <code className="text-amber-300">/assets/images/s3x-cophee.png</code>, or paste any custom CDN image URL.
-                </p>
-              </div>
 
-              <div className="flex items-center space-x-6 pt-2 md:col-span-2">
-                <label className="flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
+                {/* Checkboxes */}
+                <div className="flex items-center space-x-6 pt-2">
+                  <label className="flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.isPublished}
+                      onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })}
+                      className="rounded border-zinc-700 bg-zinc-950 text-amber-400"
+                    />
+                    <span className="font-semibold">Published on Storefront</span>
+                  </label>
+
+                  <label className="flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.isFeatured}
+                      onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+                      className="rounded border-zinc-700 bg-zinc-950 text-amber-400"
+                    />
+                    <span className="font-semibold">Featured Hero Showcase</span>
+                  </label>
+                </div>
+
+                {/* Descriptions */}
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                    Short Teaser Description
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={formData.isPublished}
-                    onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })}
-                    className="rounded border-zinc-700 bg-zinc-950 text-amber-400"
+                    type="text"
+                    value={formData.shortDescription || ''}
+                    onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
+                    placeholder="e.g. The sensual, caffeine-free instant elixir engineered for heightened sensation, presence, and vitality."
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
                   />
-                  <span>Published on Store</span>
-                </label>
+                </div>
 
-                <label className="flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.isFeatured}
-                    onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-                    className="rounded border-zinc-700 bg-zinc-950 text-amber-400"
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                    Comprehensive Overview Narrative
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={formData.description || ''}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    className="w-full bg-zinc-950 border border-zinc-700 rounded p-3 text-xs text-white focus:outline-none focus:border-amber-400"
                   />
-                  <span>Featured Hero Highlight</span>
-                </label>
+                </div>
               </div>
-            </div>
+            )}
 
-            <div>
-              <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                Short Teaser Description
-              </label>
-              <input
-                type="text"
-                value={formData.shortDescription}
-                onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
-              />
-            </div>
+            {/* ================= TAB 2: PRODUCT GALLERY (3 IMAGES) ================= */}
+            {activeEditorTab === 'images' && (
+              <div className="space-y-6 animate-in fade-in">
+                <div className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 space-y-4">
+                  <span className="text-xs uppercase tracking-wider text-amber-400 font-bold block">
+                    Product Imagery Suite (Main Showcase + 2 Extra Detail Angles)
+                  </span>
 
-            <div>
-              <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1 font-medium">
-                Comprehensive Description
-              </label>
-              <textarea
-                rows={3}
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
-              />
-            </div>
+                  {/* Image 1: Main Product Image */}
+                  <div className="space-y-2 p-3 bg-zinc-900/50 rounded border border-zinc-800">
+                    <label className="block text-xs uppercase tracking-wider text-amber-300 font-semibold">
+                      1. Main Primary Product Image URL / Path *
+                    </label>
+                    <div className="flex items-center space-x-3">
+                      <input
+                        type="text"
+                        value={formData.imageUrl || ''}
+                        onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                        placeholder="e.g. /assets/images/s3x-cophee.png or https://cdn..."
+                        className="flex-1 bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                      />
+                      <div className="relative w-14 h-14 bg-zinc-950 border border-zinc-700 rounded p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                        <Image
+                          src={formData.imageUrl || '/assets/images/s3x-cophee.png'}
+                          alt="Main Preview"
+                          fill
+                          unoptimized
+                          className="object-contain p-1"
+                        />
+                      </div>
+                    </div>
+                  </div>
 
-            <div className="flex items-center justify-end space-x-3 pt-4 border-t border-zinc-800">
+                  {/* Image 2: Secondary Detail Image */}
+                  <div className="space-y-2 p-3 bg-zinc-900/50 rounded border border-zinc-800">
+                    <label className="block text-xs uppercase tracking-wider text-zinc-300 font-semibold">
+                      2. Secondary Detail Angle Image URL / Path (Optional)
+                    </label>
+                    <div className="flex items-center space-x-3">
+                      <input
+                        type="text"
+                        value={formData.image2Url || ''}
+                        onChange={(e) => setFormData({ ...formData, image2Url: e.target.value })}
+                        placeholder="e.g. /assets/images/s3x-hero.jpg or https://cdn..."
+                        className="flex-1 bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                      />
+                      <div className="relative w-14 h-14 bg-zinc-950 border border-zinc-700 rounded p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                        {formData.image2Url ? (
+                          <Image
+                            src={formData.image2Url}
+                            alt="Detail 2 Preview"
+                            fill
+                            unoptimized
+                            className="object-contain p-1"
+                          />
+                        ) : (
+                          <span className="text-[10px] text-zinc-600 font-mono">None</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Image 3: Third Aesthetic Image */}
+                  <div className="space-y-2 p-3 bg-zinc-900/50 rounded border border-zinc-800">
+                    <label className="block text-xs uppercase tracking-wider text-zinc-300 font-semibold">
+                      3. Third Aesthetic / Lifestyle Image URL / Path (Optional)
+                    </label>
+                    <div className="flex items-center space-x-3">
+                      <input
+                        type="text"
+                        value={formData.image3Url || ''}
+                        onChange={(e) => setFormData({ ...formData, image3Url: e.target.value })}
+                        placeholder="e.g. /assets/images/lips-left.png or https://cdn..."
+                        className="flex-1 bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                      />
+                      <div className="relative w-14 h-14 bg-zinc-950 border border-zinc-700 rounded p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                        {formData.image3Url ? (
+                          <Image
+                            src={formData.image3Url}
+                            alt="Detail 3 Preview"
+                            fill
+                            unoptimized
+                            className="object-contain p-1"
+                          />
+                        ) : (
+                          <span className="text-[10px] text-zinc-600 font-mono">None</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick Preset Buttons */}
+                  <div className="pt-2">
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold block mb-2">
+                      Quick Preset Asset Shortcuts:
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { label: 'S3X Packshot', path: '/assets/images/s3x-cophee.png' },
+                        { label: 'S3X Editorial', path: '/assets/images/s3x-hero.jpg' },
+                        { label: 'Primus Packshot', path: '/assets/products/primus.png' },
+                        { label: 'Face Oil', path: '/assets/products/facefully.png' },
+                        { label: 'Beard Oil', path: '/assets/products/beardfully.png' },
+                        { label: 'Sensual Lips Left', path: '/assets/images/lips-left.png' },
+                        { label: 'Sensual Lips Red', path: '/assets/images/lips-red-right.png' },
+                      ].map((preset) => (
+                        <button
+                          key={preset.path}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, imageUrl: preset.path })}
+                          className="px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-amber-400 rounded text-[10px] font-mono text-zinc-300 hover:text-white transition-colors"
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= TAB 3: FORMULATION & BOTANICALS ================= */}
+            {activeEditorTab === 'formulation' && (
+              <div className="space-y-5 animate-in fade-in">
+                <div className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 space-y-4">
+                  <span className="text-xs uppercase tracking-wider text-amber-400 font-bold block">
+                    Tab 1 on Product Page: Formulation & Botanicals
+                  </span>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Full Ingredient Profile & Botanical Extracts *
+                    </label>
+                    <textarea
+                      rows={5}
+                      required
+                      value={formData.ingredients || ''}
+                      onChange={(e) => setFormData({ ...formData, ingredients: e.target.value })}
+                      placeholder="e.g. Organic Roasted Chicory Root, Dandelion Root Extract, Organic Maca Root (Lepidium meyenii), Horny Goat Weed Extract (Epimedium), Ashwagandha KSM-66, Ceylon Cinnamon, Raw Organic Cacao, Monk Fruit Extract."
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded p-3 text-xs text-amber-200 focus:outline-none focus:border-amber-400 font-mono leading-relaxed"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      FDA Disclaimers & Botanical Statements
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={formData.disclaimers || ''}
+                      onChange={(e) => setFormData({ ...formData, disclaimers: e.target.value })}
+                      placeholder="These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded p-3 text-xs text-zinc-400 focus:outline-none focus:border-amber-400 italic"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= TAB 4: EXPERIENCE & BENEFITS ================= */}
+            {activeEditorTab === 'experience' && (
+              <div className="space-y-5 animate-in fade-in">
+                <div className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 space-y-4">
+                  <span className="text-xs uppercase tracking-wider text-amber-400 font-bold block">
+                    Tab 2 on Product Page: Experience & Benefits
+                  </span>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Sensory & Physiological Experience Narrative *
+                    </label>
+                    <textarea
+                      rows={6}
+                      value={formData.benefits || ''}
+                      onChange={(e) => setFormData({ ...formData, benefits: e.target.value })}
+                      placeholder="e.g. An intimate botanical elixir engineered to ignite presence, physical endurance, and full-body vitality. Velvet roast notes with raw dark cacao."
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded p-3 text-xs text-white focus:outline-none focus:border-amber-400 leading-relaxed"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= TAB 5: RITUAL & PREPARATION ================= */}
+            {activeEditorTab === 'ritual' && (
+              <div className="space-y-5 animate-in fade-in">
+                <div className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 space-y-4">
+                  <span className="text-xs uppercase tracking-wider text-amber-400 font-bold block">
+                    Tab 3 on Product Page: Ritual & Preparation
+                  </span>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      The Daily Ritual & Preparation Instructions
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={formData.usageInstructions || ''}
+                      onChange={(e) => setFormData({ ...formData, usageInstructions: e.target.value })}
+                      placeholder="e.g. Stir 1 full scoop (5g) into 8oz of near-boiling water or warm plant milk. Froth for 15 seconds for a velvety golden crema."
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded p-3 text-xs text-white focus:outline-none focus:border-amber-400 leading-relaxed"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Safety Notices & Formulation Warnings
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.warnings || ''}
+                      onChange={(e) => setFormData({ ...formData, warnings: e.target.value })}
+                      placeholder="e.g. Notice: Consult your physician prior to use if pregnant, nursing, or taking prescription medications."
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-amber-300/90 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= TAB 6: LAB TESTS & COA ================= */}
+            {activeEditorTab === 'lab' && (
+              <div className="space-y-5 animate-in fade-in">
+                <div className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 space-y-4">
+                  <span className="text-xs uppercase tracking-wider text-amber-400 font-bold block">
+                    Tab 4 on Product Page: Lab Tests & Certificate of Analysis (COA)
+                  </span>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                        Lab Report Assay Title
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.labReportTitle || ''}
+                        onChange={(e) => setFormData({ ...formData, labReportTitle: e.target.value })}
+                        placeholder="e.g. Certificate of Analysis (COA) - Purity Assay"
+                        className="w-full bg-zinc-900 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-semibold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                        Lot / Batch Number
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.batchNumber || ''}
+                        onChange={(e) => setFormData({ ...formData, batchNumber: e.target.value })}
+                        placeholder="e.g. RDD-2026-S3X-09"
+                        className="w-full bg-zinc-900 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-amber-400 focus:outline-none focus:border-amber-400 font-mono"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Laboratory Assay Summary
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={formData.labSummary || ''}
+                      onChange={(e) => setFormData({ ...formData, labSummary: e.target.value })}
+                      placeholder="e.g. Third-party verified HPLC assay > 99.8% active constituents. Undetectable heavy metals (Pb, As, Cd, Hg) and 0% microbial pathogens."
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded p-3 text-xs text-zinc-300 focus:outline-none focus:border-amber-400 leading-relaxed"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Custom Certificate of Analysis (COA) PDF Document URL
+                    </label>
+                    <div className="flex items-center space-x-3">
+                      <input
+                        type="text"
+                        value={formData.labPdfUrl || ''}
+                        onChange={(e) => setFormData({ ...formData, labPdfUrl: e.target.value })}
+                        placeholder="e.g. /assets/documents/coa-sample.pdf or https://..."
+                        className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-amber-300 focus:outline-none focus:border-amber-400 font-mono"
+                      />
+                      {formData.labPdfUrl && (
+                        <a
+                          href={formData.labPdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2.5 bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-xs text-zinc-300 hover:text-white rounded flex items-center space-x-1"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Test PDF</span>
+                        </a>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-zinc-500 mt-1">
+                      Provide a direct link to the Certificate of Analysis PDF or document. When clicked by customers on the product page, it will open this exact COA report.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Actions */}
+            <div className="flex items-center justify-between pt-4 border-t border-zinc-800">
               <button
                 type="button"
                 onClick={() => {
                   setEditingProduct(null);
                   setIsCreating(false);
                 }}
-                className="px-4 py-2 text-xs text-zinc-400 hover:text-white"
+                className="px-5 py-2.5 text-xs text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-700 rounded"
               >
                 Cancel
               </button>
+
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 bg-gold-gradient text-black font-bold text-xs tracking-wider uppercase rounded shadow hover:brightness-110 flex items-center space-x-2 disabled:opacity-50"
+                className="px-8 py-3 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.2em] uppercase rounded shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:brightness-110 active:scale-95 transition-all flex items-center space-x-2 disabled:opacity-50"
               >
-                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>Save to Database</span>
+                {saving ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>SAVING TO MYSQL...</span>
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" />
+                    <span>SAVE FORMULATION CHANGES</span>
+                  </>
+                )}
               </button>
             </div>
           </form>
@@ -412,13 +825,22 @@ export default function AdminProductsPage() {
 
       {/* Product List Table */}
       <div className="bg-[#0A0A0D] border border-zinc-800 rounded-lg overflow-hidden shadow-xl">
+        <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
+          <span className="font-serif-luxury text-base font-bold text-white uppercase tracking-wider">
+            Live Product Catalogue ({products.length})
+          </span>
+          <span className="text-xs text-zinc-400 font-light">
+            Click &quot;Edit&quot; on any product to customize all tabs and gallery images.
+          </span>
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-zinc-300">
             <thead className="bg-zinc-950 border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500 font-mono">
               <tr>
                 <th className="p-4">Formulation</th>
-                <th className="p-4">SKU</th>
-                <th className="p-4">Pricing</th>
+                <th className="p-4">SKU / Slug</th>
+                <th className="p-4">Pricing & Discount</th>
                 <th className="p-4">Stock Units</th>
                 <th className="p-4">Status</th>
                 <th className="p-4 text-right">Actions</th>
@@ -440,62 +862,73 @@ export default function AdminProductsPage() {
                 </tr>
               ) : (
                 products.map((p) => {
-                  const thumb =
-                    p.imageUrl ||
-                    p.images?.[0]?.url ||
-                    (p.slug?.includes('beard') ? '/assets/products/beardfully.png' : null) ||
-                    (p.slug?.includes('face') || p.slug?.includes('radiance') ? '/assets/products/facefully.png' : null) ||
-                    (p.slug?.includes('primus') ? '/assets/products/primus.png' : null) ||
-                    '/assets/images/s3x-cophee.png';
+                  const thumb = p.imageUrl || p.images?.[0]?.url || '/assets/images/s3x-cophee.png';
+                  const isOut = (p.stockQuantity ?? 0) <= 0;
+                  const isDisc = p.salePrice && p.salePrice < p.price;
+                  const discountPct = p.discountPercent || (isDisc ? Math.round(((p.price - p.salePrice) / p.price) * 100) : null);
+
                   return (
-                    <tr key={p.id} className="hover:bg-zinc-950/60 transition-colors">
+                    <tr key={p.id} className="hover:bg-zinc-900/50 transition-colors">
                       <td className="p-4">
                         <div className="flex items-center space-x-3">
-                          <div className="relative w-10 h-10 bg-zinc-950 border border-zinc-800 rounded p-1 flex-shrink-0">
-                            <Image src={thumb} alt={p.name} fill className="object-contain" />
+                          <div className="relative w-12 h-12 bg-zinc-950 border border-zinc-800 rounded p-1 flex-shrink-0 flex items-center justify-center">
+                            <Image src={thumb} alt={p.name} fill unoptimized className="object-contain p-1" />
                           </div>
                           <div>
-                            <strong className="text-sm font-bold text-white font-serif-luxury block">
-                              {p.name}
-                            </strong>
-                            <span className="text-[10px] text-zinc-500 font-mono">/{p.slug}</span>
+                            <span className="font-bold text-white block text-sm font-serif-luxury">{p.name}</span>
+                            <span className="text-[10px] text-amber-400 uppercase tracking-wider font-mono">
+                              {p.categoryName || 'Formulation'}
+                            </span>
                           </div>
                         </div>
                       </td>
-                      <td className="p-4 font-mono font-semibold text-zinc-300">
-                        {p.sku}
+                      <td className="p-4 font-mono text-zinc-400">
+                        <div className="text-[11px] text-white">{p.sku}</div>
+                        <div className="text-[10px] text-zinc-500">/{p.slug}</div>
                       </td>
                       <td className="p-4 font-mono">
-                        {p.salePrice ? (
-                          <div className="space-x-1.5">
-                            <span className="font-bold text-amber-400">{formatPrice(p.salePrice)}</span>
-                            <span className="line-through text-zinc-600 text-[10px]">{formatPrice(p.price)}</span>
-                          </div>
-                        ) : (
-                          <span className="font-bold text-white">{formatPrice(p.price)}</span>
-                        )}
-                      </td>
-                      <td className="p-4 font-mono font-bold">
-                        {p.stockQuantity === 0 ? (
-                          <span className="text-red-400">0 (Out of Stock)</span>
-                        ) : (
-                          <span className="text-white">{p.stockQuantity}</span>
+                        <div className="flex items-center space-x-2">
+                          <span className="font-bold text-amber-400">
+                            {formatPrice(p.salePrice || p.price)}
+                          </span>
+                          {isDisc && (
+                            <span className="text-zinc-500 line-through text-[11px]">
+                              {formatPrice(p.price)}
+                            </span>
+                          )}
+                        </div>
+                        {discountPct && (
+                          <span className="inline-block mt-1 px-1.5 py-0.5 bg-amber-400/20 border border-amber-400/40 text-amber-300 font-extrabold text-[9px] uppercase tracking-wider rounded">
+                            SAVE {discountPct}%
+                          </span>
                         )}
                       </td>
                       <td className="p-4">
-                        <div className="flex items-center space-x-2">
+                        <span
+                          className={`font-mono font-bold text-sm ${
+                            isOut ? 'text-red-400' : p.stockQuantity <= (p.lowStockThreshold || 10) ? 'text-amber-400' : 'text-emerald-400'
+                          }`}
+                        >
+                          {p.stockQuantity}
+                        </span>
+                        <span className="text-[10px] text-zinc-500 block">units in vault</span>
+                      </td>
+                      <td className="p-4">
+                        <div className="flex flex-col space-y-1">
                           <span
-                            className={`px-2 py-0.5 text-[10px] font-bold rounded ${
-                              p.isPublished
-                                ? 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-300'
-                                : 'bg-zinc-900 border border-zinc-700 text-zinc-500'
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider w-fit ${
+                              isOut
+                                ? 'bg-red-950/70 border border-red-500/50 text-red-400'
+                                : p.isPublished
+                                ? 'bg-emerald-950/70 border border-emerald-500/50 text-emerald-400'
+                                : 'bg-zinc-800 text-zinc-400'
                             }`}
                           >
-                            {p.isPublished ? 'Published' : 'Draft'}
+                            {isOut ? 'Out of Stock' : p.isPublished ? 'Published' : 'Draft'}
                           </span>
                           {p.isFeatured && (
-                            <span className="px-2 py-0.5 bg-amber-950/60 border border-amber-500/40 text-amber-300 text-[10px] font-bold rounded">
-                              Featured
+                            <span className="px-2 py-0.5 bg-amber-950/60 border border-amber-500/40 text-amber-300 text-[9px] font-bold rounded uppercase tracking-wider w-fit">
+                              Featured Showcase
                             </span>
                           )}
                         </div>
@@ -505,17 +938,24 @@ export default function AdminProductsPage() {
                           <Link
                             href={`/products/${p.slug}`}
                             target="_blank"
-                            className="p-1.5 text-zinc-400 hover:text-white"
-                            title="View on store"
+                            className="p-2 bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-zinc-400 hover:text-amber-300 rounded transition-colors"
+                            title="View live product page"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </Link>
                           <button
                             onClick={() => handleEditClick(p)}
-                            className="p-1.5 text-amber-400 hover:text-amber-300"
-                            title="Edit product"
+                            className="px-3 py-1.5 bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-zinc-200 hover:text-white rounded text-xs font-semibold flex items-center space-x-1 transition-colors"
                           >
-                            <Edit2 className="w-3.5 h-3.5" />
+                            <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            onClick={() => handleDelete(p)}
+                            className="p-2 bg-zinc-900 border border-zinc-700 hover:border-red-500 text-zinc-400 hover:text-red-400 rounded transition-colors"
+                            title="Delete formulation"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>

@@ -174,7 +174,6 @@ export default function ShopPage() {
         {/* Results Count & Product Grid */}
         <div className="mb-4 flex justify-between items-center text-xs text-zinc-500">
           <span>Showing {filteredProducts.length} results</span>
-          <span>Complimentary USA Shipping on orders $75+</span>
         </div>
 
         {filteredProducts.length === 0 ? (
