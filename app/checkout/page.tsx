@@ -53,12 +53,36 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [storeRules, setStoreRules] = useState({
+    taxRate: 8.0,
+    shippingBaseRate: 7.95,
+    freeThreshold: 0,
+  });
+
+  useEffect(() => {
+    async function loadStoreRules() {
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.success && data.settings) {
+          setStoreRules({
+            taxRate: Number(data.settings.taxRate) || 8.0,
+            shippingBaseRate: Number(data.settings.shippingBaseRate) || 7.95,
+            freeThreshold: Number(data.settings.cartOfferThreshold) || 0,
+          });
+        }
+      } catch (e) {
+        console.warn('Failed to load store rules:', e);
+      }
+    }
+    loadStoreRules();
+  }, []);
+
   // Dynamic calculations
   const discountedSubtotal = Math.max(0, subtotal - (appliedCoupon?.discountAmount || 0));
-  const isFreeShipping = discountedSubtotal >= 75.0;
-  const shippingCharge = isFreeShipping ? 0.0 : 7.95;
-  const taxRate = 8.0; // 8.0% standard
-  const estimatedTax = Number(((discountedSubtotal * taxRate) / 100).toFixed(2));
+  const isFreeShipping = storeRules.freeThreshold === 0 || discountedSubtotal >= storeRules.freeThreshold;
+  const shippingCharge = isFreeShipping ? 0.0 : storeRules.shippingBaseRate;
+  const estimatedTax = Number(((discountedSubtotal * storeRules.taxRate) / 100).toFixed(2));
   const finalTotal = Number((discountedSubtotal + shippingCharge + estimatedTax).toFixed(2));
 
   // Keep paymentIntentId ref synced

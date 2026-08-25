@@ -21,6 +21,28 @@ export default function CartPage() {
   const [couponInput, setCouponInput] = useState('');
   const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [isApplying, setIsApplying] = useState(false);
+  const [cartOffer, setCartOffer] = useState<{ enabled: boolean; headline: string }>({
+    enabled: true,
+    headline: 'Exclusive Privilege · Formulation Orders Prepared For Express US Delivery',
+  });
+
+  React.useEffect(() => {
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.success && data.settings) {
+          setCartOffer({
+            enabled: Boolean(data.settings.cartOfferEnabled),
+            headline: data.settings.cartOfferHeadline || 'Exclusive Privilege · Formulation Orders Prepared For Express US Delivery',
+          });
+        }
+      } catch (e) {
+        console.warn('Failed to load cart offer settings:', e);
+      }
+    }
+    loadSettings();
+  }, []);
 
   const discountedSubtotal = Math.max(0, subtotal - (appliedCoupon?.discountAmount || 0));
 
@@ -73,13 +95,15 @@ export default function CartPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Items Table / List (7 cols) */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Luxury Cart Offer Announcement */}
-              <div className="bg-zinc-950 border border-amber-500/20 p-4 rounded-md flex items-center space-x-2 text-xs text-amber-300">
-                <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span className="font-medium tracking-wide">
-                  Exclusive Privilege · Formulation Orders Prepared For Express US Delivery
-                </span>
-              </div>
+              {/* Dynamic Luxury Cart Offer Announcement (Hidden if disabled by admin) */}
+              {cartOffer.enabled && (
+                <div className="bg-zinc-950 border border-amber-500/20 p-4 rounded-md flex items-center space-x-2 text-xs text-amber-300 animate-in fade-in duration-200">
+                  <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                  <span className="font-medium tracking-wide">
+                    {cartOffer.headline}
+                  </span>
+                </div>
+              )}
 
               {/* Items Card List */}
               <div className="bg-[#0C0C0E] border border-zinc-800 rounded-lg divide-y divide-zinc-800/80 overflow-hidden">

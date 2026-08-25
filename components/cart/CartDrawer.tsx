@@ -30,10 +30,31 @@ export function CartDrawer() {
   const [couponInput, setCouponInput] = useState('');
   const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [cartOffer, setCartOffer] = useState<{ enabled: boolean; headline: string }>({
+    enabled: true,
+    headline: 'Exclusive Privilege · Formulation Orders Prepared For Express US Delivery',
+  });
 
-  const freeShippingThreshold = 75.0;
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - (subtotal - (appliedCoupon?.discountAmount || 0)));
-  const freeShippingPercent = Math.min(100, Math.round(((subtotal - (appliedCoupon?.discountAmount || 0)) / freeShippingThreshold) * 100));
+  // Fetch live store offer settings on mount / open
+  React.useEffect(() => {
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.success && data.settings) {
+          setCartOffer({
+            enabled: Boolean(data.settings.cartOfferEnabled),
+            headline: data.settings.cartOfferHeadline || 'Exclusive Privilege · Formulation Orders Prepared For Express US Delivery',
+          });
+        }
+      } catch (e) {
+        console.warn('Failed to load cart offer settings:', e);
+      }
+    }
+    if (isCartOpen) {
+      loadSettings();
+    }
+  }, [isCartOpen]);
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,15 +101,17 @@ export function CartDrawer() {
             </button>
           </div>
 
-          {/* Luxury Cart Offer Banner */}
-          <div className="bg-zinc-950 px-6 py-3 border-b border-zinc-800/80">
-            <div className="flex items-center space-x-2 text-xs text-amber-300">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-              <span className="font-medium tracking-wide text-[11px]">
-                Exclusive Privilege · Formulation Orders Prepared For Express US Delivery
-              </span>
+          {/* Dynamic Cart Offer Banner (Hidden if disabled by admin) */}
+          {cartOffer.enabled && (
+            <div className="bg-zinc-950 px-6 py-3 border-b border-zinc-800/80 animate-in fade-in duration-200">
+              <div className="flex items-center space-x-2 text-xs text-amber-300">
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                <span className="font-medium tracking-wide text-[11px]">
+                  {cartOffer.headline}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Cart Items List */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6 divide-y divide-zinc-800/60">
