@@ -1,7 +1,7 @@
 import prisma from '@/lib/db/prisma';
 import mockStore, { MockOrder } from '@/lib/db/mockStore';
 import { generateOrderNumber } from '@/lib/utils';
-import { TaxService, ShippingService } from './TaxAndShippingService';
+import { TaxService, ShippingService, CartOfferService } from './TaxAndShippingService';
 import CouponService from './CouponService';
 import EmailService from './EmailService';
 import AuditService from './AuditService';
@@ -106,17 +106,22 @@ export class OrderService {
 
     rawSubtotal = Number(rawSubtotal.toFixed(2));
 
-    // 2. Calculate Coupon Discount
-    let discountAmount = 0;
+    // 2. Calculate Coupon and Cart Offer Discounts
+    let couponDiscount = 0;
     let appliedCouponCode: string | undefined = undefined;
 
     if (input.couponCode) {
       const couponCheck = await CouponService.validateAndCalculate(input.couponCode, rawSubtotal, input.userId);
       if (couponCheck.isValid) {
-        discountAmount = couponCheck.discountAmount;
+        couponDiscount = couponCheck.discountAmount;
         appliedCouponCode = couponCheck.code;
       }
     }
+
+    const offerRes = await CartOfferService.calculateOfferDiscount(rawSubtotal);
+    const offerDiscount = offerRes.offerDiscount;
+    const totalDiscount = Number((couponDiscount + offerDiscount).toFixed(2));
+    const discountAmount = totalDiscount;
 
     const subtotalAfterDiscount = Math.max(0, Number((rawSubtotal - discountAmount).toFixed(2)));
 
@@ -124,7 +129,7 @@ export class OrderService {
     const { taxAmount } = await TaxService.calculateTax(subtotalAfterDiscount, input.shippingAddress.state);
 
     // 4. Calculate dynamic USA Shipping
-    const { shippingAmount } = await ShippingService.calculateShipping(subtotalAfterDiscount, 'US');
+    const { shippingAmount } = await ShippingService.calculateShipping(rawSubtotal, 'US');
 
     // 5. Final Total
     const totalAmount = Number((subtotalAfterDiscount + taxAmount + shippingAmount).toFixed(2));
@@ -170,7 +175,7 @@ export class OrderService {
           customerPhone: input.customerPhone,
           customerName: input.customerName,
           subtotal: rawSubtotal,
-          discountAmount,
+          discountAmount: totalDiscount,
           taxAmount,
           shippingAmount,
           totalAmount,

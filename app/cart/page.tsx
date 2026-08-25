@@ -65,6 +65,18 @@ export default function CartPage() {
     cartOffer.threshold > 0 ? Math.min(100, Math.round((discountedSubtotal / cartOffer.threshold) * 100)) : 100;
   const isOfferUnlocked = cartOffer.threshold === 0 || remainingForOffer === 0;
 
+  let offerDiscount = 0;
+  if (cartOffer.enabled && isOfferUnlocked) {
+    const valNum = parseFloat(cartOffer.value) || 0;
+    if (cartOffer.type === 'PERCENT_DISCOUNT') {
+      offerDiscount = Number(((subtotal * valNum) / 100).toFixed(2));
+    } else if (cartOffer.type === 'FIXED_DISCOUNT') {
+      offerDiscount = Number(Math.min(subtotal, valNum).toFixed(2));
+    }
+  }
+
+  const finalEstimatedSubtotal = Math.max(0, subtotal - (appliedCoupon?.discountAmount || 0) - offerDiscount);
+
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponInput.trim()) return;
@@ -123,7 +135,7 @@ export default function CartPage() {
                         <div>
                           <p className="text-xs text-zinc-300 font-light flex items-center justify-between">
                             <span>
-                              Add <strong className="text-amber-400 font-mono font-bold">{formatPrice(remainingForOffer)}</strong> more to unlock <strong className="text-white">{cartOffer.value}</strong>
+                              Add <strong className="text-amber-400 font-mono font-bold">{formatPrice(remainingForOffer)}</strong> more to unlock <strong className="text-white">{cartOffer.type === 'PERCENT_DISCOUNT' ? `${cartOffer.value}% OFF` : cartOffer.type === 'FIXED_DISCOUNT' ? `$${cartOffer.value} OFF` : cartOffer.value}</strong>
                             </span>
                             <span className="text-[10px] text-zinc-500 font-mono">{offerProgressPercent}%</span>
                           </p>
@@ -138,7 +150,7 @@ export default function CartPage() {
                         <div className="flex items-center space-x-2 text-xs text-amber-300">
                           <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0 animate-pulse" />
                           <span className="font-semibold uppercase tracking-wider text-[11px]">
-                            UNLOCKED: You qualify for {cartOffer.value}!
+                            UNLOCKED: You qualify for {cartOffer.type === 'PERCENT_DISCOUNT' ? `${cartOffer.value}% OFF` : cartOffer.type === 'FIXED_DISCOUNT' ? `$${cartOffer.value} OFF` : cartOffer.value}!
                           </span>
                         </div>
                       )}
@@ -290,6 +302,13 @@ export default function CartPage() {
                     <span className="text-white font-medium">{formatPrice(subtotal)}</span>
                   </div>
 
+                  {offerDiscount > 0 && (
+                    <div className="flex justify-between text-emerald-400 font-medium">
+                      <span>Cart Reward ({cartOffer.headline || 'Offer Discount'})</span>
+                      <span>-{formatPrice(offerDiscount)}</span>
+                    </div>
+                  )}
+
                   {appliedCoupon && (
                     <div className="flex justify-between text-amber-300">
                       <span>Privilege Discount ({appliedCoupon.code})</span>
@@ -309,7 +328,7 @@ export default function CartPage() {
 
                   <div className="flex justify-between text-base font-bold text-amber-400 pt-4 border-t border-zinc-800">
                     <span>Estimated Total</span>
-                    <span>{formatPrice(discountedSubtotal)}</span>
+                    <span>{formatPrice(finalEstimatedSubtotal)}</span>
                   </div>
                 </div>
 

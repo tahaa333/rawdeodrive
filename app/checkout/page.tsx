@@ -54,9 +54,13 @@ export default function CheckoutPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [storeRules, setStoreRules] = useState({
+    cartOfferEnabled: false,
+    cartOfferType: 'FIXED_DISCOUNT',
+    cartOfferValue: '20',
+    cartOfferThreshold: 100.0,
+    cartOfferHeadline: 'GET $20 OFF ON ORDERS ABOVE $100',
     taxRate: 8.0,
     shippingBaseRate: 7.95,
-    freeThreshold: 0,
   });
 
   useEffect(() => {
@@ -66,9 +70,13 @@ export default function CheckoutPage() {
         const data = await res.json();
         if (data.success && data.settings) {
           setStoreRules({
+            cartOfferEnabled: Boolean(data.settings.cartOfferEnabled),
+            cartOfferType: data.settings.cartOfferType || 'FIXED_DISCOUNT',
+            cartOfferValue: String(data.settings.cartOfferValue || '20'),
+            cartOfferThreshold: Number(data.settings.cartOfferThreshold) || 100.0,
+            cartOfferHeadline: data.settings.cartOfferHeadline || '',
             taxRate: Number(data.settings.taxRate) || 8.0,
             shippingBaseRate: Number(data.settings.shippingBaseRate) || 7.95,
-            freeThreshold: Number(data.settings.cartOfferThreshold) || 0,
           });
         }
       } catch (e) {
@@ -79,11 +87,34 @@ export default function CheckoutPage() {
   }, []);
 
   // Dynamic calculations
-  const discountedSubtotal = Math.max(0, subtotal - (appliedCoupon?.discountAmount || 0));
-  const isFreeShipping = storeRules.freeThreshold === 0 || discountedSubtotal >= storeRules.freeThreshold;
+  const rawSubtotal = subtotal;
+  const couponDiscount = appliedCoupon?.discountAmount || 0;
+
+  let offerDiscount = 0;
+  if (storeRules.cartOfferEnabled) {
+    const threshold = storeRules.cartOfferThreshold || 0;
+    const isUnlocked = threshold === 0 || rawSubtotal >= threshold;
+    if (isUnlocked) {
+      const valNum = parseFloat(storeRules.cartOfferValue) || 0;
+      if (storeRules.cartOfferType === 'PERCENT_DISCOUNT') {
+        offerDiscount = Number(((rawSubtotal * valNum) / 100).toFixed(2));
+      } else if (storeRules.cartOfferType === 'FIXED_DISCOUNT') {
+        offerDiscount = Number(Math.min(rawSubtotal, valNum).toFixed(2));
+      }
+    }
+  }
+
+  const totalDiscounts = Number((couponDiscount + offerDiscount).toFixed(2));
+  const subtotalAfterDiscounts = Math.max(0, Number((rawSubtotal - totalDiscounts).toFixed(2)));
+
+  const isFreeShipping =
+    storeRules.cartOfferEnabled &&
+    storeRules.cartOfferType === 'FREE_SHIPPING' &&
+    (storeRules.cartOfferThreshold === 0 || rawSubtotal >= storeRules.cartOfferThreshold);
+
   const shippingCharge = isFreeShipping ? 0.0 : storeRules.shippingBaseRate;
-  const estimatedTax = Number(((discountedSubtotal * storeRules.taxRate) / 100).toFixed(2));
-  const finalTotal = Number((discountedSubtotal + shippingCharge + estimatedTax).toFixed(2));
+  const estimatedTax = Number(((subtotalAfterDiscounts * storeRules.taxRate) / 100).toFixed(2));
+  const finalTotal = Number((subtotalAfterDiscounts + shippingCharge + estimatedTax).toFixed(2));
 
   // Keep paymentIntentId ref synced
   useEffect(() => {
@@ -577,8 +608,15 @@ export default function CheckoutPage() {
               <div className="space-y-3 text-xs text-zinc-400 border-t border-zinc-800 pt-4">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="text-white font-semibold">{formatPrice(subtotal)}</span>
+                  <span className="text-white font-semibold">{formatPrice(rawSubtotal)}</span>
                 </div>
+
+                {offerDiscount > 0 && (
+                  <div className="flex justify-between text-emerald-400 font-medium">
+                    <span>Cart Reward ({storeRules.cartOfferHeadline || 'Offer Discount'})</span>
+                    <span>-{formatPrice(offerDiscount)}</span>
+                  </div>
+                )}
 
                 {appliedCoupon && (
                   <div className="flex justify-between text-amber-300">
@@ -599,7 +637,7 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="flex justify-between">
-                  <span>Estimated US Sales Tax (8.0%)</span>
+                  <span>Estimated US Sales Tax ({storeRules.taxRate}%)</span>
                   <span className="text-white">{formatPrice(estimatedTax)}</span>
                 </div>
 

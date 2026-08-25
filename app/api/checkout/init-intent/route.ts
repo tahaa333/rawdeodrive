@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import PaymentService from '@/lib/services/PaymentService';
-import { TaxService, ShippingService } from '@/lib/services/TaxAndShippingService';
+import { TaxService, ShippingService, CartOfferService } from '@/lib/services/TaxAndShippingService';
 import CouponService from '@/lib/services/CouponService';
 import prisma from '@/lib/db/prisma';
 
@@ -25,20 +25,29 @@ export async function POST(req: NextRequest) {
       const price = p ? Number(p.salePrice || p.price) : Number(item.price || 0);
       rawSubtotal += price * (item.quantity || 1);
     }
+    rawSubtotal = Number(rawSubtotal.toFixed(2));
 
-    let discountAmount = 0;
+    // 1. Coupon Discount
+    let couponDiscount = 0;
     if (couponCode) {
       const couponRes = await CouponService.validateAndCalculate(couponCode, rawSubtotal);
       if (couponRes.isValid) {
-        discountAmount = couponRes.discountAmount;
+        couponDiscount = couponRes.discountAmount;
       }
     }
 
-    const subtotalAfterDiscount = Math.max(0, rawSubtotal - discountAmount);
-    const { taxAmount } = await TaxService.calculateTax(subtotalAfterDiscount);
-    const { shippingAmount } = await ShippingService.calculateShipping(subtotalAfterDiscount, 'US');
+    // 2. Active Cart Offer Discount
+    const offerRes = await CartOfferService.calculateOfferDiscount(rawSubtotal);
+    const offerDiscount = offerRes.offerDiscount;
 
-    const totalAmount = Number((subtotalAfterDiscount + taxAmount + shippingAmount).toFixed(2));
+    const totalDiscounts = Number((couponDiscount + offerDiscount).toFixed(2));
+    const subtotalAfterDiscounts = Math.max(0, Number((rawSubtotal - totalDiscounts).toFixed(2)));
+
+    // 3. Tax and Shipping
+    const { taxAmount } = await TaxService.calculateTax(subtotalAfterDiscounts);
+    const { shippingAmount } = await ShippingService.calculateShipping(rawSubtotal, 'US');
+
+    const totalAmount = Number((subtotalAfterDiscounts + taxAmount + shippingAmount).toFixed(2));
 
     const stripeIntent = await PaymentService.createDraftPaymentIntent(
       totalAmount,
@@ -53,7 +62,9 @@ export async function POST(req: NextRequest) {
       paymentIntentId: stripeIntent.paymentIntentId,
       totalAmount,
       subtotal: rawSubtotal,
-      discountAmount,
+      discountAmount: totalDiscounts,
+      couponDiscount,
+      offerDiscount,
       taxAmount,
       shippingAmount,
     });

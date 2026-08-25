@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -16,17 +16,18 @@ import {
   Megaphone,
   Gift,
   Percent,
-  Sliders,
+  Tag,
+  Wand2,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
-    cartOfferEnabled: true,
-    cartOfferType: 'FREE_SHIPPING',
-    cartOfferValue: 'Free USA Priority Delivery',
-    cartOfferThreshold: 75.0,
-    cartOfferHeadline: 'Complimentary Express US Courier Delivery',
+    cartOfferEnabled: false,
+    cartOfferType: 'FIXED_DISCOUNT', // 'FREE_SHIPPING' | 'PERCENT_DISCOUNT' | 'FIXED_DISCOUNT' | 'FREE_GIFT' | 'CUSTOM'
+    cartOfferValue: '20',
+    cartOfferThreshold: 100.0,
+    cartOfferHeadline: 'GET $20 OFF ON ORDERS ABOVE $100',
     cartOfferSubtext: 'Unlocked on all formulation orders reaching the cart threshold',
     cartOfferAutoApply: true,
     announcementText: 'Complimentary Express Courier Delivery Available Across USA · 100% Caffeine-Free Formulations',
@@ -43,7 +44,7 @@ export default function AdminSettingsPage() {
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
 
   // Simulated preview spend
-  const [previewSpend, setPreviewSpend] = useState<number>(45.0);
+  const [previewSpend, setPreviewSpend] = useState<number>(120.0);
 
   const fetchSettings = async () => {
     try {
@@ -54,7 +55,7 @@ export default function AdminSettingsPage() {
       if (data.success && data.settings) {
         setSettings((prev) => ({ ...prev, ...data.settings }));
         if (data.settings.cartOfferThreshold) {
-          setPreviewSpend(Math.round(data.settings.cartOfferThreshold * 0.6));
+          setPreviewSpend(Math.round(data.settings.cartOfferThreshold * 1.2));
         }
       }
     } catch (err: any) {
@@ -87,7 +88,7 @@ export default function AdminSettingsPage() {
         throw new Error(data.error || 'Failed to save settings to database');
       }
 
-      setSavedNotice('Commerce, Cart Offers, and Announcement settings successfully saved to Azure MySQL!');
+      setSavedNotice('Commerce rules, dynamic Cart Offers, and Announcement settings saved to Azure MySQL!');
       setTimeout(() => setSavedNotice(null), 4000);
     } catch (err: any) {
       setErrorNotice(err.message || 'Error saving settings to database.');
@@ -96,11 +97,39 @@ export default function AdminSettingsPage() {
     }
   };
 
+  // Auto-generate suggested headline based on selected type and values
+  const generateHeadline = () => {
+    const threshStr = settings.cartOfferThreshold > 0 ? ` ON ORDERS ABOVE $${settings.cartOfferThreshold}` : '';
+    let headline = '';
+    if (settings.cartOfferType === 'FREE_SHIPPING') {
+      headline = `COMPLIMENTARY EXPRESS US SHIPPING${threshStr}`;
+    } else if (settings.cartOfferType === 'PERCENT_DISCOUNT') {
+      headline = `GET ${settings.cartOfferValue}% OFF${threshStr}`;
+    } else if (settings.cartOfferType === 'FIXED_DISCOUNT') {
+      headline = `GET $${settings.cartOfferValue} OFF${threshStr}`;
+    } else if (settings.cartOfferType === 'FREE_GIFT') {
+      headline = `COMPLIMENTARY ${settings.cartOfferValue.toUpperCase()}${threshStr}`;
+    } else {
+      headline = `${settings.cartOfferValue.toUpperCase()}${threshStr}`;
+    }
+    setSettings((prev) => ({ ...prev, cartOfferHeadline: headline }));
+  };
+
   // Preview calculations
   const threshold = settings.cartOfferThreshold || 0;
   const remaining = Math.max(0, threshold - previewSpend);
   const percent = threshold > 0 ? Math.min(100, Math.round((previewSpend / threshold) * 100)) : 100;
   const isUnlocked = threshold === 0 || remaining === 0;
+
+  let previewOfferDiscount = 0;
+  if (isUnlocked) {
+    const valNum = parseFloat(settings.cartOfferValue) || 0;
+    if (settings.cartOfferType === 'PERCENT_DISCOUNT') {
+      previewOfferDiscount = Number(((previewSpend * valNum) / 100).toFixed(2));
+    } else if (settings.cartOfferType === 'FIXED_DISCOUNT') {
+      previewOfferDiscount = Number(Math.min(previewSpend, valNum).toFixed(2));
+    }
+  }
 
   return (
     <div className="space-y-10">
@@ -115,7 +144,7 @@ export default function AdminSettingsPage() {
             Cart Offers, Shipping & Commerce Settings
           </h1>
           <p className="text-xs text-zinc-400 font-light">
-            Live database sync with Azure MySQL. Set cart offers, spend thresholds, top bar announcements, and fiscal rates.
+            Live database sync with Azure MySQL. Configure cart discounts, shipping thresholds, top bar announcements, and fiscal rates.
           </p>
         </div>
 
@@ -155,7 +184,7 @@ export default function AdminSettingsPage() {
                   Cart Offer & Minimum Spend Threshold
                 </h2>
                 <p className="text-[11px] text-zinc-400 font-light mt-0.5">
-                  Configure the promotional reward, minimum cart spend requirement, and dynamic progress bar.
+                  Configure promotional rewards, minimum cart requirements, and dynamic progress bar.
                 </p>
               </div>
             </div>
@@ -168,7 +197,7 @@ export default function AdminSettingsPage() {
                   : 'bg-zinc-900 text-zinc-500 border-zinc-700'
               }`}
             >
-              {settings.cartOfferEnabled ? '● OFFER ACTIVE' : '○ OFFER DISABLED'}
+              {settings.cartOfferEnabled ? '● OFFER ACTIVE' : '○ OFFER DISABLED (DEFAULT)'}
             </span>
           </div>
 
@@ -180,7 +209,7 @@ export default function AdminSettingsPage() {
                   Enable Cart Offer in Shopping Bag
                 </label>
                 <p className="text-[11px] text-zinc-400 font-light mt-0.5">
-                  When enabled, customers see the offer headline and spend progress bar in their luxury shopping bag.
+                  When enabled, customers see the offer headline and spend progress bar in their luxury bag and receive the discount.
                 </p>
               </div>
 
@@ -213,7 +242,15 @@ export default function AdminSettingsPage() {
                 </label>
                 <select
                   value={settings.cartOfferType}
-                  onChange={(e) => setSettings({ ...settings, cartOfferType: e.target.value })}
+                  onChange={(e) => {
+                    const newType = e.target.value;
+                    let defaultVal = settings.cartOfferValue;
+                    if (newType === 'PERCENT_DISCOUNT') defaultVal = '15';
+                    if (newType === 'FIXED_DISCOUNT') defaultVal = '20';
+                    if (newType === 'FREE_GIFT') defaultVal = 'Botanical Face Oil Sample';
+                    if (newType === 'FREE_SHIPPING') defaultVal = '0';
+                    setSettings({ ...settings, cartOfferType: newType, cartOfferValue: defaultVal });
+                  }}
                   className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-medium"
                 >
                   <option value="FREE_SHIPPING">Complimentary USA Priority Shipping</option>
@@ -224,18 +261,104 @@ export default function AdminSettingsPage() {
                 </select>
               </div>
 
-              {/* Offer Value */}
+              {/* Dynamic Value Input depending on Offer Type */}
               <div>
-                <label className="block text-xs uppercase tracking-wider text-zinc-300 mb-1.5 font-medium">
-                  Offer Value / Reward Name *
-                </label>
-                <input
-                  type="text"
-                  value={settings.cartOfferValue}
-                  onChange={(e) => setSettings({ ...settings, cartOfferValue: e.target.value })}
-                  placeholder="e.g. 15% OFF, $20 OFF, or Free Botanical Sample"
-                  className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-medium"
-                />
+                {settings.cartOfferType === 'PERCENT_DISCOUNT' && (
+                  <>
+                    <label className="block text-xs uppercase tracking-wider text-amber-400 mb-1.5 font-bold flex items-center space-x-1">
+                      <Percent className="w-3.5 h-3.5" />
+                      <span>Discount Percentage (%) *</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      step="1"
+                      required
+                      value={settings.cartOfferValue}
+                      onChange={(e) => setSettings({ ...settings, cartOfferValue: e.target.value })}
+                      placeholder="e.g. 15 for 15%"
+                      className="w-full bg-zinc-950 border border-amber-500/50 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
+                    />
+                    <span className="text-[10px] text-zinc-400 mt-1 block font-light">
+                      Calculates {settings.cartOfferValue || 0}% discount on cart subtotal.
+                    </span>
+                  </>
+                )}
+
+                {settings.cartOfferType === 'FIXED_DISCOUNT' && (
+                  <>
+                    <label className="block text-xs uppercase tracking-wider text-amber-400 mb-1.5 font-bold flex items-center space-x-1">
+                      <DollarSign className="w-3.5 h-3.5" />
+                      <span>Fixed Discount Amount ($) *</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      required
+                      value={settings.cartOfferValue}
+                      onChange={(e) => setSettings({ ...settings, cartOfferValue: e.target.value })}
+                      placeholder="e.g. 20.00 for $20 OFF"
+                      className="w-full bg-zinc-950 border border-amber-500/50 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
+                    />
+                    <span className="text-[10px] text-zinc-400 mt-1 block font-light">
+                      Subtracts ${settings.cartOfferValue || 0} from cart subtotal.
+                    </span>
+                  </>
+                )}
+
+                {settings.cartOfferType === 'FREE_SHIPPING' && (
+                  <>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-300 mb-1.5 font-medium flex items-center space-x-1">
+                      <Truck className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Shipping Charge *</span>
+                    </label>
+                    <div className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-emerald-400 font-mono font-bold flex items-center justify-between">
+                      <span>$0.00 (COMPLIMENTARY)</span>
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    </div>
+                    <span className="text-[10px] text-zinc-500 mt-1 block font-light">
+                      Shipping automatically reduced to $0.00 above threshold.
+                    </span>
+                  </>
+                )}
+
+                {settings.cartOfferType === 'FREE_GIFT' && (
+                  <>
+                    <label className="block text-xs uppercase tracking-wider text-amber-400 mb-1.5 font-bold flex items-center space-x-1">
+                      <Gift className="w-3.5 h-3.5" />
+                      <span>Free Gift / Sample Name *</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={settings.cartOfferValue}
+                      onChange={(e) => setSettings({ ...settings, cartOfferValue: e.target.value })}
+                      placeholder="e.g. Botanical Face Oil (10ml)"
+                      className="w-full bg-zinc-950 border border-amber-500/50 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-medium"
+                    />
+                    <span className="text-[10px] text-zinc-400 mt-1 block font-light">
+                      Displayed on bag & checkout celebration badge.
+                    </span>
+                  </>
+                )}
+
+                {settings.cartOfferType === 'CUSTOM' && (
+                  <>
+                    <label className="block text-xs uppercase tracking-wider text-amber-400 mb-1.5 font-bold">
+                      Custom Reward Description *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={settings.cartOfferValue}
+                      onChange={(e) => setSettings({ ...settings, cartOfferValue: e.target.value })}
+                      placeholder="e.g. Complimentary Luxury Concierge Kit"
+                      className="w-full bg-zinc-950 border border-amber-500/50 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-medium"
+                    />
+                  </>
+                )}
               </div>
 
               {/* Minimum Cart Threshold */}
@@ -255,22 +378,33 @@ export default function AdminSettingsPage() {
                   className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
                 />
                 <span className="text-[10px] text-zinc-500 mt-1 block font-light">
-                  Set to 0 for unconditional offer, or specify amount (e.g. 75.00).
+                  Required spend to unlock (e.g. 100.00). Set to 0 for no minimum.
                 </span>
               </div>
             </div>
 
-            {/* Custom Headline & Subtext */}
+            {/* Custom Headline & Subtext with Auto-Generate Helper */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs uppercase tracking-wider text-zinc-300 mb-1.5 font-medium">
-                  Offer Headline Banner Text
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs uppercase tracking-wider text-zinc-300 font-medium">
+                    Offer Headline Banner Text
+                  </label>
+                  <button
+                    type="button"
+                    onClick={generateHeadline}
+                    className="text-[10px] text-amber-400 hover:text-amber-300 flex items-center space-x-1 font-mono uppercase"
+                    title="Auto-format headline from inputs above"
+                  >
+                    <Wand2 className="w-3 h-3" />
+                    <span>Auto-Format</span>
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={settings.cartOfferHeadline}
                   onChange={(e) => setSettings({ ...settings, cartOfferHeadline: e.target.value })}
-                  placeholder="e.g. Complimentary Express US Courier Delivery"
+                  placeholder="e.g. GET $20 OFF ON ORDERS ABOVE $100"
                   className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-medium"
                 />
               </div>
@@ -291,7 +425,7 @@ export default function AdminSettingsPage() {
 
             {/* Live Interactive Shopping Bag Simulator Preview */}
             <div className="p-5 bg-zinc-950 border border-dashed border-zinc-800 rounded-lg space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center space-x-2 text-[10px] uppercase font-mono text-zinc-400 tracking-wider">
                   <Eye className="w-3.5 h-3.5 text-amber-400" />
                   <span>Live Storefront Shopping Bag Simulator</span>
@@ -303,12 +437,12 @@ export default function AdminSettingsPage() {
                     <input
                       type="range"
                       min="0"
-                      max={Math.max(150, threshold * 1.5)}
+                      max={Math.max(200, threshold * 2)}
                       value={previewSpend}
                       onChange={(e) => setPreviewSpend(parseFloat(e.target.value))}
-                      className="w-24 accent-amber-400"
+                      className="w-28 accent-amber-400"
                     />
-                    <span className="font-mono text-amber-300 font-bold w-12">{formatPrice(previewSpend)}</span>
+                    <span className="font-mono text-amber-300 font-bold w-14">{formatPrice(previewSpend)}</span>
                   </div>
                 )}
               </div>
@@ -330,7 +464,7 @@ export default function AdminSettingsPage() {
                         <div className="space-y-1.5">
                           <div className="flex justify-between text-xs text-zinc-300 font-light">
                             <span>
-                              Add <strong className="text-amber-400 font-mono font-bold">{formatPrice(remaining)}</strong> more to unlock <strong className="text-white">{settings.cartOfferValue}</strong>
+                              Add <strong className="text-amber-400 font-mono font-bold">{formatPrice(remaining)}</strong> more to unlock <strong className="text-white">{settings.cartOfferType === 'PERCENT_DISCOUNT' ? `${settings.cartOfferValue}% OFF` : settings.cartOfferType === 'FIXED_DISCOUNT' ? `$${settings.cartOfferValue} OFF` : settings.cartOfferValue}</strong>
                             </span>
                             <span className="text-[10px] text-zinc-500 font-mono">{percent}%</span>
                           </div>
@@ -342,11 +476,19 @@ export default function AdminSettingsPage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center space-x-2 text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-500/40 p-2.5 rounded">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                          <span className="font-bold uppercase tracking-wider text-[11px]">
-                            UNLOCKED: You qualify for {settings.cartOfferValue}!
-                          </span>
+                        <div className="space-y-2">
+                          <div className="flex items-center space-x-2 text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-500/40 p-2.5 rounded">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                            <span className="font-bold uppercase tracking-wider text-[11px]">
+                              UNLOCKED: You qualify for {settings.cartOfferType === 'PERCENT_DISCOUNT' ? `${settings.cartOfferValue}% OFF` : settings.cartOfferType === 'FIXED_DISCOUNT' ? `$${settings.cartOfferValue} OFF` : settings.cartOfferValue}!
+                            </span>
+                          </div>
+                          {previewOfferDiscount > 0 && (
+                            <div className="flex justify-between text-xs text-zinc-400 px-1">
+                              <span>Applied Offer Discount:</span>
+                              <span className="text-emerald-400 font-mono font-bold">-{formatPrice(previewOfferDiscount)}</span>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -474,7 +616,7 @@ export default function AdminSettingsPage() {
                 className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono font-bold"
               />
               <span className="text-[10px] text-zinc-500 mt-1 block font-light">
-                Applied when order subtotal is below the free shipping threshold.
+                Standard shipping charge applied when no complimentary shipping offer is active.
               </span>
             </div>
           </div>
