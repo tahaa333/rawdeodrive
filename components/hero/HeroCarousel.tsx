@@ -1,13 +1,28 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
-import { MockHeroSlide } from '@/lib/db/mockStore';
+import { HeroSlideData } from '@/lib/services/CMSService';
 
 interface HeroCarouselProps {
-  slides: MockHeroSlide[];
+  slides: HeroSlideData[];
+}
+
+function getSlideImageUrl(slide: any): string {
+  const img = (slide?.imageUrl || '').trim();
+  if (!img) return '/assets/images/gold-logo.png';
+  if (img.startsWith('http://') || img.startsWith('https://') || img.startsWith('/')) {
+    return img;
+  }
+  if (img.startsWith('assets/')) {
+    return `/${img}`;
+  }
+  if (img.includes('beard') || img.includes('face') || img.includes('primus') || img.includes('s3x')) {
+    return `/assets/products/${img}`;
+  }
+  return `/assets/images/${img}`;
 }
 
 export function HeroCarousel({ slides }: HeroCarouselProps) {
@@ -16,7 +31,8 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
-  const totalSlides = slides.length || 1;
+  const activeSlides = (slides || []).filter((s) => s.isActive !== false);
+  const totalSlides = activeSlides.length || 1;
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % totalSlides);
@@ -66,7 +82,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
     touchEndX.current = null;
   };
 
-  if (!slides || slides.length === 0) return null;
+  if (!activeSlides || activeSlides.length === 0) return null;
 
   return (
     <section
@@ -85,8 +101,10 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
       {/* Slides Container */}
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-        {slides.map((slide, index) => {
+        {activeSlides.map((slide, index) => {
           const isActive = index === currentSlide;
+          const resolvedImg = getSlideImageUrl(slide);
+
           return (
             <div
               key={slide.id || index}
@@ -105,17 +123,26 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                     {slide.title}
                   </h1>
 
+                  {/* Subtitle if present */}
+                  {slide.subtitle && (
+                    <p className="text-base sm:text-lg font-serif-luxury text-amber-200/90 font-medium">
+                      {slide.subtitle}
+                    </p>
+                  )}
+
                   {/* Brand Statement / Tagline */}
                   {slide.tagline && (
-                    <p className="text-sm sm:text-base tracking-[0.2em] text-zinc-300 uppercase font-medium">
+                    <p className="text-xs sm:text-sm tracking-[0.25em] text-zinc-300 uppercase font-semibold">
                       {slide.tagline}
                     </p>
                   )}
 
                   {/* Body Description */}
-                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0 font-light">
-                    {slide.description}
-                  </p>
+                  {slide.description && (
+                    <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0 font-light">
+                      {slide.description}
+                    </p>
+                  )}
 
                   {/* CTA Action Buttons */}
                   <div className="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-5">
@@ -143,12 +170,13 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                   <div className="relative w-[300px] h-[340px] sm:w-[400px] sm:h-[450px] lg:w-[450px] lg:h-[500px] group">
                     {/* Glowing Backdrop halo */}
                     <div className="absolute inset-0 bg-gradient-to-tr from-amber-500/20 via-transparent to-amber-300/10 rounded-3xl blur-2xl transform group-hover:scale-110 transition-transform duration-700 pointer-events-none" />
-                    
+
                     <div className="relative w-full h-full flex items-center justify-center p-4 border-none bg-transparent shadow-none">
                       <Image
-                        src={slide.imageUrl || '/assets/images/gold-logo.png'}
+                        src={resolvedImg}
                         alt={slide.title}
                         fill
+                        unoptimized
                         className="object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-105 drop-shadow-[0_0_30px_rgba(212,175,55,0.35)]"
                         priority={index === 0}
                       />
@@ -162,37 +190,43 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
       </div>
 
       {/* Manual Slide Navigation Arrows */}
-      <button
-        onClick={prevSlide}
-        className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/60 border border-amber-500/30 text-amber-300 hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
-        aria-label="Previous Slide"
-      >
-        <ChevronLeft className="w-6 h-6" />
-      </button>
-      <button
-        onClick={nextSlide}
-        className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/60 border border-amber-500/30 text-amber-300 hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
-        aria-label="Next Slide"
-      >
-        <ChevronRight className="w-6 h-6" />
-      </button>
+      {totalSlides > 1 && (
+        <>
+          <button
+            onClick={prevSlide}
+            className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/60 border border-amber-500/30 text-amber-300 hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
+            aria-label="Previous Slide"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <button
+            onClick={nextSlide}
+            className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/60 border border-amber-500/30 text-amber-300 hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
+            aria-label="Next Slide"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
+        </>
+      )}
 
       {/* Indicators / Progress Dots */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-3">
-        {slides.map((_, dotIdx) => (
-          <button
-            key={dotIdx}
-            onClick={() => setCurrentSlide(dotIdx)}
-            className={`transition-all duration-500 rounded-full ${
-              dotIdx === currentSlide
-                ? 'w-10 h-2 bg-gradient-to-r from-amber-300 to-amber-500 shadow-[0_0_10px_rgba(212,175,55,0.8)]'
-                : 'w-2.5 h-2.5 bg-zinc-700 hover:bg-zinc-500'
-            }`}
-            aria-label={`Go to slide ${dotIdx + 1}`}
-            aria-current={dotIdx === currentSlide}
-          />
-        ))}
-      </div>
+      {totalSlides > 1 && (
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-3">
+          {activeSlides.map((_, dotIdx) => (
+            <button
+              key={dotIdx}
+              onClick={() => setCurrentSlide(dotIdx)}
+              className={`transition-all duration-500 rounded-full ${
+                dotIdx === currentSlide
+                  ? 'w-10 h-2 bg-gradient-to-r from-amber-300 to-amber-500 shadow-[0_0_10px_rgba(212,175,55,0.8)]'
+                  : 'w-2.5 h-2.5 bg-zinc-700 hover:bg-zinc-500'
+              }`}
+              aria-label={`Go to slide ${dotIdx + 1}`}
+              aria-current={dotIdx === currentSlide}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
