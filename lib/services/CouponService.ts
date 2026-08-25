@@ -1,5 +1,4 @@
-import prisma from '@/lib/db/prisma';
-import mockStore from '@/lib/db/mockStore';
+﻿import prisma from '@/lib/db/prisma';
 
 export interface CouponValidationResult {
   isValid: boolean;
@@ -12,7 +11,7 @@ export interface CouponValidationResult {
 
 export class CouponService {
   /**
-   * Validate a coupon code and calculate exact discount server-side
+   * Validate a coupon code and calculate exact discount strictly against Azure MySQL database
    */
   static async validateAndCalculate(
     couponCode: string,
@@ -21,35 +20,41 @@ export class CouponService {
   ): Promise<CouponValidationResult> {
     const cleanCode = couponCode.trim().toUpperCase();
 
+    if (!cleanCode) {
+      return {
+        isValid: false,
+        code: '',
+        discountType: 'PERCENTAGE',
+        discountValue: 0,
+        discountAmount: 0,
+        message: 'Please enter a promotional code.',
+      };
+    }
+
     try {
       const coupon = await prisma.coupon.findUnique({
         where: { code: cleanCode },
       });
 
       if (!coupon) {
-        // Check mock store fallback
-        const mockCoupon = mockStore.coupons.find((c) => c.code === cleanCode);
-        if (!mockCoupon || !mockCoupon.isActive) {
-          return {
-            isValid: false,
-            code: cleanCode,
-            discountType: 'PERCENTAGE',
-            discountValue: 0,
-            discountAmount: 0,
-            message: 'Invalid or inactive promotional code.',
-          };
-        }
-        return this.calculateFromRule(mockCoupon, subtotal);
+        return {
+          isValid: false,
+          code: cleanCode,
+          discountType: 'PERCENTAGE',
+          discountValue: 0,
+          discountAmount: 0,
+          message: `Promotional code "${cleanCode}" does not exist or has been removed.`,
+        };
       }
 
       if (!coupon.isActive) {
         return {
           isValid: false,
           code: cleanCode,
-          discountType: coupon.discountType,
+          discountType: coupon.discountType as any,
           discountValue: Number(coupon.discountValue),
           discountAmount: 0,
-          message: 'This promotional code is no longer active.',
+          message: 'This promotional code is currently inactive.',
         };
       }
 
@@ -58,7 +63,7 @@ export class CouponService {
         return {
           isValid: false,
           code: cleanCode,
-          discountType: coupon.discountType,
+          discountType: coupon.discountType as any,
           discountValue: Number(coupon.discountValue),
           discountAmount: 0,
           message: 'This promotion has not started yet.',
@@ -69,7 +74,7 @@ export class CouponService {
         return {
           isValid: false,
           code: cleanCode,
-          discountType: coupon.discountType,
+          discountType: coupon.discountType as any,
           discountValue: Number(coupon.discountValue),
           discountAmount: 0,
           message: 'This promotional code has expired.',
@@ -80,7 +85,7 @@ export class CouponService {
         return {
           isValid: false,
           code: cleanCode,
-          discountType: coupon.discountType,
+          discountType: coupon.discountType as any,
           discountValue: Number(coupon.discountValue),
           discountAmount: 0,
           message: 'This promotion has reached its maximum redemption limit.',
@@ -91,80 +96,46 @@ export class CouponService {
         return {
           isValid: false,
           code: cleanCode,
-          discountType: coupon.discountType,
+          discountType: coupon.discountType as any,
           discountValue: Number(coupon.discountValue),
           discountAmount: 0,
-          message: `Minimum order of $${Number(coupon.minimumOrderAmount).toFixed(2)} required for this code.`,
+          message: `Minimum bag subtotal of $${Number(coupon.minimumOrderAmount).toFixed(2)} required for this code.`,
         };
       }
 
-      return this.calculateFromRule(
-        {
-          code: coupon.code,
-          discountType: coupon.discountType,
-          discountValue: Number(coupon.discountValue),
-          maximumDiscountAmount: coupon.maximumDiscountAmount ? Number(coupon.maximumDiscountAmount) : undefined,
-        },
-        subtotal
-      );
-    } catch {
-      // Memory store fallback
-      const mockCoupon = mockStore.coupons.find((c) => c.code === cleanCode);
-      if (!mockCoupon || !mockCoupon.isActive) {
-        return {
-          isValid: false,
-          code: cleanCode,
-          discountType: 'PERCENTAGE',
-          discountValue: 0,
-          discountAmount: 0,
-          message: 'Invalid or inactive promotional code.',
-        };
-      }
-      return this.calculateFromRule(mockCoupon, subtotal);
-    }
-  }
+      let calculatedDiscount = 0;
+      const numValue = Number(coupon.discountValue);
 
-  private static calculateFromRule(
-    coupon: {
-      code: string;
-      discountType: 'PERCENTAGE' | 'FIXED';
-      discountValue: number;
-      minimumOrderAmount?: number;
-      maximumDiscountAmount?: number;
-    },
-    subtotal: number
-  ): CouponValidationResult {
-    if (coupon.minimumOrderAmount && subtotal < coupon.minimumOrderAmount) {
+      if (coupon.discountType === 'PERCENTAGE') {
+        calculatedDiscount = (subtotal * numValue) / 100;
+        if (coupon.maximumDiscountAmount && calculatedDiscount > Number(coupon.maximumDiscountAmount)) {
+          calculatedDiscount = Number(coupon.maximumDiscountAmount);
+        }
+      } else {
+        calculatedDiscount = Math.min(numValue, subtotal);
+      }
+
+      calculatedDiscount = Number(calculatedDiscount.toFixed(2));
+
+      return {
+        isValid: true,
+        code: coupon.code,
+        discountType: coupon.discountType as any,
+        discountValue: numValue,
+        discountAmount: calculatedDiscount,
+        message: `Promotional code ${coupon.code} applied successfully!`,
+      };
+    } catch (err: any) {
+      console.error('[CouponService] Database error validating coupon:', err);
       return {
         isValid: false,
-        code: coupon.code,
-        discountType: coupon.discountType,
-        discountValue: coupon.discountValue,
+        code: cleanCode,
+        discountType: 'PERCENTAGE',
+        discountValue: 0,
         discountAmount: 0,
-        message: `Minimum order of $${coupon.minimumOrderAmount.toFixed(2)} required.`,
+        message: 'Unable to validate promotional code at this time.',
       };
     }
-
-    let calculatedDiscount = 0;
-    if (coupon.discountType === 'PERCENTAGE') {
-      calculatedDiscount = (subtotal * coupon.discountValue) / 100;
-      if (coupon.maximumDiscountAmount && calculatedDiscount > coupon.maximumDiscountAmount) {
-        calculatedDiscount = coupon.maximumDiscountAmount;
-      }
-    } else {
-      calculatedDiscount = Math.min(coupon.discountValue, subtotal);
-    }
-
-    calculatedDiscount = Number(calculatedDiscount.toFixed(2));
-
-    return {
-      isValid: true,
-      code: coupon.code,
-      discountType: coupon.discountType,
-      discountValue: coupon.discountValue,
-      discountAmount: calculatedDiscount,
-      message: `Promotional code ${coupon.code} applied successfully!`,
-    };
   }
 }
 

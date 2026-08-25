@@ -483,46 +483,41 @@ export default function CheckoutPage() {
               </div>
 
               {/* Method Options */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('STRIPE')}
-                  className={`p-4 rounded border text-left flex flex-col justify-between space-y-2 transition-all ${
-                    paymentMethod === 'STRIPE'
-                      ? 'bg-amber-950/30 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-                      : 'bg-zinc-950 border-zinc-800 opacity-70 hover:opacity-100'
-                  }`}
+                  className="p-4 rounded border text-left flex flex-col justify-between space-y-2 bg-amber-950/30 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.2)] transition-all cursor-default"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-white">
-                      Credit / Debit Card
+                      Credit / Debit Card (Stripe Secure Vault)
                     </span>
                     <CreditCard className="w-4 h-4 text-amber-400" />
                   </div>
                   <span className="text-[10px] text-zinc-400">
-                    Stripe 256-Bit Vault (Visa, Mastercard, AMEX, Apple Pay)
+                    256-Bit SSL Encrypted · Visa, Mastercard, American Express, Apple Pay & Google Pay
                   </span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('PAYPAL')}
-                  className={`p-4 rounded border text-left flex flex-col justify-between space-y-2 transition-all ${
-                    paymentMethod === 'PAYPAL'
-                      ? 'bg-amber-950/30 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-                      : 'bg-zinc-950 border-zinc-800 opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-white">
-                      PayPal
+                {/* PayPal Option Hidden for Launch (Kept for future use) */}
+                {false && (
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('PAYPAL')}
+                    className="p-4 rounded border text-left flex flex-col justify-between space-y-2 transition-all bg-zinc-950 border-zinc-800 opacity-70 hover:opacity-100"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-white">
+                        PayPal
+                      </span>
+                      <span className="text-xs font-bold text-[#0079C1]">PayPal</span>
+                    </div>
+                    <span className="text-[10px] text-zinc-400">
+                      Express Checkout / Balance
                     </span>
-                    <span className="text-xs font-bold text-[#0079C1]">PayPal</span>
-                  </div>
-                  <span className="text-[10px] text-zinc-400">
-                    Express Checkout / Balance
-                  </span>
-                </button>
+                  </button>
+                )}
               </div>
 
               {/* Payment Section Renders */}

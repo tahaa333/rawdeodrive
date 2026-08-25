@@ -235,40 +235,7 @@ class MemoryStore {
     },
   ];
 
-  public coupons: MockCoupon[] = [
-    {
-      id: 'cpn_luxury15',
-      code: 'LUXURY15',
-      discountType: 'PERCENTAGE',
-      discountValue: 15,
-      minimumOrderAmount: 40.00,
-      maximumDiscountAmount: 30.00,
-      usageLimit: 500,
-      timesUsed: 14,
-      isActive: true,
-    },
-    {
-      id: 'cpn_rawdeo10',
-      code: 'RAWDEO10',
-      discountType: 'FIXED',
-      discountValue: 10,
-      minimumOrderAmount: 50.00,
-      usageLimit: 1000,
-      timesUsed: 29,
-      isActive: true,
-    },
-    {
-      id: 'cpn_welcome20',
-      code: 'WELCOME20',
-      discountType: 'PERCENTAGE',
-      discountValue: 20,
-      minimumOrderAmount: 75.00,
-      maximumDiscountAmount: 50.00,
-      usageLimit: 250,
-      timesUsed: 5,
-      isActive: true,
-    },
-  ];
+  public coupons: MockCoupon[] = [];
 
   public settings = {
     taxRate: 8.0, // 8.0% US sales tax default
