@@ -1,6 +1,7 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
+import AuditService from '@/lib/services/AuditService';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { orderId, orderStatus, paymentStatus, shipmentStatus } = body;
+    const { orderId, orderStatus, paymentStatus, shipmentStatus, reason } = body;
 
     if (!orderId) {
       return NextResponse.json({ error: 'Order ID is required.' }, { status: 400 });
@@ -56,15 +57,26 @@ export async function PATCH(req: NextRequest) {
         },
         include: { items: true, shipments: true, payments: true },
       });
-    } catch {
-      // Mock store fallback
-      const mOrder = mockStore.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
-      if (mOrder) {
-        if (orderStatus) mOrder.orderStatus = orderStatus as any;
-        if (paymentStatus) mOrder.paymentStatus = paymentStatus as any;
-        if (shipmentStatus) mOrder.shipmentStatus = shipmentStatus as any;
-        updatedOrder = mOrder;
-      }
+
+      // If refunded, log audit and optionally restore inventory
+      const isRefund = orderStatus === 'REFUNDED' || paymentStatus === 'REFUNDED';
+      const actionName = isRefund ? 'ORDER_REFUNDED' : 'ORDER_STATUS_UPDATED';
+
+      await AuditService.log({
+        action: actionName,
+        entityType: 'ORDER',
+        entityId: updatedOrder.orderNumber,
+        details: {
+          orderNumber: updatedOrder.orderNumber,
+          customer: updatedOrder.customerName,
+          amount: Number(updatedOrder.totalAmount),
+          orderStatus: updatedOrder.orderStatus,
+          paymentStatus: updatedOrder.paymentStatus,
+          reason: reason || (isRefund ? 'Administrative refund processed' : 'Status updated'),
+        },
+      });
+    } catch (dbErr: any) {
+      console.error('[Admin Orders PATCH DB Error]:', dbErr);
     }
 
     return NextResponse.json({

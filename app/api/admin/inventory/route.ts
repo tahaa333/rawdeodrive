@@ -1,5 +1,6 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
+import AuditService from '@/lib/services/AuditService';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,6 +68,19 @@ export async function PATCH(req: NextRequest) {
         ...(lowStockThreshold !== undefined ? { lowStockThreshold: parseInt(lowStockThreshold, 10) } : {}),
       },
       include: { category: true },
+    });
+
+    await AuditService.log({
+      action: 'INVENTORY_STOCK_UPDATED',
+      entityType: 'PRODUCT_INVENTORY',
+      entityId: updated.sku,
+      details: {
+        product: updated.name,
+        sku: updated.sku,
+        previousStock: currentProduct.stockQuantity,
+        newStock: updated.stockQuantity,
+        lowStockThreshold: updated.lowStockThreshold,
+      },
     });
 
     return NextResponse.json({

@@ -326,7 +326,34 @@ export class OrderService {
           include: { items: true, shipments: true },
         });
 
-        // Automatically deduct real inventory stock from MySQL
+        // 1. Automatically increment coupon usage in MySQL
+        if (order.couponCode) {
+          try {
+            const cleanCode = order.couponCode.trim().toUpperCase();
+            const matchedCoupon = await prisma.coupon.findUnique({
+              where: { code: cleanCode },
+            });
+            if (matchedCoupon) {
+              await prisma.coupon.update({
+                where: { id: matchedCoupon.id },
+                data: { timesUsed: { increment: 1 } },
+              });
+
+              await prisma.couponUsage.create({
+                data: {
+                  couponId: matchedCoupon.id,
+                  orderId: order.id,
+                  userId: order.userId || undefined,
+                },
+              });
+              console.log(`[Coupon Telemetry] Recorded usage for coupon "${cleanCode}". Total times used: ${matchedCoupon.timesUsed + 1}`);
+            }
+          } catch (couponErr: any) {
+            console.error('[OrderService] Failed to increment coupon usage:', couponErr.message);
+          }
+        }
+
+        // 2. Automatically deduct real inventory stock from MySQL
         for (const item of order.items) {
           if (item.productId) {
             try {
@@ -347,6 +374,19 @@ export class OrderService {
             }
           }
         }
+
+        // 3. Log payment confirmed audit
+        await AuditService.log({
+          action: 'PAYMENT_CONFIRMED',
+          entityType: 'ORDER',
+          entityId: order.orderNumber,
+          details: {
+            orderNumber: order.orderNumber,
+            provider,
+            amount: Number(order.totalAmount),
+            customer: order.customerName,
+          },
+        });
       }
     } catch (dbErr) {
       console.warn('[OrderService] Prisma update in markOrderAsPaid failed:', dbErr);

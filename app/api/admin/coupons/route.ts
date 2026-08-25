@@ -1,5 +1,6 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
+import AuditService from '@/lib/services/AuditService';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,6 +77,18 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    await AuditService.log({
+      action: 'COUPON_CREATED',
+      entityType: 'COUPON',
+      entityId: cleanCode,
+      details: {
+        code: cleanCode,
+        discount: discountType === 'FIXED' ? `$${discountValue} OFF` : `${discountValue}% OFF`,
+        minOrder: minimumOrderAmount || 0,
+        usageLimit: usageLimit || 'Unlimited',
+      },
+    });
+
     return NextResponse.json({ success: true, coupon: created });
   } catch (error: any) {
     console.error('[Admin Coupons POST Error]:', error);
@@ -108,6 +121,13 @@ export async function PUT(req: NextRequest) {
       data: updateData,
     });
 
+    await AuditService.log({
+      action: 'COUPON_UPDATED',
+      entityType: 'COUPON',
+      entityId: updated.code,
+      details: updateData,
+    });
+
     return NextResponse.json({ success: true, coupon: updated });
   } catch (error: any) {
     console.error('[Admin Coupons PUT Error]:', error);
@@ -125,9 +145,23 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Coupon ID is required.' }, { status: 400 });
     }
 
+    const existing = await prisma.coupon.findUnique({
+      where: { id },
+      select: { code: true },
+    });
+
     await prisma.coupon.delete({
       where: { id },
     });
+
+    if (existing) {
+      await AuditService.log({
+        action: 'COUPON_DELETED',
+        entityType: 'COUPON',
+        entityId: existing.code,
+        details: { code: existing.code, message: `Coupon ${existing.code} deleted from database.` },
+      });
+    }
 
     return NextResponse.json({ success: true, deletedId: id });
   } catch (error: any) {

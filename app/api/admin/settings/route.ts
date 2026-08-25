@@ -1,15 +1,16 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
+import AuditService from '@/lib/services/AuditService';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 const DEFAULT_STORE_SETTINGS = {
-  cartOfferEnabled: true,
-  cartOfferType: 'FREE_SHIPPING',
-  cartOfferValue: 'Free USA Priority Delivery',
-  cartOfferThreshold: 75.0,
-  cartOfferHeadline: 'Complimentary Express US Courier Delivery',
+  cartOfferEnabled: false,
+  cartOfferType: 'FIXED_DISCOUNT',
+  cartOfferValue: '20',
+  cartOfferThreshold: 100.0,
+  cartOfferHeadline: 'GET $20 OFF ON ORDERS ABOVE $100',
   cartOfferSubtext: 'Unlocked on all formulation orders reaching the cart threshold',
   cartOfferAutoApply: true,
   announcementText: 'Complimentary Express Courier Delivery Available Across USA · 100% Caffeine-Free Formulations',
@@ -124,6 +125,20 @@ export async function PUT(req: NextRequest) {
         });
       }
     }
+
+    await AuditService.log({
+      action: 'STORE_SETTINGS_UPDATED',
+      entityType: 'SETTINGS',
+      entityId: 'STORE_CONFIG',
+      details: {
+        cartOfferEnabled: body.cartOfferEnabled,
+        cartOfferType: body.cartOfferType,
+        cartOfferValue: body.cartOfferValue,
+        taxRate: body.taxRate,
+        shippingBaseRate: body.shippingBaseRate,
+        announcementEnabled: body.announcementEnabled,
+      },
+    });
 
     return NextResponse.json({
       success: true,

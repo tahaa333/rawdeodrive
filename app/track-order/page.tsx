@@ -126,19 +126,37 @@ function TrackOrderContent() {
             </div>
 
             <div className="flex items-center space-x-3">
-              <span className="px-3 py-1 bg-amber-950/60 border border-amber-500/50 text-amber-300 text-xs font-bold uppercase tracking-wider rounded">
-                Status: {orderData.shipmentStatus.replace(/_/g, ' ')}
-              </span>
+              {orderData.orderStatus === 'REFUNDED' || orderData.paymentStatus === 'REFUNDED' ? (
+                <span className="px-3 py-1 bg-red-950/80 border border-red-500 text-red-300 text-xs font-bold uppercase tracking-wider rounded">
+                  Status: REFUNDED & CANCELLED
+                </span>
+              ) : (
+                <span className="px-3 py-1 bg-amber-950/60 border border-amber-500/50 text-amber-300 text-xs font-bold uppercase tracking-wider rounded">
+                  Status: {orderData.shipmentStatus.replace(/_/g, ' ')}
+                </span>
+              )}
             </div>
           </div>
 
-          <OrderTimeline
-            currentStatus={orderData.shipmentStatus}
-            events={orderData.events}
-            courierName={orderData.courierName}
-            trackingNumber={orderData.trackingNumber}
-            trackingUrl={orderData.trackingUrl}
-          />
+          {orderData.orderStatus === 'REFUNDED' || orderData.paymentStatus === 'REFUNDED' ? (
+            <div className="p-6 bg-red-950/30 border border-red-500/50 rounded-lg text-center space-y-2">
+              <AlertCircle className="w-8 h-8 text-red-400 mx-auto" />
+              <h3 className="font-serif-luxury text-lg font-bold text-red-300 uppercase tracking-wider">
+                Order Refunded & Cancelled
+              </h3>
+              <p className="text-xs text-zinc-400 max-w-md mx-auto">
+                This transaction has been refunded and cancelled. Fulfillment telemetry and courier dispatch have been deactivated.
+              </p>
+            </div>
+          ) : (
+            <OrderTimeline
+              currentStatus={orderData.shipmentStatus}
+              events={orderData.events}
+              courierName={orderData.courierName}
+              trackingNumber={orderData.trackingNumber}
+              trackingUrl={orderData.trackingUrl}
+            />
+          )}
 
           <div className="pt-6 border-t border-zinc-800 space-y-4">
             <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-400">

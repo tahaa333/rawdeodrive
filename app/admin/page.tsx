@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -27,9 +27,12 @@ export default function AdminDashboardPage() {
       monthlyRevenue: 0,
       totalOrders: 0,
       pendingOrders: 0,
+      refundedOrders: 0,
       activeShipments: 0,
       totalCustomers: 0,
     },
+    trajectory: [],
+    formulationShare: [],
     recentOrders: [],
     lowStockProducts: [],
     totalProducts: 0,
@@ -55,8 +58,39 @@ export default function AdminDashboardPage() {
   }, []);
 
   const stats = data.stats;
-  const recentOrders = data.recentOrders;
-  const lowStockProducts = data.lowStockProducts;
+  const trajectory = data.trajectory || [];
+  const formulationShare = data.formulationShare || [];
+  const recentOrders = data.recentOrders || [];
+  const lowStockProducts = data.lowStockProducts || [];
+
+  // Trajectory maximum for scale
+  const maxTrajectoryRev = Math.max(...trajectory.map((t: any) => t.revenue || 0), 100);
+
+  const getOrderStatusBadge = (status: string) => {
+    if (status === 'REFUNDED') {
+      return 'bg-red-950/80 border border-red-500 text-red-400 font-bold';
+    }
+    if (status === 'DELIVERED' || status === 'CONFIRMED') {
+      return 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-bold';
+    }
+    if (status === 'CANCELLED') {
+      return 'bg-red-950/80 border border-red-500/50 text-red-400 font-bold';
+    }
+    return 'bg-zinc-900 border border-zinc-700 text-zinc-300 font-bold';
+  };
+
+  const getPaymentBadge = (status: string) => {
+    if (status === 'REFUNDED') {
+      return 'bg-red-950/80 border border-red-500 text-red-400 font-bold';
+    }
+    if (status === 'PAID') {
+      return 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-bold';
+    }
+    if (status === 'FAILED') {
+      return 'bg-red-950/80 border border-red-500/50 text-red-400 font-bold';
+    }
+    return 'bg-amber-950/60 border border-amber-500/40 text-amber-300 font-bold';
+  };
 
   return (
     <div className="space-y-10">
@@ -98,16 +132,16 @@ export default function AdminDashboardPage() {
             <span className="text-[10px] uppercase tracking-widest text-amber-400 font-bold">
               Gross Commercial Revenue
             </span>
-            <div className="p-2 bg-amber-950/60 border border-amber-500/40 text-amber-400 rounded">
+            <div className="p-2 bg-amber-950/40 border border-amber-500/30 text-amber-400 rounded">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-serif-luxury font-black text-gold-gradient">
+          <div className="text-3xl font-serif-luxury font-black text-white">
             {formatPrice(stats.totalRevenue)}
           </div>
-          <div className="flex items-center space-x-1 text-xs text-emerald-400 font-medium">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Today: {formatPrice(stats.todaysRevenue)}</span>
+          <div className="text-xs text-zinc-400 flex items-center space-x-2">
+            <span className="text-emerald-400 font-semibold">{formatPrice(stats.todaysRevenue)}</span>
+            <span>settled today</span>
           </div>
         </div>
 
@@ -115,7 +149,7 @@ export default function AdminDashboardPage() {
         <div className="bg-[#0A0A0D] border border-zinc-800 rounded-lg p-6 space-y-3 shadow-xl">
           <div className="flex items-center justify-between">
             <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">
-              Total Customer Orders
+              Orders Processed
             </span>
             <div className="p-2 bg-zinc-900 border border-zinc-700 text-zinc-300 rounded">
               <ShoppingCart className="w-4 h-4" />
@@ -126,6 +160,9 @@ export default function AdminDashboardPage() {
           </div>
           <div className="text-xs text-zinc-400">
             <strong className="text-amber-400">{stats.activeShipments}</strong> active shipments in transit
+            {stats.refundedOrders > 0 && (
+              <span className="text-red-400 ml-2">({stats.refundedOrders} refunded)</span>
+            )}
           </div>
         </div>
 
@@ -158,7 +195,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <div className="text-3xl font-serif-luxury font-black text-white">
-            {data.totalProducts || 2} SKUs
+            {data.totalProducts || 0} SKUs
           </div>
           <div className="text-xs text-zinc-400">
             {lowStockProducts.length > 0 ? (
@@ -179,68 +216,92 @@ export default function AdminDashboardPage() {
               <h3 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
                 Revenue & Velocity Trajectory
               </h3>
-              <p className="text-xs text-zinc-400 font-light">30-day transactional volume (USD)</p>
+              <p className="text-xs text-zinc-400 font-light">14-day transactional volume (USD)</p>
             </div>
             <span className="text-xs text-amber-400 font-mono">Live Sync</span>
           </div>
 
-          {/* Bar Chart Visualizer */}
-          <div className="h-48 flex items-end justify-between gap-2 pt-6 border-b border-zinc-800 px-2">
-            {[45, 60, 30, 85, 95, 70, 110, 140, 120, 160, 190, 240, 210, 290, 340].map((h, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1 group">
-                <div
-                  className="w-full bg-gradient-to-t from-amber-600 via-amber-400 to-amber-200 rounded-t transition-all group-hover:brightness-125"
-                  style={{ height: `${(h / 340) * 100}%` }}
-                />
-                <span className="text-[9px] text-zinc-600 font-mono hidden sm:block">
-                  D{i + 1}
-                </span>
+          {/* Bar Chart Visualizer with Real Database Data */}
+          <div className="h-52 flex items-end justify-between gap-2 pt-6 border-b border-zinc-800 px-2">
+            {trajectory.length > 0 ? (
+              trajectory.map((t: any, i: number) => {
+                const heightPercent = t.revenue > 0
+                  ? Math.max(8, Math.min(100, Math.round((t.revenue / maxTrajectoryRev) * 100)))
+                  : 4;
+
+                return (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
+                    {/* Tooltip on Hover */}
+                    <div className="absolute -top-10 bg-zinc-900 border border-amber-500/40 text-amber-300 text-[10px] font-mono px-2 py-1 rounded shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">
+                      {t.dayLabel}: {formatPrice(t.revenue)} ({t.orderCount} ord)
+                    </div>
+
+                    <div
+                      className={`w-full rounded-t transition-all duration-300 ${
+                        t.revenue > 0
+                          ? 'bg-gradient-to-t from-amber-600 via-amber-400 to-amber-200 group-hover:brightness-125 shadow-[0_0_10px_rgba(212,175,55,0.4)]'
+                          : 'bg-zinc-800/80 group-hover:bg-zinc-700'
+                      }`}
+                      style={{ height: `${heightPercent}%` }}
+                    />
+                    <span className="text-[9px] text-zinc-500 font-mono hidden sm:block">
+                      {t.date}
+                    </span>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-xs text-zinc-500 italic">
+                Awaiting initial order records to compute trajectory graph.
               </div>
-            ))}
+            )}
           </div>
 
-          <div className="flex justify-between items-center text-xs text-zinc-400 pt-2">
+          <div className="flex justify-between items-center text-xs text-zinc-400 pt-2 flex-wrap gap-2">
             <span>Month-To-Date Revenue: <strong className="text-white font-mono">{formatPrice(stats.monthlyRevenue)}</strong></span>
-            <span>Pending Payment: <strong className="text-amber-400">{stats.pendingOrders}</strong></span>
+            <span>Pending Orders: <strong className="text-amber-400">{stats.pendingOrders}</strong></span>
           </div>
         </div>
 
         {/* Product Share Breakdown (4 cols) */}
         <div className="lg:col-span-4 bg-[#0A0A0D] border border-zinc-800 rounded-lg p-6 sm:p-8 space-y-6">
-          <h3 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
-            Formulation Sales Share
-          </h3>
+          <div className="flex items-center justify-between">
+            <h3 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
+              Formulation Sales Share
+            </h3>
+            <span className="text-[10px] text-zinc-400 font-mono uppercase">Live DB</span>
+          </div>
 
-          <div className="space-y-4 text-xs">
-            <div>
-              <div className="flex justify-between text-zinc-300 mb-1">
-                <span>S3X COPHEE™</span>
-                <span className="text-amber-400 font-bold">54%</span>
+          <div className="space-y-5 text-xs">
+            {formulationShare.length > 0 ? (
+              formulationShare.map((item: any, idx: number) => (
+                <div key={idx} className="space-y-1.5">
+                  <div className="flex justify-between items-center text-zinc-300">
+                    <span className="font-medium truncate max-w-[170px]" title={item.name}>
+                      {item.name}
+                    </span>
+                    <div className="flex items-center space-x-2 font-mono">
+                      <span className="text-zinc-400 text-[11px]">
+                        {item.unitsSold > 0 ? `${item.unitsSold} units · ${formatPrice(item.revenue)}` : '$0.00'}
+                      </span>
+                      <span className={`${item.textClass || 'text-amber-400'} font-bold`}>
+                        {item.percentage}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden">
+                    <div
+                      className={`bg-gradient-to-r ${item.colorClass || 'from-amber-500 to-amber-300'} h-full rounded-full transition-all duration-500`}
+                      style={{ width: `${Math.max(item.percentage > 0 ? item.percentage : 0, 2)}%` }}
+                    />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="p-4 bg-zinc-950 border border-zinc-800 rounded text-center text-xs text-zinc-500 italic">
+                No active formulation sales recorded yet.
               </div>
-              <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden">
-                <div className="bg-gradient-to-r from-red-500 to-amber-400 h-full w-[54%]" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-zinc-300 mb-1">
-                <span>PRIMUS COPHEE™ (SPC)</span>
-                <span className="text-amber-400 font-bold">38%</span>
-              </div>
-              <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden">
-                <div className="bg-gradient-to-r from-blue-500 to-amber-400 h-full w-[38%]" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-zinc-300 mb-1">
-                <span>Botanical Face Oils</span>
-                <span className="text-amber-400 font-bold">8%</span>
-              </div>
-              <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden">
-                <div className="bg-gradient-to-r from-emerald-500 to-amber-400 h-full w-[8%]" />
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -250,81 +311,73 @@ export default function AdminDashboardPage() {
         <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
           <div>
             <h3 className="font-serif-luxury text-lg font-bold text-white uppercase tracking-wider">
-              Recent Customer Orders
+              Recent Order Telemetry Stream
             </h3>
-            <p className="text-xs text-zinc-400 font-light">
-              Live transactional flow across the United States ({recentOrders.length} orders)
-            </p>
+            <p className="text-xs text-zinc-400 font-light">Latest incoming client reservations</p>
           </div>
           <Link
             href="/admin/orders"
-            className="text-xs text-amber-400 font-bold hover:underline uppercase tracking-wider"
+            className="text-xs text-amber-400 hover:text-amber-300 flex items-center space-x-1 font-mono uppercase"
           >
-            View All Orders →
+            <span>View All Orders</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {recentOrders.length === 0 ? (
-          <div className="py-8 text-center text-xs text-zinc-500">
-            No customer orders recorded in the live database yet.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-zinc-300">
-              <thead className="border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500 font-mono">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs text-zinc-300">
+            <thead className="bg-zinc-950 border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500 font-mono">
+              <tr>
+                <th className="p-4">Reference</th>
+                <th className="p-4">Client</th>
+                <th className="p-4">Formulations</th>
+                <th className="p-4">Total Amount</th>
+                <th className="p-4">Payment</th>
+                <th className="p-4">Status</th>
+                <th className="p-4 text-right">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-900 font-light">
+              {recentOrders.length === 0 ? (
                 <tr>
-                  <th className="pb-3">Order Number</th>
-                  <th className="pb-3">Customer</th>
-                  <th className="pb-3">Items</th>
-                  <th className="pb-3">Amount</th>
-                  <th className="pb-3">Payment</th>
-                  <th className="pb-3">Shipment Status</th>
-                  <th className="pb-3 text-right">Action</th>
+                  <td colSpan={7} className="p-8 text-center text-zinc-500">
+                    No orders logged in database yet.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-900 font-light">
-                {recentOrders.map((order: any) => (
+              ) : (
+                recentOrders.map((order: any) => (
                   <tr key={order.id} className="hover:bg-zinc-950/60 transition-colors">
-                    <td className="py-4 font-mono font-bold text-amber-300">
+                    <td className="p-4 font-mono font-bold text-amber-300">
                       {order.orderNumber}
                     </td>
-                    <td className="py-4 font-medium text-white">
+                    <td className="p-4 font-medium text-white">
                       {order.customerName}
                     </td>
-                    <td className="py-4">
-                      {order.items?.length || 1} {(order.items?.length || 1) === 1 ? 'item' : 'items'}
+                    <td className="p-4 text-zinc-400">
+                      {order.items?.map((i: any) => `${i.productName} (x${i.quantity})`).join(', ') || 'N/A'}
                     </td>
-                    <td className="py-4 font-bold text-white font-mono">
-                      {formatPrice(Number(order.totalAmount))}
+                    <td className="p-4 font-bold text-white font-mono">
+                      {formatPrice(order.totalAmount)}
                     </td>
-                    <td className="py-4">
-                      <span className={`px-2 py-0.5 border text-[10px] uppercase font-bold rounded ${
-                        order.paymentStatus === 'PAID'
-                          ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-400'
-                          : 'bg-amber-950/60 border-amber-500/40 text-amber-400'
-                      }`}>
+                    <td className="p-4">
+                      <span className={`px-2 py-0.5 text-[10px] uppercase rounded font-mono ${getPaymentBadge(order.paymentStatus)}`}>
                         {order.paymentStatus}
                       </span>
                     </td>
-                    <td className="py-4">
-                      <span className="px-2 py-0.5 bg-amber-950/60 border border-amber-500/40 text-amber-300 text-[10px] uppercase font-bold rounded">
-                        {String(order.shipmentStatus || 'PENDING').replace(/_/g, ' ')}
+                    <td className="p-4">
+                      <span className={`px-2 py-0.5 text-[10px] uppercase rounded font-mono ${getOrderStatusBadge(order.orderStatus)}`}>
+                        {order.orderStatus.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="py-4 text-right">
-                      <Link
-                        href={`/admin/shipments`}
-                        className="px-3 py-1 bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-[10px] uppercase tracking-wider font-semibold rounded transition-colors"
-                      >
-                        Update Tracking
-                      </Link>
+                    <td className="p-4 text-right text-zinc-500 font-mono text-[11px]">
+                      {formatDate(order.createdAt)}
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

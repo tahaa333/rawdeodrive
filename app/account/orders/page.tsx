@@ -119,9 +119,15 @@ export default function AccountOrdersPage() {
                   </div>
 
                   <div className="flex items-center space-x-3">
-                    <span className="px-3 py-1 bg-zinc-950 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider rounded">
-                      {order.orderStatus.replace(/_/g, ' ')}
-                    </span>
+                    {order.orderStatus === 'REFUNDED' || order.paymentStatus === 'REFUNDED' ? (
+                      <span className="px-3 py-1 bg-red-950/80 border border-red-500 text-red-300 text-xs font-bold uppercase tracking-wider rounded">
+                        REFUNDED & CANCELLED
+                      </span>
+                    ) : (
+                      <span className="px-3 py-1 bg-zinc-950 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider rounded">
+                        {order.orderStatus.replace(/_/g, ' ')}
+                      </span>
+                    )}
                     <Link
                       href={`/track-order?orderNumber=${order.orderNumber}`}
                       className="p-2 bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-amber-400 rounded transition-colors"
@@ -157,15 +163,21 @@ export default function AccountOrdersPage() {
                   ))}
                 </div>
 
-                {/* Visual Shipment Timeline */}
+                {/* Visual Shipment Timeline or Refund Notice */}
                 <div className="pt-4 border-t border-zinc-800">
-                  <OrderTimeline
-                    currentStatus={order.shipmentStatus}
-                    events={shipment?.events}
-                    courierName={shipment?.courierName}
-                    trackingNumber={shipment?.trackingNumber}
-                    trackingUrl={shipment?.trackingUrl}
-                  />
+                  {order.orderStatus === 'REFUNDED' || order.paymentStatus === 'REFUNDED' ? (
+                    <div className="p-4 bg-red-950/20 border border-red-500/40 rounded text-center text-xs text-red-300">
+                      This order was refunded and cancelled. Fulfillment delivery has been deactivated.
+                    </div>
+                  ) : (
+                    <OrderTimeline
+                      currentStatus={order.shipmentStatus}
+                      events={shipment?.events}
+                      courierName={shipment?.courierName}
+                      trackingNumber={shipment?.trackingNumber}
+                      trackingUrl={shipment?.trackingUrl}
+                    />
+                  )}
                 </div>
               </div>
             );

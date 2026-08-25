@@ -1,4 +1,4 @@
-﻿import prisma from '@/lib/db/prisma';
+import prisma from '@/lib/db/prisma';
 
 export interface CouponValidationResult {
   isValid: boolean;
@@ -81,14 +81,14 @@ export class CouponService {
         };
       }
 
-      if (coupon.usageLimit && coupon.timesUsed >= coupon.usageLimit) {
+      if (coupon.usageLimit !== null && coupon.usageLimit !== undefined && coupon.timesUsed >= coupon.usageLimit) {
         return {
           isValid: false,
           code: cleanCode,
           discountType: coupon.discountType as any,
           discountValue: Number(coupon.discountValue),
           discountAmount: 0,
-          message: 'This promotion has reached its maximum redemption limit.',
+          message: `This promotional code has reached its maximum usage limit (${coupon.usageLimit} use${coupon.usageLimit === 1 ? '' : 's'}).`,
         };
       }
 
