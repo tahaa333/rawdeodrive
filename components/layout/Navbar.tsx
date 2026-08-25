@@ -4,13 +4,17 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Menu, X, User, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Menu, X, User, ChevronRight, Sparkles } from 'lucide-react';
 import { useCart } from '@/lib/cart/CartContext';
 import { cn } from '@/lib/utils';
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState<{ enabled: boolean; text: string }>({
+    enabled: true,
+    text: 'Complimentary Express Courier Delivery Available Across USA · 100% Caffeine-Free Formulations',
+  });
   const { itemCount, setIsCartOpen } = useCart();
   const pathname = usePathname();
 
@@ -18,6 +22,25 @@ export function Navbar() {
   if (pathname?.startsWith('/admin')) {
     return null;
   }
+
+  // Fetch live announcement settings on mount
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.success && data.settings) {
+          setAnnouncement({
+            enabled: Boolean(data.settings.announcementEnabled),
+            text: data.settings.announcementText || '',
+          });
+        }
+      } catch (e) {
+        console.warn('Failed to load announcement settings:', e);
+      }
+    }
+    loadSettings();
+  }, []);
 
   // Scroll detection for sticky luxury blur
   useEffect(() => {
@@ -71,11 +94,21 @@ export function Navbar() {
         className={cn(
           'fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b',
           isScrolled
-            ? 'bg-black/90 backdrop-blur-md border-amber-500/20 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)]'
-            : 'bg-gradient-to-b from-black/95 via-black/80 to-transparent border-white/5 py-5'
+            ? 'bg-black/95 backdrop-blur-md border-amber-500/20 py-0 shadow-[0_10px_30px_rgba(0,0,0,0.8)]'
+            : 'bg-gradient-to-b from-black/95 via-black/85 to-transparent border-white/5 py-0'
         )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* ================= TOP BAR GLOBAL ANNOUNCEMENT ================= */}
+        {announcement.enabled && announcement.text && (
+          <div className="bg-gradient-to-r from-[#0E0906] via-[#1F1407] to-[#0E0906] border-b border-amber-500/30 py-2 px-4 text-center">
+            <div className="max-w-7xl mx-auto flex items-center justify-center space-x-2 text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-amber-300">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse flex-shrink-0" />
+              <span className="font-semibold">{announcement.text}</span>
+            </div>
+          </div>
+        )}
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
           {/* ================= DESKTOP NAVBAR ================= */}
           <div className="hidden lg:grid grid-cols-12 items-center">
             {/* 1. Left: Secondary Text Logo + Left Links */}

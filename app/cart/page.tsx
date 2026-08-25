@@ -21,9 +21,20 @@ export default function CartPage() {
   const [couponInput, setCouponInput] = useState('');
   const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [isApplying, setIsApplying] = useState(false);
-  const [cartOffer, setCartOffer] = useState<{ enabled: boolean; headline: string }>({
+  const [cartOffer, setCartOffer] = useState<{
+    enabled: boolean;
+    type: string;
+    value: string;
+    threshold: number;
+    headline: string;
+    subtext: string;
+  }>({
     enabled: true,
-    headline: 'Exclusive Privilege · Formulation Orders Prepared For Express US Delivery',
+    type: 'FREE_SHIPPING',
+    value: 'Free USA Priority Delivery',
+    threshold: 75.0,
+    headline: 'Complimentary Express US Courier Delivery',
+    subtext: 'Unlocked on all formulation orders reaching the cart threshold',
   });
 
   React.useEffect(() => {
@@ -34,7 +45,11 @@ export default function CartPage() {
         if (data.success && data.settings) {
           setCartOffer({
             enabled: Boolean(data.settings.cartOfferEnabled),
-            headline: data.settings.cartOfferHeadline || 'Exclusive Privilege · Formulation Orders Prepared For Express US Delivery',
+            type: data.settings.cartOfferType || 'FREE_SHIPPING',
+            value: data.settings.cartOfferValue || 'Free USA Priority Delivery',
+            threshold: Number(data.settings.cartOfferThreshold) || 0,
+            headline: data.settings.cartOfferHeadline || 'Complimentary Express US Courier Delivery',
+            subtext: data.settings.cartOfferSubtext || '',
           });
         }
       } catch (e) {
@@ -45,6 +60,10 @@ export default function CartPage() {
   }, []);
 
   const discountedSubtotal = Math.max(0, subtotal - (appliedCoupon?.discountAmount || 0));
+  const remainingForOffer = Math.max(0, cartOffer.threshold - discountedSubtotal);
+  const offerProgressPercent =
+    cartOffer.threshold > 0 ? Math.min(100, Math.round((discountedSubtotal / cartOffer.threshold) * 100)) : 100;
+  const isOfferUnlocked = cartOffer.threshold === 0 || remainingForOffer === 0;
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,13 +114,43 @@ export default function CartPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Items Table / List (7 cols) */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Dynamic Luxury Cart Offer Announcement (Hidden if disabled by admin) */}
+              {/* Dynamic Luxury Cart Offer & Minimum Spend Threshold (Hidden if disabled by admin) */}
               {cartOffer.enabled && (
-                <div className="bg-zinc-950 border border-amber-500/20 p-4 rounded-md flex items-center space-x-2 text-xs text-amber-300 animate-in fade-in duration-200">
-                  <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                  <span className="font-medium tracking-wide">
-                    {cartOffer.headline}
-                  </span>
+                <div className="bg-zinc-950 border border-amber-500/30 p-4 rounded-md space-y-2 animate-in fade-in duration-200">
+                  {cartOffer.threshold > 0 ? (
+                    <div>
+                      {!isOfferUnlocked ? (
+                        <div>
+                          <p className="text-xs text-zinc-300 font-light flex items-center justify-between">
+                            <span>
+                              Add <strong className="text-amber-400 font-mono font-bold">{formatPrice(remainingForOffer)}</strong> more to unlock <strong className="text-white">{cartOffer.value}</strong>
+                            </span>
+                            <span className="text-[10px] text-zinc-500 font-mono">{offerProgressPercent}%</span>
+                          </p>
+                          <div className="w-full bg-zinc-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                            <div
+                              className="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 h-full rounded-full transition-all duration-500"
+                              style={{ width: `${offerProgressPercent}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center space-x-2 text-xs text-amber-300">
+                          <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0 animate-pulse" />
+                          <span className="font-semibold uppercase tracking-wider text-[11px]">
+                            UNLOCKED: You qualify for {cartOffer.value}!
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center space-x-2 text-xs text-amber-300">
+                      <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                      <span className="font-medium tracking-wide">
+                        {cartOffer.headline}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 
