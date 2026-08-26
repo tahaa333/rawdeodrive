@@ -19,6 +19,7 @@ import {
   LogOut,
   Sparkles,
   ExternalLink,
+  Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -42,6 +43,7 @@ export default function AdminLayout({
 
   const navLinks = [
     { label: 'Executive Dashboard', href: '/admin', icon: LayoutDashboard },
+    { label: 'Client Accounts', href: '/admin/users', icon: Users },
     { label: 'Formulations (Products)', href: '/admin/products', icon: Package },
     { label: 'Orders & Payments', href: '/admin/orders', icon: ShoppingCart },
     { label: 'Shipment & Tracking', href: '/admin/shipments', icon: Truck },

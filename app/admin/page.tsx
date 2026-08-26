@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -167,22 +167,26 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Card 3: Active Customers */}
-        <div className="bg-[#0A0A0D] border border-zinc-800 rounded-lg p-6 space-y-3 shadow-xl">
+        <Link
+          href="/admin/users"
+          className="bg-[#0A0A0D] border border-zinc-800 hover:border-amber-500/50 rounded-lg p-6 space-y-3 shadow-xl transition-all group block"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">
+            <span className="text-[10px] uppercase tracking-widest text-zinc-400 group-hover:text-amber-400 font-bold transition-colors">
               Private Client Accounts
             </span>
-            <div className="p-2 bg-zinc-900 border border-zinc-700 text-zinc-300 rounded">
+            <div className="p-2 bg-zinc-900 border border-zinc-700 group-hover:border-amber-400 text-zinc-300 group-hover:text-amber-300 rounded transition-colors">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="text-3xl font-serif-luxury font-black text-white">
             {stats.totalCustomers}
           </div>
-          <div className="text-xs text-emerald-400 font-medium">
-            Live MySQL Registry
+          <div className="text-xs text-emerald-400 font-medium flex items-center justify-between">
+            <span>Live MySQL Registry</span>
+            <span className="text-[10px] text-amber-400 uppercase tracking-wider group-hover:underline">Manage &rarr;</span>
           </div>
-        </div>
+        </Link>
 
         {/* Card 4: Inventory Alert */}
         <div className="bg-[#0A0A0D] border border-zinc-800 rounded-lg p-6 space-y-3 shadow-xl">
