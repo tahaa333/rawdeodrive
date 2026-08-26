@@ -200,6 +200,18 @@ export default function RegisterPage() {
               </div>
             </div>
 
+            <div className="p-3 bg-zinc-950 border border-zinc-800 rounded space-y-1">
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                By entering your mobile number, you agree to receive one-time SMS verification codes (OTP) from RAWdeoDRIVE™ for account authentication and security. Message frequency varies. Message &amp; data rates may apply. Reply <strong className="text-zinc-300 font-mono">STOP</strong> to opt out, <strong className="text-zinc-300 font-mono">HELP</strong> for assistance.
+              </p>
+              <p className="text-[10px] text-zinc-500">
+                Mobile information is never shared with third parties for marketing. View our{' '}
+                <Link href="/privacy-policy" target="_blank" className="text-amber-400 underline hover:text-amber-300">Privacy Policy</Link>{' '}
+                and{' '}
+                <Link href="/terms" target="_blank" className="text-amber-400 underline hover:text-amber-300">Terms &amp; Conditions</Link>.
+              </p>
+            </div>
+
             <button
               type="submit"
               disabled={isLoading}

@@ -128,11 +128,18 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="text-center text-xs text-zinc-400 pt-2 border-t border-zinc-800">
-            <span>New to RAWdeoDRIVE™? </span>
-            <Link href="/register" className="text-amber-400 font-semibold hover:underline">
-              Create an Account
-            </Link>
+          <div className="text-center text-xs text-zinc-400 pt-2 border-t border-zinc-800 space-y-1">
+            <div>
+              <span>New to RAWdeoDRIVE™? </span>
+              <Link href="/register" className="text-amber-400 font-semibold hover:underline">
+                Create an Account
+              </Link>
+            </div>
+            <div className="text-[10px] text-zinc-600">
+              <Link href="/privacy-policy" className="hover:text-zinc-400 underline">Privacy Policy</Link>
+              <span className="mx-2">·</span>
+              <Link href="/terms" className="hover:text-zinc-400 underline">Terms &amp; Conditions</Link>
+            </div>
           </div>
         </div>
       </div>
