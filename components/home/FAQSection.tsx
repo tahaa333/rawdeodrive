@@ -47,7 +47,7 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-14">
         {/* Section Header */}
         <div className="text-center space-y-4 max-w-2xl mx-auto">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
+          <div className="hidden sm:inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
             <span>Concierge & Knowledge Base</span>
           </div>
@@ -61,9 +61,9 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
           </p>
         </div>
 
-        {/* Category Filter Pills */}
+        {/* Category Filter Pills (Slidable horizontal row on mobile with hidden scrollbar) */}
         {categories.length > 2 && (
-          <div className="flex items-center justify-center flex-wrap gap-2">
+          <div className="w-full flex items-center sm:justify-center overflow-x-auto py-2 px-1 gap-2.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -71,7 +71,7 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
                   setSelectedCategory(cat);
                   setOpenIndex(null);
                 }}
-                className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-200 ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase whitespace-nowrap flex-shrink-0 transition-all duration-200 ${
                   selectedCategory === cat
                     ? 'bg-gold-gradient text-black font-extrabold shadow-[0_0_15px_rgba(212,175,55,0.35)]'
                     : 'bg-[#0A0A0D] border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'

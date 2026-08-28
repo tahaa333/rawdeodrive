@@ -85,7 +85,7 @@ export default async function HomePage() {
         {/* 2. ABOUT COMPANY SECTION (Summary on Homepage) */}
         <section className="relative py-24 bg-[#08080A]/85 backdrop-blur-sm border-y border-amber-500/20">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
+            <div className="hidden sm:inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
               <Compass className="w-3.5 h-3.5 text-amber-400" />
               <span>The Creative Health Philosophy</span>
             </div>
