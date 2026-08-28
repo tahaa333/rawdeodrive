@@ -77,21 +77,21 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative py-24 bg-transparent border-t border-amber-500/20 w-full overflow-hidden select-none"
+      className="relative py-12 sm:py-20 lg:py-24 bg-transparent border-t border-amber-500/20 w-full overflow-hidden select-none"
     >
       {/* Subtle background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/5 rounded-full blur-[140px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6 sm:space-y-10 lg:space-y-12">
         {/* Section Header */}
-        <div className="text-center space-y-4 max-w-3xl mx-auto">
+        <div className="text-center space-y-2.5 sm:space-y-4 max-w-3xl mx-auto">
           {/* Pill is hidden on mobile screens, shown on sm+ */}
           <div className="hidden sm:inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span>Client Endorsements & Experiences</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-white tracking-tight">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-white tracking-tight">
             Voices of the RAWdeoDRIVE™ Circle
           </h2>
 
@@ -104,17 +104,17 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative min-h-[320px] transition-all duration-500"
+          className="relative min-h-[250px] sm:min-h-[320px] transition-all duration-500"
         >
           {/* Slide items (2 testimonials per slide) */}
           <div
             key={currentSlide}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in duration-500"
+            className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 animate-in fade-in duration-500"
           >
             {activeTestimonials.map((item) => (
               <div
                 key={item.id}
-                className="bg-[#0C0C0F]/65 backdrop-blur-md border border-zinc-800/80 hover:border-amber-500/50 rounded-lg p-6 sm:p-8 space-y-6 shadow-xl transition-all duration-300 relative flex flex-col justify-between group"
+                className="bg-[#0C0C0F]/65 backdrop-blur-md border border-zinc-800/80 hover:border-amber-500/50 rounded-lg p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-xl transition-all duration-300 relative flex flex-col justify-between group"
               >
                 {/* Top Row: Stars + Verified Badge + Tag */}
                 <div className="space-y-4">

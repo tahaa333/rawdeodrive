@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
@@ -86,7 +86,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
   return (
     <section
-      className="relative w-full min-h-[90vh] lg:min-h-[95vh] bg-[#050505] overflow-hidden flex items-center pt-24 pb-16 select-none"
+      className="relative w-full min-h-[80vh] sm:min-h-[88vh] lg:min-h-[95vh] bg-[#050505] overflow-hidden flex items-center pt-20 sm:pt-28 pb-10 sm:pb-16 select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -115,63 +115,63 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               }`}
               aria-hidden={!isActive}
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center min-h-[70vh]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center min-h-[55vh] sm:min-h-[70vh]">
                 {/* Text / Copy Column */}
-                <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+                <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-center lg:text-left order-2 lg:order-1">
+                  {/* Brand Statement / Tagline */}
+                  {slide.tagline && (
+                    <div className="inline-block px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-[10px] sm:text-xs tracking-[0.25em] uppercase font-semibold">
+                      {slide.tagline}
+                    </div>
+                  )}
+
                   {/* Big Editorial Title */}
-                  <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-serif-luxury font-black text-gold-gradient tracking-tight leading-[1.1]">
+                  <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-serif-luxury font-black text-gold-gradient tracking-tight leading-[1.1]">
                     {slide.title}
                   </h1>
 
                   {/* Subtitle if present */}
                   {slide.subtitle && (
-                    <p className="text-base sm:text-lg font-serif-luxury text-amber-200/90 font-medium">
+                    <p className="text-sm sm:text-lg font-serif-luxury text-amber-200/90 font-medium">
                       {slide.subtitle}
-                    </p>
-                  )}
-
-                  {/* Brand Statement / Tagline */}
-                  {slide.tagline && (
-                    <p className="text-xs sm:text-sm tracking-[0.25em] text-zinc-300 uppercase font-semibold">
-                      {slide.tagline}
                     </p>
                   )}
 
                   {/* Body Description */}
                   {slide.description && (
-                    <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0 font-light">
+                    <p className="text-xs sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0 font-light">
                       {slide.description}
                     </p>
                   )}
 
                   {/* CTA Action Buttons */}
-                  <div className="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-5">
+                  <div className="pt-2 sm:pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-3 sm:space-y-0 sm:space-x-4">
                     <Link
                       href={slide.ctaUrl || '/shop'}
-                      className="w-full sm:w-auto px-8 py-4 bg-gold-gradient text-black font-bold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:shadow-[0_0_35px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300 flex items-center justify-center space-x-2"
+                      className="w-full sm:w-auto px-7 sm:px-8 py-3.5 sm:py-4 bg-gold-gradient text-black font-extrabold text-[11px] sm:text-xs tracking-[0.2em] uppercase rounded-sm shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:shadow-[0_0_35px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300 flex items-center justify-center space-x-2 text-center"
                     >
-                      <span>{slide.ctaText || 'SHOP NOW'}</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <span className="whitespace-nowrap">{slide.ctaText || 'SHOP NOW'}</span>
+                      <ArrowRight className="w-4 h-4 flex-shrink-0" />
                     </Link>
 
                     {slide.secondaryCtaText && slide.secondaryCtaUrl && (
                       <Link
                         href={slide.secondaryCtaUrl}
-                        className="w-full sm:w-auto px-8 py-4 bg-transparent border border-amber-500/40 text-amber-300 font-semibold text-xs tracking-[0.25em] uppercase rounded-sm hover:bg-amber-500/10 hover:border-amber-400 transition-all duration-300 flex items-center justify-center"
+                        className="w-full sm:w-auto px-7 sm:px-8 py-3.5 sm:py-4 bg-transparent border border-amber-500/40 text-amber-300 font-semibold text-[11px] sm:text-xs tracking-[0.2em] uppercase rounded-sm hover:bg-amber-500/10 hover:border-amber-400 transition-all duration-300 flex items-center justify-center text-center"
                       >
-                        {slide.secondaryCtaText}
+                        <span className="whitespace-nowrap">{slide.secondaryCtaText}</span>
                       </Link>
                     )}
                   </div>
                 </div>
 
                 {/* Hero Imagery Column */}
-                <div className="lg:col-span-5 flex justify-center items-center relative">
-                  <div className="relative w-[300px] h-[340px] sm:w-[400px] sm:h-[450px] lg:w-[450px] lg:h-[500px] group">
+                <div className="lg:col-span-5 flex justify-center items-center relative order-1 lg:order-2">
+                  <div className="relative w-[220px] h-[250px] sm:w-[360px] sm:h-[420px] lg:w-[450px] lg:h-[500px] group">
                     {/* Glowing Backdrop halo */}
                     <div className="absolute inset-0 bg-gradient-to-tr from-amber-500/20 via-transparent to-amber-300/10 rounded-3xl blur-2xl transform group-hover:scale-110 transition-transform duration-700 pointer-events-none" />
 
-                    <div className="relative w-full h-full flex items-center justify-center p-4 border-none bg-transparent shadow-none">
+                    <div className="relative w-full h-full flex items-center justify-center p-2 sm:p-4 border-none bg-transparent shadow-none">
                       <Image
                         src={resolvedImg}
                         alt={slide.title}
@@ -211,7 +211,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
       {/* Indicators / Progress Dots */}
       {totalSlides > 1 && (
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-3">
+        <div className="absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-2.5">
           {activeSlides.map((_, dotIdx) => (
             <button
               key={dotIdx}

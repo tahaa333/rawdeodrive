@@ -40,19 +40,19 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
   };
 
   return (
-    <section className="relative py-24 bg-[#050507] border-t border-amber-500/20 w-full overflow-hidden">
+    <section className="relative py-12 sm:py-20 lg:py-24 bg-[#050507] border-t border-amber-500/20 w-full overflow-hidden">
       {/* Background radial glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/5 rounded-full blur-[160px] pointer-events-none" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-14">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6 sm:space-y-10 lg:space-y-14">
         {/* Section Header */}
-        <div className="text-center space-y-4 max-w-2xl mx-auto">
+        <div className="text-center space-y-2.5 sm:space-y-4 max-w-2xl mx-auto">
           <div className="hidden sm:inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
             <span>Concierge & Knowledge Base</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-white tracking-tight">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-white tracking-tight">
             Frequently Asked Questions
           </h2>
 
@@ -71,7 +71,7 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
                   setSelectedCategory(cat);
                   setOpenIndex(null);
                 }}
-                className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase whitespace-nowrap flex-shrink-0 transition-all duration-200 ${
+                className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold tracking-wider uppercase whitespace-nowrap flex-shrink-0 transition-all duration-200 ${
                   selectedCategory === cat
                     ? 'bg-gold-gradient text-black font-extrabold shadow-[0_0_15px_rgba(212,175,55,0.35)]'
                     : 'bg-[#0A0A0D] border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
@@ -84,7 +84,7 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
         )}
 
         {/* FAQ Accordion List */}
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {filteredFaqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
@@ -98,24 +98,24 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
               >
                 <button
                   onClick={() => toggleAccordion(idx)}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between space-x-4 select-none"
+                  className="w-full p-4 sm:p-6 text-left flex items-center justify-between space-x-3 sm:space-x-4 select-none"
                 >
-                  <div className="flex items-center space-x-3.5 min-w-0">
-                    <span className="w-6 h-6 rounded-full bg-zinc-900 border border-amber-500/30 text-amber-400 text-[11px] font-mono flex items-center justify-center flex-shrink-0">
+                  <div className="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0">
+                    <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-zinc-900 border border-amber-500/30 text-amber-400 text-[10px] sm:text-[11px] font-mono flex items-center justify-center flex-shrink-0">
                       {idx + 1}
                     </span>
-                    <span className="font-serif-luxury font-bold text-sm sm:text-base text-white tracking-wide">
+                    <span className="font-serif-luxury font-bold text-xs sm:text-base text-white tracking-wide">
                       {faq.question}
                     </span>
                   </div>
 
                   <div className="flex-shrink-0 text-amber-400 p-1 bg-zinc-900/80 rounded border border-zinc-800">
-                    {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    {isOpen ? <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed font-light border-t border-zinc-800/60 animate-in fade-in duration-200">
+                  <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed font-light border-t border-zinc-800/60 animate-in fade-in duration-200">
                     <p className="whitespace-pre-line">{faq.answer}</p>
                   </div>
                 )}
