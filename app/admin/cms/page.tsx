@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import {
   FileEdit,
@@ -262,6 +263,14 @@ export default function AdminCMSPage() {
         </div>
 
         <div className="flex items-center space-x-3">
+          <Link
+            href="/admin/faq-testimonials"
+            className="px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-amber-300 text-xs rounded transition-all flex items-center space-x-2"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>FAQs & Testimonials</span>
+          </Link>
+
           <button
             onClick={fetchSlides}
             disabled={loading}

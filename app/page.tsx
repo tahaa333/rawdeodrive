@@ -5,6 +5,8 @@ import { ArrowRight, Sparkles, Compass, ShieldCheck } from 'lucide-react';
 import HeroCarousel from '@/components/hero/HeroCarousel';
 import ProductCard from '@/components/products/ProductCard';
 import ProductShowcase from '@/components/products/ProductShowcase';
+import TestimonialsSection from '@/components/home/TestimonialsSection';
+import FAQSection from '@/components/home/FAQSection';
 import CMSService from '@/lib/services/CMSService';
 import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
@@ -13,8 +15,10 @@ import mockStore from '@/lib/db/mockStore';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  // Fetch hero slides from CMS or store fallback
+  // Fetch hero slides, testimonials, and FAQs from CMS
   const heroSlides = await CMSService.getHeroSlides();
+  const testimonials = await CMSService.getTestimonials();
+  const faqs = await CMSService.getFAQs();
 
   // Query live catalogue products directly from MySQL
   let catalogueProducts: any[] = [];
@@ -143,7 +147,13 @@ export default async function HomePage() {
         {/* 4. PRODUCT SHOWCASE SECTIONS (S3X COPHEE & PRIMUS COPHEE EDITORIALS) */}
         <ProductShowcase />
 
-        {/* 5. POWERFUL BRAND CALL-TO-ACTION (CTA SECTION) */}
+        {/* 5. VERIFIED CLIENT TESTIMONIALS SECTION */}
+        <TestimonialsSection testimonials={testimonials} />
+
+        {/* 6. CONCIERGE FREQUENTLY ASKED QUESTIONS (FAQ) SECTION */}
+        <FAQSection faqs={faqs} />
+
+        {/* 7. POWERFUL BRAND CALL-TO-ACTION (CTA SECTION) */}
         <section className="relative py-24 bg-gradient-to-b from-[#0A0A0E]/90 via-[#111116]/90 to-[#050505] border-t border-amber-500/20 text-center overflow-hidden">
           <div className="absolute inset-0 bg-dark-radial pointer-events-none opacity-80" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />

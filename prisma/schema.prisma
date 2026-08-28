@@ -489,6 +489,39 @@ model CMSSection {
   @@index([pageId, sectionKey])
 }
 
+model FAQ {
+  id           String   @id @default(cuid())
+  question     String   @db.Text
+  answer       String   @db.LongText
+  category     String   @default("General") // 'General', 'Formulations', 'Orders & Shipping', 'Botanicals & Ritual'
+  displayOrder Int      @default(0)
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([displayOrder])
+  @@index([category])
+}
+
+model Testimonial {
+  id           String   @id @default(cuid())
+  clientName   String
+  clientRole   String?  // e.g. 'Verified Connoisseur', 'Holistic Health Director'
+  location     String?  // e.g. 'Beverly Hills, CA'
+  rating       Int      @default(5)
+  quote        String   @db.LongText
+  productTag   String?  // e.g. 'S3X COPHEE™', 'PRIMUS COPHEE™', 'Raw Radiance Elixir'
+  avatarUrl    String?  // optional avatar or asset url
+  isFeatured   Boolean  @default(true)
+  isPublished  Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([displayOrder])
+  @@index([isFeatured])
+}
+
 // ----------------------------------------------------
 // 7. MEDIA, DOCUMENTS & LAB REPORTS
 // ----------------------------------------------------
