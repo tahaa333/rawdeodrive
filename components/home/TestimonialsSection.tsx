@@ -77,7 +77,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative py-24 bg-[#070709]/90 backdrop-blur-md border-t border-amber-500/20 w-full overflow-hidden select-none"
+      className="relative py-24 bg-transparent border-t border-amber-500/20 w-full overflow-hidden select-none"
     >
       {/* Subtle background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/5 rounded-full blur-[140px] pointer-events-none" />
@@ -114,7 +114,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
             {activeTestimonials.map((item) => (
               <div
                 key={item.id}
-                className="bg-[#0C0C0F]/90 border border-zinc-800 hover:border-amber-500/40 rounded-lg p-6 sm:p-8 space-y-6 shadow-xl transition-all duration-300 relative flex flex-col justify-between group"
+                className="bg-[#0C0C0F]/65 backdrop-blur-md border border-zinc-800/80 hover:border-amber-500/50 rounded-lg p-6 sm:p-8 space-y-6 shadow-xl transition-all duration-300 relative flex flex-col justify-between group"
               >
                 {/* Top Row: Stars + Verified Badge + Tag */}
                 <div className="space-y-4">

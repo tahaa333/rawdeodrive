@@ -7,6 +7,7 @@ import ProductCard from '@/components/products/ProductCard';
 import ProductShowcase from '@/components/products/ProductShowcase';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
 import FAQSection from '@/components/home/FAQSection';
+import { InstagramIcon, FacebookIcon, XIcon, WhatsAppIcon } from '@/components/ui/SocialIcons';
 import CMSService from '@/lib/services/CMSService';
 import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
@@ -83,8 +84,52 @@ export default async function HomePage() {
       {/* 3. MAIN HOMEPAGE CONTENT (Rendered with relative z-10 for supreme contrast & elegance) */}
       <div className="relative z-10 flex flex-col w-full">
         {/* 2. ABOUT COMPANY SECTION (Summary on Homepage) */}
-        <section className="relative py-24 bg-[#08080A]/85 backdrop-blur-sm border-y border-amber-500/20">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+        <section className="relative py-24 bg-[#08080A]/85 backdrop-blur-sm border-y border-amber-500/20 overflow-hidden">
+          {/* Vertical Yellow Strip with Social Media Channels on Right Edge */}
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 bg-[#D4AF37] text-black py-4 px-2 sm:px-2.5 rounded-l-md shadow-[0_0_20px_rgba(212,175,55,0.4)] flex flex-col items-center space-y-3.5 z-20">
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-black hover:text-white transition-colors p-1"
+              title="Instagram"
+              aria-label="Instagram"
+            >
+              <InstagramIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </a>
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-black hover:text-white transition-colors p-1"
+              title="Facebook"
+              aria-label="Facebook"
+            >
+              <FacebookIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </a>
+            <a
+              href="https://x.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-black hover:text-white transition-colors p-1"
+              title="X (Twitter)"
+              aria-label="X (Twitter)"
+            >
+              <XIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </a>
+            <a
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-black hover:text-white transition-colors p-1"
+              title="WhatsApp"
+              aria-label="WhatsApp"
+            >
+              <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </a>
+          </div>
+
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8 relative z-10">
             <div className="hidden sm:inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
               <Compass className="w-3.5 h-3.5 text-amber-400" />
               <span>The Creative Health Philosophy</span>
@@ -98,13 +143,13 @@ export default async function HomePage() {
               RAWdeo Drive™ is a creative health culture. Every formulation begins with experience—then ingredients. Health need not feel restrictive, intimidating, or joyless. It can be beautiful. Effortless. Intelligent. Refinement over restriction. Enhancement over excess. An experience to savour, a pleasure to return to.
             </p>
 
-            <div className="pt-4">
+            <div className="pt-4 flex justify-center px-2">
               <Link
                 href="/about"
-                className="inline-flex items-center space-x-3 px-8 py-4 bg-transparent border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 hover:border-amber-400 font-bold text-xs tracking-[0.25em] uppercase rounded-sm transition-all shadow-[0_0_15px_rgba(212,175,55,0.15)]"
+                className="inline-flex items-center justify-center space-x-2 sm:space-x-3 px-5 sm:px-8 py-3.5 sm:py-4 bg-transparent border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 hover:border-amber-400 font-bold text-[11px] sm:text-xs tracking-[0.16em] sm:tracking-[0.25em] uppercase rounded-sm transition-all shadow-[0_0_15px_rgba(212,175,55,0.15)] text-center max-w-full"
               >
-                <span>READ THE FULL BRAND STORY</span>
-                <ArrowRight className="w-4 h-4" />
+                <span className="whitespace-nowrap sm:whitespace-normal">READ THE FULL BRAND STORY</span>
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
               </Link>
             </div>
           </div>
@@ -133,13 +178,13 @@ export default async function HomePage() {
           </div>
 
           {/* SHOP MORE Button */}
-          <div className="mt-16 text-center">
+          <div className="mt-16 text-center px-4">
             <Link
               href="/shop"
-              className="inline-flex items-center space-x-3 px-10 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.35)] hover:shadow-[0_0_40px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300"
+              className="inline-flex items-center justify-center space-x-2.5 px-6 sm:px-10 py-3.5 sm:py-4 bg-gold-gradient text-black font-extrabold text-[11px] sm:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.35)] hover:shadow-[0_0_40px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300 text-center max-w-full"
             >
-              <span>SHOP MORE FORMULATIONS</span>
-              <ArrowRight className="w-4 h-4" />
+              <span className="whitespace-nowrap">SHOP MORE FORMULATIONS</span>
+              <ArrowRight className="w-4 h-4 flex-shrink-0" />
             </Link>
           </div>
         </section>
@@ -176,20 +221,20 @@ export default async function HomePage() {
               Join the circle of connoisseurs who refuse to compromise between pleasure, performance, and purity. Savor the art of feeling truly faaabulous.
             </p>
 
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6 px-4">
               <Link
                 href="/shop"
-                className="w-full sm:w-auto px-10 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:brightness-110 transition-all flex items-center justify-center space-x-2"
+                className="w-full sm:w-auto px-6 sm:px-10 py-3.5 sm:py-4 bg-gold-gradient text-black font-extrabold text-[11px] sm:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:brightness-110 transition-all flex items-center justify-center space-x-2 text-center"
               >
-                <span>EXPERIENCE THE COLLECTION</span>
-                <ArrowRight className="w-4 h-4" />
+                <span className="whitespace-nowrap">EXPERIENCE THE COLLECTION</span>
+                <ArrowRight className="w-4 h-4 flex-shrink-0" />
               </Link>
 
               <Link
                 href="/catalogue"
-                className="w-full sm:w-auto px-8 py-4 bg-transparent border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-400 font-bold text-xs tracking-[0.25em] uppercase rounded-sm transition-all"
+                className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-transparent border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-400 font-bold text-[11px] sm:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase rounded-sm transition-all text-center"
               >
-                CURATED DISCOVERY
+                <span className="whitespace-nowrap">CURATED DISCOVERY</span>
               </Link>
             </div>
           </div>

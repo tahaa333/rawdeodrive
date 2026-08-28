@@ -21,6 +21,8 @@ import {
   DollarSign,
   UserX,
   Lock,
+  FileSpreadsheet,
+  Download,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 
@@ -203,6 +205,51 @@ export default function AdminUsersPage() {
   const totalOrdersCount = users.reduce((sum, u) => sum + u.ordersCount, 0);
   const totalRevenueFromUsers = users.reduce((sum, u) => sum + u.totalSpent, 0);
 
+  // Export client accounts data as Excel-compatible CSV file
+  const handleExportExcel = () => {
+    if (users.length === 0) {
+      alert('No client accounts available to export.');
+      return;
+    }
+
+    const headers = [
+      'Client ID',
+      'Client Name',
+      'Email Address',
+      'Email Verified',
+      'Phone Number',
+      'Phone Verified',
+      'Account Status',
+      'Total Orders Placed',
+      'Total Spent (USD)',
+      'Registration Date',
+    ];
+
+    const rows = users.map((u) => [
+      `"${u.id}"`,
+      `"${(u.name || '').replace(/"/g, '""')}"`,
+      `"${(u.email || '').replace(/"/g, '""')}"`,
+      u.emailVerified ? 'Verified' : 'Unverified',
+      `"${(u.phone || '').replace(/"/g, '""')}"`,
+      u.phoneVerified ? 'Verified' : 'Unverified',
+      u.isActive !== false ? 'Active' : 'Disabled',
+      u.ordersCount || 0,
+      `$${(u.totalSpent || 0).toFixed(2)}`,
+      `"${new Date(u.createdAt).toLocaleString('en-US')}"`,
+    ]);
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `RAWdeoDRIVE_Client_Accounts_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-10">
       {/* Header */}
@@ -221,6 +268,15 @@ export default function AdminUsersPage() {
         </div>
 
         <div className="flex items-center space-x-3">
+          <button
+            onClick={handleExportExcel}
+            className="px-4 py-2.5 bg-emerald-950/40 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-emerald-200 text-xs font-semibold rounded transition-all flex items-center space-x-2 shadow-sm"
+            title="Export all client accounts to Excel sheet"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Export to Excel</span>
+          </button>
+
           <button
             onClick={fetchUsers}
             disabled={loading}

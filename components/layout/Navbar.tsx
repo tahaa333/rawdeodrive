@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Menu, X, User, ChevronRight, Sparkles } from 'lucide-react';
+import { ShoppingBag, Menu, X, User, ChevronRight, Sparkles, Truck } from 'lucide-react';
 import { useCart } from '@/lib/cart/CartContext';
 import { cn } from '@/lib/utils';
 
@@ -74,7 +74,6 @@ export function Navbar() {
   ];
 
   const navLinksRight = [
-    { label: 'User Profile', href: '/account' },
     { label: 'Contact', href: '/contact' },
   ];
 
@@ -84,7 +83,7 @@ export function Navbar() {
     { label: 'Shop All', href: '/shop' },
     { label: 'Curated Catalogue', href: '/catalogue' },
     { label: 'Track Order', href: '/track-order' },
-    { label: 'User Profile', href: '/account' },
+    { label: 'User Profile & Orders', href: '/account' },
     { label: 'Contact Concierge', href: '/contact' },
   ];
 
@@ -162,11 +161,11 @@ export function Navbar() {
               </Link>
             </div>
 
-            {/* 3. Right: Right Navigation Links + Cart Icon */}
-            <div className="col-span-5 flex items-center justify-end space-x-8">
+            {/* 3. Right: Right Navigation Links + Track Order + Profile Icon + Cart Icon */}
+            <div className="col-span-5 flex items-center justify-end space-x-6">
               <nav className="flex items-center space-x-6">
                 {navLinksRight.map((link) => {
-                  const isActive = pathname === link.href || (link.href === '/account' && pathname.startsWith('/account'));
+                  const isActive = pathname === link.href;
                   return (
                     <Link
                       key={link.href}
@@ -185,24 +184,53 @@ export function Navbar() {
                 })}
               </nav>
 
-              {/* Cart Drawer Trigger Button */}
-              <button
-                onClick={() => setIsCartOpen(true)}
-                className="relative p-2 text-zinc-200 hover:text-amber-400 transition-colors group flex items-center space-x-2"
-                aria-label={`Shopping Cart with ${itemCount} items`}
-              >
-                <div className="relative">
-                  <ShoppingBag className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                  {itemCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-600 text-black font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-lg animate-pulse-slow">
-                      {itemCount}
-                    </span>
+              {/* Action Icons: Track Order -> Profile -> Cart */}
+              <div className="flex items-center space-x-4 pl-2 border-l border-zinc-800">
+                {/* Track Order Icon Button */}
+                <Link
+                  href="/track-order"
+                  className={cn(
+                    'p-2 text-zinc-300 hover:text-amber-400 transition-colors relative group flex items-center',
+                    pathname === '/track-order' ? 'text-amber-400' : ''
                   )}
-                </div>
-                <span className="text-[11px] tracking-[0.18em] uppercase hidden xl:inline-block font-semibold">
-                  Cart
-                </span>
-              </button>
+                  title="Track Your Order"
+                  aria-label="Track Your Order"
+                >
+                  <Truck className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                </Link>
+
+                {/* User Profile Icon Button */}
+                <Link
+                  href="/account"
+                  className={cn(
+                    'p-2 text-zinc-300 hover:text-amber-400 transition-colors relative group flex items-center',
+                    pathname.startsWith('/account') || pathname === '/login' ? 'text-amber-400' : ''
+                  )}
+                  title="Client Account & Orders"
+                  aria-label="Client Account & Orders"
+                >
+                  <User className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                </Link>
+
+                {/* Cart Drawer Trigger Button */}
+                <button
+                  onClick={() => setIsCartOpen(true)}
+                  className="relative p-2 text-zinc-200 hover:text-amber-400 transition-colors group flex items-center space-x-2"
+                  aria-label={`Shopping Cart with ${itemCount} items`}
+                >
+                  <div className="relative">
+                    <ShoppingBag className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                    {itemCount > 0 && (
+                      <span className="absolute -top-2 -right-2 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-600 text-black font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-lg animate-pulse-slow">
+                        {itemCount}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] tracking-[0.18em] uppercase hidden xl:inline-block font-semibold">
+                    Cart
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -238,19 +266,37 @@ export function Navbar() {
               </div>
             </Link>
 
-            {/* Mobile Cart Trigger */}
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-zinc-200 hover:text-amber-400 transition-colors"
-              aria-label={`Shopping Cart with ${itemCount} items`}
-            >
-              <ShoppingBag className="w-6 h-6" />
-              {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-amber-400 text-black font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
-                  {itemCount}
-                </span>
-              )}
-            </button>
+            {/* Mobile Action Icons: Track Order + User Profile + Cart Trigger */}
+            <div className="flex items-center space-x-1">
+              <Link
+                href="/track-order"
+                className="p-2 text-zinc-300 hover:text-amber-400 transition-colors"
+                title="Track Order"
+                aria-label="Track Order"
+              >
+                <Truck className="w-5 h-5" />
+              </Link>
+              <Link
+                href="/account"
+                className="p-2 text-zinc-300 hover:text-amber-400 transition-colors"
+                title="User Profile"
+                aria-label="User Profile"
+              >
+                <User className="w-5 h-5" />
+              </Link>
+              <button
+                onClick={() => setIsCartOpen(true)}
+                className="relative p-2 text-zinc-200 hover:text-amber-400 transition-colors"
+                aria-label={`Shopping Cart with ${itemCount} items`}
+              >
+                <ShoppingBag className="w-5 h-5" />
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-amber-400 text-black font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
+                    {itemCount}
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </header>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, ShieldCheck, Sparkles, Truck, Check } from 'lucide-react';
+import { InstagramIcon, FacebookIcon, XIcon, WhatsAppIcon } from '@/components/ui/SocialIcons';
 
 export function Footer() {
   const pathname = usePathname();
@@ -131,6 +132,55 @@ export function Footer() {
                   </button>
                 </form>
               )}
+            </div>
+
+            {/* Social Media Channels */}
+            <div className="pt-3">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold block mb-2.5">
+                Official Channels
+              </span>
+              <div className="flex items-center space-x-3">
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  title="Instagram"
+                  aria-label="Instagram"
+                >
+                  <InstagramIcon className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  title="Facebook"
+                  aria-label="Facebook"
+                >
+                  <FacebookIcon className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://x.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  title="X (Twitter)"
+                  aria-label="X (Twitter)"
+                >
+                  <XIcon className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://wa.me/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  title="WhatsApp"
+                  aria-label="WhatsApp"
+                >
+                  <WhatsAppIcon className="w-4 h-4" />
+                </a>
+              </div>
             </div>
           </div>
 

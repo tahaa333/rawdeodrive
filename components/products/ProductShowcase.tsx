@@ -108,10 +108,10 @@ export function ProductShowcase() {
               <div className="pt-4 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
                 <Link
                   href="/products/s3x-cophee"
-                  className="w-full sm:w-auto px-8 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.2em] uppercase rounded shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center space-x-2"
+                  className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-gold-gradient text-black font-extrabold text-[11px] sm:text-xs tracking-[0.15em] sm:tracking-[0.2em] uppercase rounded shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center space-x-2 text-center"
                 >
-                  <span>VIEW FORMULATION · {formatPrice(42.0)}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span className="whitespace-nowrap">VIEW FORMULATION · {formatPrice(42.0)}</span>
+                  <ArrowRight className="w-4 h-4 flex-shrink-0" />
                 </Link>
               </div>
             </div>
@@ -161,10 +161,10 @@ export function ProductShowcase() {
               <div className="pt-4 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
                 <Link
                   href="/products/primus-cophee"
-                  className="w-full sm:w-auto px-8 py-4 bg-gold-gradient text-black font-extrabold text-xs tracking-[0.2em] uppercase rounded shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center space-x-2"
+                  className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-gold-gradient text-black font-extrabold text-[11px] sm:text-xs tracking-[0.15em] sm:tracking-[0.2em] uppercase rounded shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center space-x-2 text-center"
                 >
-                  <span>VIEW FORMULATION · {formatPrice(45.0)}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span className="whitespace-nowrap">VIEW FORMULATION · {formatPrice(45.0)}</span>
+                  <ArrowRight className="w-4 h-4 flex-shrink-0" />
                 </Link>
               </div>
             </div>
