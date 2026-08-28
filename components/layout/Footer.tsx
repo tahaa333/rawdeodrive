@@ -81,7 +81,7 @@ export function Footer() {
               <div className="flex items-center space-x-3">
                 <div className="relative w-10 h-10">
                   <Image
-                    src="/assets/images/goldlogo.png"
+                    src="/assets/images/logo.png"
                     alt="RAWdeoDRIVE™ Emblem"
                     fill
                     className="object-contain"

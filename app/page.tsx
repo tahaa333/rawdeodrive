@@ -129,21 +129,21 @@ export default async function HomePage() {
             </a>
           </div>
 
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pr-8 sm:pr-6 text-center space-y-4 sm:space-y-8 relative z-10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pr-9 sm:pr-6 text-left sm:text-center space-y-4 sm:space-y-8 relative z-10">
             <div className="hidden sm:inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
               <Compass className="w-3.5 h-3.5 text-amber-400" />
               <span>The Creative Health Philosophy</span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-gold-gradient tracking-tight leading-tight max-w-3xl mx-auto">
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-gold-gradient tracking-tight leading-tight max-w-3xl sm:mx-auto">
               "The Greatest Luxury Is Feeling Faaabulous In Your Own Body."
             </h2>
 
-            <p className="text-xs sm:text-base text-zinc-300 leading-relaxed max-w-3xl mx-auto font-light">
+            <p className="text-xs sm:text-base text-zinc-300 leading-relaxed max-w-3xl sm:mx-auto font-light">
               RAWdeo Drive™ is a creative health culture. Every formulation begins with experience—then ingredients. Health need not feel restrictive, intimidating, or joyless. It can be beautiful. Effortless. Intelligent. Refinement over restriction. Enhancement over excess. An experience to savour, a pleasure to return to.
             </p>
 
-            <div className="pt-2 sm:pt-4 flex justify-center px-2">
+            <div className="pt-2 sm:pt-4 flex justify-start sm:justify-center">
               <Link
                 href="/about"
                 className="inline-flex items-center justify-center space-x-2 sm:space-x-3 px-5 sm:px-8 py-3 sm:py-4 bg-transparent border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 hover:border-amber-400 font-bold text-[11px] sm:text-xs tracking-[0.16em] sm:tracking-[0.25em] uppercase rounded-sm transition-all shadow-[0_0_15px_rgba(212,175,55,0.15)] text-center max-w-full"
@@ -204,12 +204,12 @@ export default async function HomePage() {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
 
           <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8 z-10">
-            <div className="relative w-48 sm:w-80 md:w-96 h-16 sm:h-24 md:h-28 mx-auto mb-2 sm:mb-4">
+            <div className="relative w-64 sm:w-96 md:w-[480px] h-24 sm:h-36 md:h-44 mx-auto mb-4 sm:mb-6">
               <Image
                 src="/assets/images/white-logo.png"
                 alt="RAWdeoDRIVE Luxury Logo"
                 fill
-                className="object-contain drop-shadow-[0_0_25px_rgba(255,255,255,0.35)]"
+                className="object-contain drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]"
               />
             </div>
 

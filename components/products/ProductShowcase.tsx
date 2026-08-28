@@ -204,7 +204,7 @@ export function ProductShowcase() {
                 {/* Main Product Image */}
                 <div className="relative w-full h-full">
                   <Image
-                    src="/assets/images/primus-cophee.png"
+                    src="/assets/images/primus.png"
                     alt="PRIMUS COPHEE Luxury Campaign"
                     fill
                     unoptimized

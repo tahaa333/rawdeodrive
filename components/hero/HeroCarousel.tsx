@@ -118,8 +118,8 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center min-h-[55vh] sm:min-h-[70vh]">
                 {/* Text / Copy Column */}
                 <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-center lg:text-left order-2 lg:order-1">
-                  {/* Brand Statement / Tagline */}
-                  {slide.tagline && (
+                  {/* Brand Statement / Tagline (Hidden on first slide as requested) */}
+                  {slide.tagline && index !== 0 && (
                     <div className="inline-block px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-[10px] sm:text-xs tracking-[0.25em] uppercase font-semibold">
                       {slide.tagline}
                     </div>

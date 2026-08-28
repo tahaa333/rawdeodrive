@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ShoppingBag, Eye, Sparkles } from 'lucide-react';
+import { ShoppingBag, Sparkles } from 'lucide-react';
 import { useCart } from '@/lib/cart/CartContext';
 import { formatPrice } from '@/lib/utils';
 import { MockProduct } from '@/lib/db/mockStore';
@@ -89,9 +89,9 @@ export function ProductCard({ product }: ProductCardProps) {
           </p>
         </div>
 
-        {/* Pricing & Stock Status */}
-        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-1">
-          <div>
+        {/* Pricing & Quick Add Button */}
+        <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <div className="flex items-baseline space-x-1.5 sm:space-x-2">
               <span className="text-sm sm:text-lg font-bold text-amber-400">
                 {formatPrice(effectivePrice)}
@@ -102,39 +102,28 @@ export function ProductCard({ product }: ProductCardProps) {
                 </span>
               )}
             </div>
-            <span className={`text-[9px] sm:text-[10px] uppercase tracking-widest block font-medium ${
+            <span className={`text-[9px] sm:text-[10px] uppercase tracking-widest block font-medium truncate ${
               isOutOfStock ? 'text-red-400' : 'text-zinc-500'
             }`}>
               {isOutOfStock ? 'Out of Stock' : 'USA Direct'}
             </span>
           </div>
 
-          <div className="flex space-x-1 sm:space-x-2 flex-shrink-0">
-            <Link
-              href={`/products/${product.slug}`}
-              className="p-1.5 sm:p-2.5 bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-amber-300 hover:border-amber-500/50 rounded transition-colors"
-              title="View Product Details"
-              aria-label={`View details for ${product.name}`}
-            >
-              <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </Link>
-
-            <button
-              onClick={handleAddToCart}
-              disabled={isOutOfStock}
-              className={`px-2 sm:px-3.5 py-1.5 sm:py-2.5 rounded font-bold text-[10px] sm:text-xs uppercase tracking-wider transition-all flex items-center space-x-1 shadow-md ${
-                isOutOfStock
-                  ? 'bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60'
-                  : 'bg-gold-gradient text-black hover:brightness-110 active:scale-95'
-              }`}
-              title={isOutOfStock ? 'Currently Out of Stock' : 'Add to Cart'}
-            >
-              <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              <span className="hidden md:inline-block">
-                {isOutOfStock ? 'Sold Out' : 'Add'}
-              </span>
-            </button>
-          </div>
+          <button
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded font-bold text-[10px] sm:text-xs uppercase tracking-wider transition-all flex items-center space-x-1.5 shadow-md flex-shrink-0 ${
+              isOutOfStock
+                ? 'bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60'
+                : 'bg-gold-gradient text-black hover:brightness-110 active:scale-95'
+            }`}
+            title={isOutOfStock ? 'Currently Out of Stock' : 'Add to Cart'}
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span className="inline-block">
+              {isOutOfStock ? 'Sold' : 'Add'}
+            </span>
+          </button>
         </div>
       </div>
     </div>
