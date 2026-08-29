@@ -35,12 +35,12 @@ function CheckoutSuccessContent() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center space-y-8">
       {/* Animated Glow Emblem */}
-      <div className="w-20 h-20 rounded-full bg-amber-950/40 border-2 border-amber-400 flex items-center justify-center mx-auto text-amber-400 shadow-[0_0_40px_rgba(212,175,55,0.4)] animate-in zoom-in-50 duration-500">
+      <div className="w-20 h-20 rounded-full bg-amber-100 dark:bg-amber-950/40 border-2 border-amber-500 dark:border-amber-400 flex items-center justify-center mx-auto text-amber-700 dark:text-amber-400 shadow-[0_0_40px_rgba(212,175,55,0.4)] animate-in zoom-in-50 duration-500">
         <CheckCircle className="w-10 h-10" />
       </div>
 
       <div className="space-y-3">
-        <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.3em] text-amber-400 font-semibold">
+        <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.3em] text-amber-800 dark:text-amber-400 font-semibold">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Order Confirmed</span>
         </div>
@@ -49,20 +49,20 @@ function CheckoutSuccessContent() {
           THANK YOU FOR YOUR PATRONAGE
         </h1>
 
-        <p className="text-sm text-zinc-300 max-w-lg mx-auto font-light leading-relaxed">
+        <p className="text-sm text-zinc-700 dark:text-zinc-300 max-w-lg mx-auto font-light leading-relaxed">
           Your formulation order has been received by the RAWdeoDRIVE™ laboratory. A detailed confirmation receipt has been dispatched to your email.
         </p>
       </div>
 
       {/* Order Reference Box */}
-      <div className="bg-[#0C0C0E] border border-amber-500/30 rounded-lg p-6 max-w-md mx-auto space-y-3 shadow-xl">
+      <div className="bg-white dark:bg-[#0C0C0E] border border-[#D4AF37]/35 dark:border-amber-500/30 rounded-lg p-6 max-w-md mx-auto space-y-3 shadow-[0_10px_35px_rgba(184,134,11,0.08)] dark:shadow-xl">
         <span className="text-xs uppercase tracking-widest text-zinc-500 block">
           Order Reference
         </span>
-        <div className="font-mono text-xl font-bold text-amber-300 tracking-wider">
+        <div className="font-mono text-xl font-bold text-amber-800 dark:text-amber-300 tracking-wider">
           {orderNumber}
         </div>
-        <p className="text-[11px] text-zinc-400">
+        <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
           Keep this number to track your shipment lifecycle from packaging to delivery.
         </p>
       </div>
@@ -79,7 +79,7 @@ function CheckoutSuccessContent() {
 
         <Link
           href="/shop"
-          className="w-full sm:w-auto px-8 py-4 bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white text-xs tracking-[0.25em] uppercase rounded-sm transition-colors"
+          className="w-full sm:w-auto px-8 py-4 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-300 hover:text-black dark:hover:text-white text-xs tracking-[0.25em] uppercase rounded-sm transition-colors"
         >
           CONTINUE BROWSING
         </Link>
@@ -90,8 +90,8 @@ function CheckoutSuccessContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <div className="bg-[#050505] text-white pt-32 pb-28 min-h-screen flex items-center justify-center">
-      <Suspense fallback={<div className="text-center text-xs text-amber-400 font-mono">Loading confirmation vault...</div>}>
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white pt-32 pb-28 min-h-screen flex items-center justify-center transition-colors duration-500">
+      <Suspense fallback={<div className="text-center text-xs text-amber-700 dark:text-amber-400 font-mono">Loading confirmation vault...</div>}>
         <CheckoutSuccessContent />
       </Suspense>
     </div>

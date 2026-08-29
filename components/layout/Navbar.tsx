@@ -81,7 +81,6 @@ export function Navbar() {
   ];
 
   const navLinksRight = [
-    { label: 'Lab Reports', href: '/lab-reports' },
     { label: 'Contact', href: '/contact' },
   ];
 
@@ -90,7 +89,6 @@ export function Navbar() {
     { label: 'Shop All Formulations', href: '/shop' },
     { label: 'Catalogue', href: '/catalogue' },
     { label: 'Brand Story & Philosophy', href: '/about' },
-    { label: 'Lab Reports & Certificates', href: '/lab-reports' },
     { label: 'Concierge & Contact', href: '/contact' },
     { label: 'Track Your Order', href: '/track-order' },
     { label: 'Client Account', href: '/account' },
@@ -197,22 +195,8 @@ export function Navbar() {
                 })}
               </nav>
 
-              {/* Action Icons: Track Order -> Profile -> Theme Toggle -> Cart */}
+              {/* Action Icons: Track Order -> Profile -> Cart */}
               <div className="flex items-center space-x-3 pl-2 border-l border-zinc-300 dark:border-zinc-800">
-                {/* Theme Mode Toggle Button */}
-                <button
-                  onClick={toggleMode}
-                  className="p-2 text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-400 transition-colors relative group flex items-center"
-                  title={mode === 'dark' ? 'Switch to Imperial Alabaster Light Mode' : 'Switch to Luxury Dark Mode'}
-                  aria-label="Toggle Theme Mode"
-                >
-                  {mode === 'dark' ? (
-                    <Sun className="w-5 h-5 transition-transform duration-300 group-hover:rotate-45 text-amber-300" />
-                  ) : (
-                    <Moon className="w-5 h-5 transition-transform duration-300 group-hover:-rotate-12 text-amber-800" />
-                  )}
-                </button>
-
                 {/* Track Order Icon Button */}
                 <Link
                   href="/track-order"
@@ -293,16 +277,8 @@ export function Navbar() {
               </div>
             </Link>
 
-            {/* Mobile Action Icons: Theme Toggle + Track Order + User Profile + Cart Trigger */}
+            {/* Mobile Action Icons: Track Order + User Profile + Cart Trigger */}
             <div className="flex items-center space-x-1">
-              <button
-                onClick={toggleMode}
-                className="p-1.5 text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-                title={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                aria-label="Toggle Theme Mode"
-              >
-                {mode === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-amber-800" />}
-              </button>
               <Link
                 href="/track-order"
                 className="p-1.5 text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
@@ -373,24 +349,6 @@ export function Navbar() {
           </div>
 
           <div className="space-y-4 pt-6 border-t border-zinc-300 dark:border-zinc-800 text-center">
-            {/* Theme Toggle Button inside mobile drawer */}
-            <button
-              onClick={toggleMode}
-              className="w-full py-2.5 px-4 bg-zinc-100 dark:bg-zinc-900 border border-amber-500/30 rounded flex items-center justify-center space-x-2 text-xs uppercase tracking-wider font-semibold text-zinc-800 dark:text-zinc-200 hover:border-amber-400 transition-colors"
-            >
-              {mode === 'dark' ? (
-                <>
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  <span>Switch to Imperial Light Mode</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 text-amber-800" />
-                  <span>Switch to Luxury Dark Mode</span>
-                </>
-              )}
-            </button>
-
             <button
               onClick={() => {
                 setMobileMenuOpen(false);

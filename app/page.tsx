@@ -44,16 +44,16 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="relative flex flex-col w-full bg-[#050505] dark:bg-[#050505] bg-[#FBF9F5] text-[#18130E] dark:text-white overflow-hidden min-h-screen transition-colors duration-500">
+    <div className="relative flex flex-col w-full bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white overflow-hidden min-h-screen transition-colors duration-500">
       {/* 1. HERO CAROUSEL (Top showcase without silhouettes) */}
       <div className="relative z-20">
         <HeroCarousel slides={heroSlides} />
       </div>
 
-      {/* 2. PC DESKTOP SILHOUETTE BACKGROUND LAYER (Active below Carousel across dark sections) */}
-      <div className="hidden lg:block pointer-events-none absolute inset-x-0 top-[85vh] bottom-0 z-0 overflow-hidden">
+      {/* 2. PC DESKTOP SILHOUETTE BACKGROUND LAYER (Active only in dark mode across dark sections) */}
+      <div className="hidden dark:lg:block pointer-events-none absolute inset-x-0 top-[85vh] bottom-0 z-0 overflow-hidden">
         {/* Left Side: Male Silhouette */}
-        <div className="fixed top-24 left-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-10 dark:opacity-20 mix-blend-screen select-none">
+        <div className="fixed top-24 left-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 mix-blend-screen select-none">
           <Image
             src="/assets/images/male.png"
             alt="RAWdeoDRIVE Masculine Silhouette"
@@ -62,12 +62,12 @@ export default async function HomePage() {
             priority
           />
           {/* Subtle horizontal & vertical gradient masks */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent dark:to-[#050505] to-[#FBF9F5] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-b dark:from-[#050505]/40 from-[#FBF9F5]/40 via-transparent dark:to-[#050505] to-[#FBF9F5] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/40 via-transparent to-[#050505] pointer-events-none" />
         </div>
 
         {/* Right Side: Female Silhouette */}
-        <div className="fixed top-24 right-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-10 dark:opacity-20 mix-blend-screen select-none">
+        <div className="fixed top-24 right-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 mix-blend-screen select-none">
           <Image
             src="/assets/images/female.png"
             alt="RAWdeoDRIVE Feminine Silhouette"
@@ -76,8 +76,8 @@ export default async function HomePage() {
             priority
           />
           {/* Subtle horizontal & vertical gradient masks */}
-          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent dark:to-[#050505] to-[#FBF9F5] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-b dark:from-[#050505]/40 from-[#FBF9F5]/40 via-transparent dark:to-[#050505] to-[#FBF9F5] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/40 via-transparent to-[#050505] pointer-events-none" />
         </div>
       </div>
 
@@ -199,7 +199,7 @@ export default async function HomePage() {
         <FAQSection faqs={faqs} />
 
         {/* 7. POWERFUL BRAND CALL-TO-ACTION (CTA SECTION) */}
-        <section className="relative py-12 sm:py-20 lg:py-24 bg-gradient-to-b dark:from-[#0A0A0E]/90 dark:via-[#111116]/90 dark:to-[#050505] from-[#F5EFEB] via-[#EFE7DC] to-[#FBF9F5] border-t border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 text-center overflow-hidden">
+        <section className="relative py-12 sm:py-20 lg:py-24 bg-gradient-to-b dark:from-[#0A0A0E]/90 dark:via-[#111116]/90 dark:to-[#050505] from-[#F5EFEB] via-[#EFE7DC] to-[#FAF7F2] border-t border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 text-center overflow-hidden">
           <div className="absolute inset-0 bg-dark-radial pointer-events-none opacity-80" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 dark:bg-amber-500/10 bg-amber-400/15 rounded-full blur-[130px] pointer-events-none" />
 

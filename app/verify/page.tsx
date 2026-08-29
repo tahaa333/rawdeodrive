@@ -90,29 +90,29 @@ function VerifyContent() {
   };
 
   return (
-    <div className="bg-[#0C0C0E] border border-amber-500/30 rounded-lg p-8 sm:p-10 space-y-8 shadow-2xl">
+    <div className="bg-white dark:bg-[#0C0C0E] border border-[#D4AF37]/35 dark:border-amber-500/30 rounded-lg p-8 sm:p-10 space-y-8 shadow-[0_15px_45px_rgba(184,134,11,0.08)] dark:shadow-2xl">
       <div className="text-center space-y-3">
-        <div className="w-12 h-12 rounded-full bg-amber-950/40 border border-amber-500/40 flex items-center justify-center mx-auto text-amber-400">
+        <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/40 border border-amber-500/40 flex items-center justify-center mx-auto text-amber-800 dark:text-amber-400">
           {channel === 'sms' ? <Smartphone className="w-6 h-6" /> : <Mail className="w-6 h-6" />}
         </div>
         <h1 className="font-serif-luxury text-2xl font-bold text-gold-gradient uppercase tracking-wider">
           Verify Your Identity
         </h1>
-        <p className="text-xs text-zinc-400 font-light leading-relaxed">
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 font-light leading-relaxed">
           We sent a 6-digit security code to{' '}
-          <strong className="text-white font-mono">{identifier || 'your device'}</strong>.
+          <strong className="text-zinc-900 dark:text-white font-mono">{identifier || 'your device'}</strong>.
         </p>
       </div>
 
       {errorMessage && (
-        <div className="p-3 bg-red-950/60 border border-red-500/50 rounded flex items-center space-x-2 text-xs text-red-300">
+        <div className="p-3 bg-red-100 dark:bg-red-950/60 border border-red-500/50 rounded flex items-center space-x-2 text-xs text-red-900 dark:text-red-300">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className="p-3 bg-emerald-950/60 border border-emerald-500/50 rounded flex items-center space-x-2 text-xs text-emerald-300">
+        <div className="p-3 bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-500/50 rounded flex items-center space-x-2 text-xs text-emerald-900 dark:text-emerald-300">
           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
           <span>{successMessage}</span>
         </div>
@@ -120,7 +120,7 @@ function VerifyContent() {
 
       <form onSubmit={handleVerify} className="space-y-6">
         <div>
-          <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-2 font-medium text-center">
+          <label className="block text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-2 font-medium text-center">
             Enter 6-Digit Code
           </label>
           <input
@@ -129,7 +129,7 @@ function VerifyContent() {
             value={otpCode}
             onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
             placeholder="123456"
-            className="w-full bg-zinc-950 border-2 border-amber-500/40 rounded px-4 py-3.5 text-center text-2xl font-mono tracking-[0.5em] text-amber-300 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+            className="w-full bg-zinc-50 dark:bg-zinc-950 border-2 border-amber-500/40 rounded px-4 py-3.5 text-center text-2xl font-mono tracking-[0.5em] text-amber-900 dark:text-amber-300 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
           />
         </div>
 
@@ -149,16 +149,16 @@ function VerifyContent() {
         </button>
       </form>
 
-      <div className="pt-2 border-t border-zinc-800 text-center text-xs text-zinc-400 space-y-2">
+      <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 text-center text-xs text-zinc-600 dark:text-zinc-400 space-y-2">
         <div>
           {cooldown > 0 ? (
-            <span>Resend fresh code in <strong className="text-amber-400 font-mono">{cooldown}s</strong></span>
+            <span>Resend fresh code in <strong className="text-amber-800 dark:text-amber-400 font-mono">{cooldown}s</strong></span>
           ) : (
             <button
               type="button"
               onClick={handleResend}
               disabled={isResending}
-              className="text-amber-400 font-semibold hover:underline"
+              className="text-amber-800 dark:text-amber-400 font-semibold hover:underline"
             >
               {isResending ? 'Sending...' : 'Resend Code'}
             </button>
@@ -171,9 +171,9 @@ function VerifyContent() {
 
 export default function VerifyPage() {
   return (
-    <div className="bg-[#050505] text-white pt-32 pb-28 min-h-screen flex items-center justify-center">
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white pt-32 pb-28 min-h-screen flex items-center justify-center transition-colors duration-500">
       <div className="max-w-md w-full mx-auto px-4 sm:px-6">
-        <Suspense fallback={<div className="text-center text-xs text-amber-400 font-mono">Loading security gate...</div>}>
+        <Suspense fallback={<div className="text-center text-xs text-amber-800 dark:text-amber-400 font-mono">Loading security gate...</div>}>
           <VerifyContent />
         </Suspense>
       </div>

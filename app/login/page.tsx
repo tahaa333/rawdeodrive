@@ -47,9 +47,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-[#050505] text-white pt-32 pb-28 min-h-screen flex items-center justify-center">
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white pt-32 pb-28 min-h-screen flex items-center justify-center transition-colors duration-500">
       <div className="max-w-md w-full mx-auto px-4 sm:px-6">
-        <div className="bg-[#0C0C0E] border border-amber-500/30 rounded-lg p-8 sm:p-10 space-y-8 shadow-2xl">
+        <div className="bg-white dark:bg-[#0C0C0E] border border-[#D4AF37]/35 dark:border-amber-500/30 rounded-lg p-8 sm:p-10 space-y-8 shadow-[0_15px_45px_rgba(184,134,11,0.08)] dark:shadow-2xl">
           {/* Brand Logo & Header */}
           <div className="text-center space-y-3">
             <div className="relative w-12 h-12 mx-auto">
@@ -63,13 +63,13 @@ export default function LoginPage() {
             <h1 className="font-serif-luxury text-2xl font-bold text-gold-gradient uppercase tracking-wider">
               Client Portal
             </h1>
-            <p className="text-xs text-zinc-400 font-light">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 font-light">
               Sign in to manage your formulations, active orders, and addresses.
             </p>
           </div>
 
           {errorMessage && (
-            <div className="p-3 bg-red-950/60 border border-red-500/50 rounded flex items-center space-x-2 text-xs text-red-300">
+            <div className="p-3 bg-red-100 dark:bg-red-950/60 border border-red-500/50 rounded flex items-center space-x-2 text-xs text-red-900 dark:text-red-300">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -77,7 +77,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+              <label className="block text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5 font-medium">
                 Email Address or Phone
               </label>
               <input
@@ -86,18 +86,18 @@ export default function LoginPage() {
                 value={emailOrPhone}
                 onChange={(e) => setEmailOrPhone(e.target.value)}
                 placeholder="v.sterling@luxurymail.com"
-                className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600"
+                className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-amber-500 placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
               />
             </div>
 
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="block text-xs uppercase tracking-wider text-zinc-400 font-medium">
+                <label className="block text-xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400 font-medium">
                   Password
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-[11px] text-amber-400 hover:underline"
+                  className="text-[11px] text-amber-800 dark:text-amber-400 hover:underline font-medium"
                 >
                   Forgot Password?
                 </Link>
@@ -108,7 +108,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 placeholder:text-zinc-600 font-mono"
+                className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-amber-500 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 font-mono"
               />
             </div>
 
@@ -128,17 +128,17 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="text-center text-xs text-zinc-400 pt-2 border-t border-zinc-800 space-y-1">
+          <div className="text-center text-xs text-zinc-600 dark:text-zinc-400 pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
             <div>
               <span>New to RAWdeoDRIVE™? </span>
-              <Link href="/register" className="text-amber-400 font-semibold hover:underline">
+              <Link href="/register" className="text-amber-800 dark:text-amber-400 font-semibold hover:underline">
                 Create an Account
               </Link>
             </div>
-            <div className="text-[10px] text-zinc-600">
-              <Link href="/privacy-policy" className="hover:text-zinc-400 underline">Privacy Policy</Link>
+            <div className="text-[10px] text-zinc-500">
+              <Link href="/privacy-policy" className="hover:text-black dark:hover:text-zinc-400 underline">Privacy Policy</Link>
               <span className="mx-2">·</span>
-              <Link href="/terms" className="hover:text-zinc-400 underline">Terms &amp; Conditions</Link>
+              <Link href="/terms" className="hover:text-black dark:hover:text-zinc-400 underline">Terms of Service</Link>
             </div>
           </div>
         </div>

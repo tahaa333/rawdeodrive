@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   Sparkles,
   Type,
@@ -17,6 +18,7 @@ import {
 import { useTheme, ThemeMode, ThemeFont, ThemeFontSize } from '@/lib/theme/ThemeContext';
 
 export function AccessibilityMenu() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -30,6 +32,11 @@ export function AccessibilityMenu() {
     setFontSize,
     resetToDefaults,
   } = useTheme();
+
+  // Hide completely on all admin pages
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
 
   // Close when clicking outside
   useEffect(() => {

@@ -25,7 +25,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#050507] dark:bg-[#050507] bg-[#F7F2EB] border-t border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 text-zinc-700 dark:text-zinc-300 pt-16 pb-12 transition-colors duration-500">
+    <footer className="bg-[#050507] dark:bg-[#050507] bg-[#FAF7F2] border-t border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 text-zinc-700 dark:text-zinc-300 pt-16 pb-12 transition-colors duration-500">
       {/* Brand Value Props Banner */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 border-b border-zinc-300 dark:border-zinc-800/80">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">

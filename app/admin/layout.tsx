@@ -58,8 +58,17 @@ export default function AdminLayout({
     { label: 'Audit Trail', href: '/admin/audit-logs', icon: History },
   ];
 
+  // Ensure Admin CMS is always strictly locked to dark mode
+  React.useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.remove('light');
+      document.documentElement.classList.add('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }, [pathname]);
+
   return (
-    <div className="bg-[#050507] text-zinc-100 min-h-screen flex flex-col lg:flex-row">
+    <div className="dark bg-[#050507] text-zinc-100 min-h-screen flex flex-col lg:flex-row [color-scheme:dark]">
       {/* Admin Sidebar Navigation */}
       <aside className="w-full lg:w-72 bg-[#09090C] border-r border-amber-500/20 flex flex-col justify-between p-6 flex-shrink-0">
         <div className="space-y-8">

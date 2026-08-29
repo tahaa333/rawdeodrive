@@ -75,7 +75,7 @@ export default function ShopPage() {
   }, [products, searchQuery, selectedCategory, selectedSort, onlySale, onlyInStock]);
 
   return (
-    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FBF9F5] text-zinc-900 dark:text-white min-h-screen py-12 pt-28 sm:pt-36 transition-colors duration-500">
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white min-h-screen py-12 pt-28 sm:pt-36 transition-colors duration-500">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Title */}
         <div className="text-center space-y-4 mb-12">
@@ -177,9 +177,9 @@ export default function ShopPage() {
         </div>
 
         {filteredProducts.length === 0 ? (
-          <div className="bg-[#0C0C0E] border border-zinc-800 rounded-md p-16 text-center space-y-4">
-            <Filter className="w-8 h-8 text-zinc-600 mx-auto" />
-            <h3 className="font-serif-luxury text-lg text-zinc-300">No Formulations Match Your Criteria</h3>
+          <div className="bg-white dark:bg-[#0C0C0E] border border-zinc-200 dark:border-zinc-800 rounded-md p-16 text-center space-y-4 shadow-sm">
+            <Filter className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto" />
+            <h3 className="font-serif-luxury text-lg text-zinc-800 dark:text-zinc-300">No Formulations Match Your Criteria</h3>
             <p className="text-xs text-zinc-500">Try resetting your filters or search keywords.</p>
             <button
               onClick={() => {
@@ -188,7 +188,7 @@ export default function ShopPage() {
                 setOnlySale(false);
                 setOnlyInStock(false);
               }}
-              className="px-6 py-2.5 bg-zinc-900 border border-zinc-700 text-amber-400 text-xs uppercase tracking-wider rounded hover:bg-zinc-800"
+              className="px-6 py-2.5 bg-amber-50 dark:bg-zinc-900 border border-amber-500/40 text-amber-900 dark:text-amber-400 text-xs uppercase tracking-wider rounded hover:bg-amber-500 hover:text-white dark:hover:bg-zinc-800"
             >
               Reset Filters
             </button>

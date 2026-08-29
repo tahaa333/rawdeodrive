@@ -53,14 +53,14 @@ export function OrderTimeline({
     <div className="space-y-10">
       {/* Courier & Tracking Bar */}
       {trackingNumber && (
-        <div className="bg-zinc-950 border border-amber-500/20 p-4 rounded flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div className="bg-white dark:bg-zinc-950 border border-[#D4AF37]/35 dark:border-amber-500/20 p-4 rounded flex flex-col sm:flex-row items-center justify-between gap-4 text-xs shadow-sm">
           <div>
             <span className="text-zinc-500 block uppercase tracking-wider text-[10px]">
               Assigned Courier & Tracking
             </span>
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-zinc-900 dark:text-white">
               {courierName || 'USPS Priority'} ·{' '}
-              <span className="text-amber-400 font-mono">{trackingNumber}</span>
+              <span className="text-amber-800 dark:text-amber-400 font-mono font-bold">{trackingNumber}</span>
             </span>
           </div>
           {trackingUrl && (
@@ -68,7 +68,7 @@ export function OrderTimeline({
               href={trackingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 bg-zinc-900 border border-amber-500/40 text-amber-300 hover:text-white hover:border-amber-400 uppercase tracking-wider font-bold rounded transition-colors text-[11px]"
+              className="px-4 py-2 bg-amber-50 dark:bg-zinc-900 border border-amber-500/40 text-amber-900 dark:text-amber-300 hover:bg-amber-500 hover:text-white dark:hover:text-white uppercase tracking-wider font-bold rounded transition-colors text-[11px]"
             >
               Courier Tracking Portal ↗
             </a>
@@ -89,10 +89,10 @@ export function OrderTimeline({
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
                     isCurrent
-                      ? 'bg-amber-400 border-amber-300 text-black shadow-[0_0_20px_rgba(212,175,55,0.6)] scale-110'
+                      ? 'bg-amber-400 border-amber-500 dark:border-amber-300 text-black shadow-[0_0_20px_rgba(212,175,55,0.6)] scale-110'
                       : isCompleted
-                      ? 'bg-amber-950/60 border-amber-500 text-amber-400'
-                      : 'bg-zinc-900 border-zinc-800 text-zinc-600'
+                      ? 'bg-amber-100 dark:bg-amber-950/60 border-amber-500 text-amber-900 dark:text-amber-400'
+                      : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-800 text-zinc-400 dark:text-zinc-600'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -100,10 +100,10 @@ export function OrderTimeline({
                 <span
                   className={`text-[10px] uppercase tracking-wider mt-2.5 font-bold ${
                     isCurrent
-                      ? 'text-amber-300'
+                      ? 'text-amber-900 dark:text-amber-300'
                       : isCompleted
-                      ? 'text-zinc-300'
-                      : 'text-zinc-600'
+                      ? 'text-zinc-800 dark:text-zinc-300'
+                      : 'text-zinc-400 dark:text-zinc-600'
                   }`}
                 >
                   {stage.label}
@@ -114,7 +114,7 @@ export function OrderTimeline({
         </div>
 
         {/* Progress Line */}
-        <div className="hidden md:block absolute top-9 left-12 right-12 h-0.5 bg-zinc-800 z-0">
+        <div className="hidden md:block absolute top-9 left-12 right-12 h-0.5 bg-zinc-200 dark:bg-zinc-800 z-0">
           <div
             className="h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-700"
             style={{
@@ -125,34 +125,33 @@ export function OrderTimeline({
       </div>
 
       {/* Vertical Tracking History Timeline */}
-      <div className="space-y-4 pt-6 border-t border-zinc-800">
-        <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-400">
+      <div className="space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
+        <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-800 dark:text-amber-400">
           Shipment Activity Log
         </h4>
 
         {events.length === 0 ? (
-          <div className="p-4 bg-zinc-950 rounded text-xs text-zinc-400">
+          <div className="p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded text-xs text-zinc-600 dark:text-zinc-400 shadow-sm">
             Order has been authorized and queued for handcrafted fulfillment.
           </div>
         ) : (
-          <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-800">
+          <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-300 dark:before:bg-zinc-800">
             {events.map((evt, idx) => (
               <div key={idx} className="relative space-y-1 text-xs">
-                {/* Dot */}
-                <div className="absolute -left-6 top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-black" />
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white uppercase tracking-wider">
+                <span className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-zinc-950" />
+                <div className="flex items-center space-x-2">
+                  <span className="font-bold text-zinc-900 dark:text-white uppercase tracking-wider text-[11px]">
                     {evt.status.replace(/_/g, ' ')}
                   </span>
                   {evt.timestamp && (
-                    <span className="text-[10px] text-zinc-500 font-mono">
+                    <span className="text-[10px] text-zinc-500">
                       {formatDate(evt.timestamp)}
                     </span>
                   )}
                 </div>
-                <p className="text-zinc-400">{evt.description}</p>
+                <p className="text-zinc-700 dark:text-zinc-300">{evt.description}</p>
                 {evt.location && (
-                  <span className="text-[10px] text-amber-400/80 block">
+                  <span className="text-[10px] text-zinc-500 block">
                     Location: {evt.location}
                   </span>
                 )}

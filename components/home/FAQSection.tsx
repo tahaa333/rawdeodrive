@@ -40,7 +40,7 @@ export default function FAQSection({ faqs }: FAQSectionProps) {
   };
 
   return (
-    <section className="relative py-12 sm:py-20 lg:py-24 bg-[#050507] dark:bg-[#050507] bg-[#FBF9F5] border-t border-amber-500/20 w-full overflow-hidden transition-colors duration-500">
+    <section className="relative py-12 sm:py-20 lg:py-24 bg-[#050507] dark:bg-[#050507] bg-[#FAF7F2] border-t border-amber-500/20 w-full overflow-hidden transition-colors duration-500">
       {/* Background radial glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/5 dark:bg-amber-500/5 bg-amber-400/10 rounded-full blur-[160px] pointer-events-none" />
 

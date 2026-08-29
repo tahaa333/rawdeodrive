@@ -10,18 +10,18 @@ export function ProductShowcase() {
   return (
     <div className="space-y-10 sm:space-y-16 py-6 sm:py-12">
       {/* ================= SECTION 1: S3X COPHEE CAMPAIGN ================= */}
-      <section className="relative overflow-hidden bg-black/40 dark:bg-black/40 bg-[#F4ECE1]/85 backdrop-blur-xl border-y border-amber-500/30 dark:border-amber-500/30 border-[#D4AF37]/35 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
+      <section className="relative overflow-hidden bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#FAF7F2] backdrop-blur-xl border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
         {/* Ambient Subtle Glow */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-red-950/20 dark:bg-red-950/20 bg-amber-500/10 rounded-full blur-[150px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-amber-950/15 dark:bg-amber-950/15 bg-amber-400/10 rounded-full blur-[130px] pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-500/5 dark:bg-red-950/20 bg-amber-500/10 rounded-full blur-[150px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-amber-500/5 dark:bg-amber-950/15 bg-amber-400/10 rounded-full blur-[130px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
             {/* Visual Media Column with Creative Framing & Corner Lips */}
             <div className="lg:col-span-6 order-2 lg:order-1 relative">
-              <div className="relative w-full h-[290px] sm:h-[420px] lg:h-[500px] rounded-2xl bg-black/60 dark:bg-black/60 bg-white/90 backdrop-blur-md border border-amber-500/40 dark:border-amber-500/40 border-[#D4AF37]/40 p-4 sm:p-8 flex items-center justify-center shadow-[0_25px_70px_rgba(0,0,0,0.8),0_0_35px_rgba(212,175,55,0.15)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.8),0_0_35px_rgba(212,175,55,0.15)] shadow-[0_15px_50px_rgba(184,134,11,0.1)] group">
+              <div className="relative w-full h-[290px] sm:h-[420px] lg:h-[500px] rounded-2xl bg-[#0C0C0F] dark:bg-[#0C0C0F] bg-white border border-[#D4AF37]/35 dark:border-amber-500/40 p-4 sm:p-8 flex items-center justify-center shadow-[0_10px_35px_rgba(184,134,11,0.08)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.8),0_0_35px_rgba(212,175,55,0.15)] group">
                 {/* Inner Gold Inset Frame */}
-                <div className="absolute inset-2.5 sm:inset-3 border border-amber-500/25 dark:border-amber-500/25 border-amber-600/30 rounded-xl pointer-events-none" />
+                <div className="absolute inset-2.5 sm:inset-3 border border-amber-500/20 dark:border-amber-500/25 rounded-xl pointer-events-none" />
 
                 {/* Top-Right & Bottom-Left Gold Corner Accents */}
                 <div className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 w-4 h-4 sm:w-5 sm:h-5 border-t-2 border-r-2 border-amber-500 dark:border-amber-400 pointer-events-none" />
@@ -120,10 +120,10 @@ export function ProductShowcase() {
       </section>
 
       {/* ================= SECTION 2: PRIMUS COPHEE (SPC) CAMPAIGN ================= */}
-      <section className="relative overflow-hidden bg-black/40 dark:bg-black/40 bg-[#F4ECE1]/85 backdrop-blur-xl border-y border-amber-500/30 dark:border-amber-500/30 border-[#D4AF37]/35 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
+      <section className="relative overflow-hidden bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#FAF7F2] backdrop-blur-xl border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
         {/* Ambient Subtle Glow */}
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-950/20 dark:bg-blue-950/20 bg-amber-400/10 rounded-full blur-[150px] pointer-events-none" />
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-950/15 dark:bg-amber-950/15 bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-amber-500/5 dark:bg-blue-950/20 bg-amber-400/10 rounded-full blur-[150px] pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-500/5 dark:bg-amber-950/15 bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
@@ -171,9 +171,9 @@ export function ProductShowcase() {
 
             {/* Visual Media Column with Creative Framing & Corner Lips */}
             <div className="lg:col-span-6 relative">
-              <div className="relative w-full h-[290px] sm:h-[420px] lg:h-[500px] rounded-2xl bg-black/60 dark:bg-black/60 bg-white/90 backdrop-blur-md border border-amber-500/40 dark:border-amber-500/40 border-[#D4AF37]/40 p-4 sm:p-8 flex items-center justify-center shadow-[0_25px_70px_rgba(0,0,0,0.8),0_0_35px_rgba(212,175,55,0.15)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.8),0_0_35px_rgba(212,175,55,0.15)] shadow-[0_15px_50px_rgba(184,134,11,0.1)] group">
+              <div className="relative w-full h-[290px] sm:h-[420px] lg:h-[500px] rounded-2xl bg-[#0C0C0F] dark:bg-[#0C0C0F] bg-white border border-[#D4AF37]/35 dark:border-amber-500/40 p-4 sm:p-8 flex items-center justify-center shadow-[0_10px_35px_rgba(184,134,11,0.08)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.8),0_0_35px_rgba(212,175,55,0.15)] group">
                 {/* Inner Gold Inset Frame */}
-                <div className="absolute inset-2.5 sm:inset-3 border border-amber-500/25 dark:border-amber-500/25 border-amber-600/30 rounded-xl pointer-events-none" />
+                <div className="absolute inset-2.5 sm:inset-3 border border-amber-500/20 dark:border-amber-500/25 rounded-xl pointer-events-none" />
 
                 {/* Top-Right & Bottom-Left Gold Corner Accents */}
                 <div className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 w-4 h-4 sm:w-5 sm:h-5 border-t-2 border-r-2 border-amber-500 dark:border-amber-400 pointer-events-none" />
