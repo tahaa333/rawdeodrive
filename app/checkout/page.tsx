@@ -286,7 +286,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white pt-32 pb-20 text-center space-y-6">
+      <div className="min-h-screen bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white pt-32 pb-20 text-center space-y-6">
         <h1 className="text-3xl font-serif-luxury text-gold-gradient">Your Bag is Empty</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">Please add items to your cart before proceeding to checkout.</p>
         <Link
@@ -300,7 +300,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white pt-28 pb-28 min-h-screen transition-colors duration-500">
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white pt-28 pb-28 min-h-screen transition-colors duration-500">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Checkout Header */}
         <div className="text-center space-y-3 mb-12">

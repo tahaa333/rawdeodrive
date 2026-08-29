@@ -9,8 +9,8 @@ import { formatPrice } from '@/lib/utils';
 export function ProductShowcase() {
   return (
     <div className="space-y-10 sm:space-y-16 py-6 sm:py-12">
-      {/* ================= SECTION 1: S3X COPHEE CAMPAIGN ================= */}
-      <section className="relative overflow-hidden bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#FAF7F2] backdrop-blur-xl border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
+      {/* ================= SECTION 1: S3X COPHEE CAMPAIGN (with Noise Grain) ================= */}
+      <section className="section-noise-grain relative overflow-hidden bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#FAF4EB] backdrop-blur-xl border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
         {/* Ambient Subtle Glow */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-500/5 dark:bg-red-950/20 bg-amber-500/10 rounded-full blur-[150px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-amber-500/5 dark:bg-amber-950/15 bg-amber-400/10 rounded-full blur-[130px] pointer-events-none" />
@@ -119,8 +119,8 @@ export function ProductShowcase() {
         </div>
       </section>
 
-      {/* ================= SECTION 2: PRIMUS COPHEE (SPC) CAMPAIGN ================= */}
-      <section className="relative overflow-hidden bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#FAF7F2] backdrop-blur-xl border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
+      {/* ================= SECTION 2: PRIMUS COPHEE (SPC) CAMPAIGN (with Noise Grain) ================= */}
+      <section className="section-noise-grain relative overflow-hidden bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#FAF4EB] backdrop-blur-xl border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 py-10 sm:py-16 lg:py-20 shadow-2xl transition-colors duration-500">
         {/* Ambient Subtle Glow */}
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-amber-500/5 dark:bg-blue-950/20 bg-amber-400/10 rounded-full blur-[150px] pointer-events-none" />
         <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-500/5 dark:bg-amber-950/15 bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />

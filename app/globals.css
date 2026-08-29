@@ -27,24 +27,24 @@
 }
 
 /* =========================================================
-   IMPERIAL ALABASTER & LIQUID GOLD LIGHT MODE PALETTE (Warm White)
+   IMPERIAL ALABASTER & LIQUID GOLD LIGHT MODE PALETTE (Warm Ivory Linen)
    ========================================================= */
 html.light,
 [data-theme="light"] {
-  --background: 40 38% 97%;
+  --background: 38 48% 95.5%;
   --foreground: 30 25% 10%;
-  --card: 40 35% 99%;
+  --card: 38 42% 98.5%;
   --card-foreground: 30 25% 10%;
-  --popover: 40 35% 99%;
+  --popover: 38 42% 98.5%;
   --popover-foreground: 30 25% 10%;
   --primary: 43 65% 45%;
-  --primary-foreground: 40 38% 97%;
-  --secondary: 40 25% 94%;
+  --primary-foreground: 38 48% 95.5%;
+  --secondary: 38 30% 92%;
   --secondary-foreground: 30 25% 10%;
-  --muted: 40 20% 92%;
+  --muted: 38 25% 90%;
   --muted-foreground: 30 15% 38%;
   --accent: 43 65% 45%;
-  --accent-foreground: 40 38% 97%;
+  --accent-foreground: 38 48% 95.5%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
   --border: 43 45% 82%;
@@ -68,10 +68,10 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-/* Warm White Canvas in Light Mode */
+/* Warm Linen Canvas in Light Mode */
 html.light body,
 [data-theme="light"] body {
-  background-color: #FAF7F2;
+  background-color: #FAF4EB;
   color: #18130E;
 }
 
@@ -86,8 +86,36 @@ html.light body::before,
   height: 100vh;
   pointer-events: none;
   z-index: 999;
-  opacity: 0.032;
+  opacity: 0.038;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Dedicated Section Tactile Noise Grain Overlay */
+.section-noise-grain {
+  position: relative;
+}
+
+.section-noise-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='sectionNoiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23sectionNoiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+html.dark .section-noise-grain::before,
+[data-theme="dark"] .section-noise-grain::before {
+  opacity: 0.045;
+  mix-blend-mode: screen;
+}
+
+html.light .section-noise-grain::before,
+[data-theme="light"] .section-noise-grain::before {
+  opacity: 0.065;
+  mix-blend-mode: multiply;
 }
 
 h1, h2, h3, h4, h5, h6 {

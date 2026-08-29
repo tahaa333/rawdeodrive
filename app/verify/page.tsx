@@ -171,7 +171,7 @@ function VerifyContent() {
 
 export default function VerifyPage() {
   return (
-    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white pt-32 pb-28 min-h-screen flex items-center justify-center transition-colors duration-500">
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white pt-32 pb-28 min-h-screen flex items-center justify-center transition-colors duration-500">
       <div className="max-w-md w-full mx-auto px-4 sm:px-6">
         <Suspense fallback={<div className="text-center text-xs text-amber-800 dark:text-amber-400 font-mono">Loading security gate...</div>}>
           <VerifyContent />

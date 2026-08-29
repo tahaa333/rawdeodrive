@@ -90,7 +90,7 @@ function CheckoutSuccessContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white pt-32 pb-28 min-h-screen flex items-center justify-center transition-colors duration-500">
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white pt-32 pb-28 min-h-screen flex items-center justify-center transition-colors duration-500">
       <Suspense fallback={<div className="text-center text-xs text-amber-700 dark:text-amber-400 font-mono">Loading confirmation vault...</div>}>
         <CheckoutSuccessContent />
       </Suspense>

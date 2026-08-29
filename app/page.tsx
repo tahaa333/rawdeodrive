@@ -44,47 +44,47 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="relative flex flex-col w-full bg-[#050505] dark:bg-[#050505] bg-[#FAF7F2] text-[#18130E] dark:text-white overflow-hidden min-h-screen transition-colors duration-500">
+    <div className="relative flex flex-col w-full bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white overflow-hidden min-h-screen transition-colors duration-500">
       {/* 1. HERO CAROUSEL (Top showcase without silhouettes) */}
       <div className="relative z-20">
         <HeroCarousel slides={heroSlides} />
       </div>
 
-      {/* 2. PC DESKTOP SILHOUETTE BACKGROUND LAYER (Active only in dark mode across dark sections) */}
-      <div className="hidden dark:lg:block pointer-events-none absolute inset-x-0 top-[85vh] bottom-0 z-0 overflow-hidden">
+      {/* 2. PC DESKTOP SILHOUETTE BACKGROUND LAYER (Active in both light and dark modes) */}
+      <div className="hidden lg:block pointer-events-none absolute inset-x-0 top-[85vh] bottom-0 z-0 overflow-hidden">
         {/* Left Side: Male Silhouette */}
-        <div className="fixed top-24 left-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 mix-blend-screen select-none">
+        <div className="fixed top-24 left-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 dark:opacity-25 mix-blend-multiply dark:mix-blend-screen select-none transition-opacity duration-500">
           <Image
             src="/assets/images/male.png"
             alt="RAWdeoDRIVE Masculine Silhouette"
             fill
-            className="object-contain object-left-top filter grayscale contrast-125 brightness-95"
+            className="object-contain object-left-top filter grayscale contrast-150 brightness-75 dark:brightness-95 dark:contrast-125"
             priority
           />
           {/* Subtle horizontal & vertical gradient masks */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#050505] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/40 via-transparent to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#FAF4EB] dark:to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF4EB]/50 dark:from-[#050505]/40 via-transparent to-[#FAF4EB] dark:to-[#050505] pointer-events-none" />
         </div>
 
         {/* Right Side: Female Silhouette */}
-        <div className="fixed top-24 right-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 mix-blend-screen select-none">
+        <div className="fixed top-24 right-0 w-[380px] xl:w-[480px] 2xl:w-[540px] h-[85vh] pointer-events-none z-0 opacity-20 dark:opacity-25 mix-blend-multiply dark:mix-blend-screen select-none transition-opacity duration-500">
           <Image
             src="/assets/images/female.png"
             alt="RAWdeoDRIVE Feminine Silhouette"
             fill
-            className="object-contain object-right-top filter grayscale contrast-125 brightness-95"
+            className="object-contain object-right-top filter grayscale contrast-150 brightness-75 dark:brightness-95 dark:contrast-125"
             priority
           />
           {/* Subtle horizontal & vertical gradient masks */}
-          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#050505] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/40 via-transparent to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#FAF4EB] dark:to-[#050505] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF4EB]/50 dark:from-[#050505]/40 via-transparent to-[#FAF4EB] dark:to-[#050505] pointer-events-none" />
         </div>
       </div>
 
       {/* 3. MAIN HOMEPAGE CONTENT (Rendered with relative z-10 for supreme contrast & elegance) */}
       <div className="relative z-10 flex flex-col w-full">
-        {/* 2. ABOUT COMPANY SECTION (Summary on Homepage) */}
-        <section className="relative py-12 sm:py-20 lg:py-24 bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#F5EFEB]/90 backdrop-blur-sm border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 overflow-hidden">
+        {/* 2. ABOUT COMPANY SECTION (Summary on Homepage with Noise Grain) */}
+        <section className="section-noise-grain relative py-12 sm:py-20 lg:py-24 bg-[#08080A]/85 dark:bg-[#08080A]/85 bg-[#F5EFEB]/90 backdrop-blur-sm border-y border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 overflow-hidden">
           {/* Vertical Yellow Strip with Social Media Channels on Right Edge */}
           <div className="absolute right-0 top-1/2 -translate-y-1/2 bg-[#D4AF37] text-black py-3 sm:py-4 px-1.5 sm:px-2.5 rounded-l-md shadow-[0_0_20px_rgba(212,175,55,0.4)] flex flex-col items-center space-y-3 sm:space-y-3.5 z-20">
             <a
@@ -155,37 +155,39 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. MAIN PRODUCT CATALOGUE SECTION */}
-        <section className="py-12 sm:py-20 lg:py-24 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
-          <div className="text-center space-y-2.5 sm:space-y-4 mb-8 sm:mb-16">
-            <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.3em] text-amber-600 dark:text-amber-400 font-semibold">
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Featured Formulations</span>
+        {/* 3. MAIN PRODUCT CATALOGUE SECTION (Featured Products with Noise Grain) */}
+        <section className="section-noise-grain py-12 sm:py-20 lg:py-24 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full rounded-2xl">
+          <div className="relative z-10">
+            <div className="text-center space-y-2.5 sm:space-y-4 mb-8 sm:mb-16">
+              <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.3em] text-amber-600 dark:text-amber-400 font-semibold">
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span>Featured Formulations</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-zinc-900 dark:text-white tracking-tight">
+                The RAWdeoDRIVE™ Collection
+              </h2>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto font-light">
+                Artisanal caffeine-free instant Cophee elixirs and botanical face oils. Handcrafted for supreme sensation, vitality, and physical presence.
+              </p>
             </div>
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-zinc-900 dark:text-white tracking-tight">
-              The RAWdeoDRIVE™ Collection
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto font-light">
-              Artisanal caffeine-free instant Cophee elixirs and botanical face oils. Handcrafted for supreme sensation, vitality, and physical presence.
-            </p>
-          </div>
 
-          {/* Product Grid: 2-Column on Mobile, 4-Column on Desktop */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-            {catalogueProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+            {/* Product Grid: 2-Column on Mobile, 4-Column on Desktop */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+              {catalogueProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
 
-          {/* SHOP MORE Button */}
-          <div className="mt-8 sm:mt-16 text-center px-4">
-            <Link
-              href="/shop"
-              className="inline-flex items-center justify-center space-x-2.5 px-6 sm:px-10 py-3 sm:py-4 bg-gold-gradient text-black font-extrabold text-[11px] sm:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.35)] hover:shadow-[0_0_40px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300 text-center max-w-full"
-            >
-              <span className="whitespace-nowrap">SHOP MORE FORMULATIONS</span>
-              <ArrowRight className="w-4 h-4 flex-shrink-0" />
-            </Link>
+            {/* SHOP MORE Button */}
+            <div className="mt-8 sm:mt-16 text-center px-4">
+              <Link
+                href="/shop"
+                className="inline-flex items-center justify-center space-x-2.5 px-6 sm:px-10 py-3 sm:py-4 bg-gold-gradient text-black font-extrabold text-[11px] sm:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase rounded-sm shadow-[0_0_30px_rgba(212,175,55,0.35)] hover:shadow-[0_0_40px_rgba(212,175,55,0.6)] hover:scale-105 transition-all duration-300 text-center max-w-full"
+              >
+                <span className="whitespace-nowrap">SHOP MORE FORMULATIONS</span>
+                <ArrowRight className="w-4 h-4 flex-shrink-0" />
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -199,7 +201,7 @@ export default async function HomePage() {
         <FAQSection faqs={faqs} />
 
         {/* 7. POWERFUL BRAND CALL-TO-ACTION (CTA SECTION) */}
-        <section className="relative py-12 sm:py-20 lg:py-24 bg-gradient-to-b dark:from-[#0A0A0E]/90 dark:via-[#111116]/90 dark:to-[#050505] from-[#F5EFEB] via-[#EFE7DC] to-[#FAF7F2] border-t border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 text-center overflow-hidden">
+        <section className="relative py-12 sm:py-20 lg:py-24 bg-gradient-to-b dark:from-[#0A0A0E]/90 dark:via-[#111116]/90 dark:to-[#050505] from-[#F5EFEB] via-[#EFE7DC] to-[#FAF4EB] border-t border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 text-center overflow-hidden">
           <div className="absolute inset-0 bg-dark-radial pointer-events-none opacity-80" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 dark:bg-amber-500/10 bg-amber-400/15 rounded-full blur-[130px] pointer-events-none" />
 
