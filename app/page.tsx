@@ -155,10 +155,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. MAIN PRODUCT CATALOGUE SECTION (Featured Products with Noise Grain) */}
-        <section className="section-noise-grain py-12 sm:py-20 lg:py-24 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full rounded-2xl">
-          <div className="relative z-10">
-            <div className="text-center space-y-2.5 sm:space-y-4 mb-8 sm:mb-16">
+        {/* 3. MAIN PRODUCT CATALOGUE / SHOP SECTION */}
+        <section className="py-12 sm:py-20 lg:py-24 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
+          <div className="text-center space-y-2.5 sm:space-y-4 mb-8 sm:mb-16">
               <div className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.3em] text-amber-600 dark:text-amber-400 font-semibold">
                 <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>Featured Formulations</span>
@@ -188,7 +187,6 @@ export default async function HomePage() {
                 <ArrowRight className="w-4 h-4 flex-shrink-0" />
               </Link>
             </div>
-          </div>
         </section>
 
         {/* 4. PRODUCT SHOWCASE SECTIONS (S3X COPHEE & PRIMUS COPHEE EDITORIALS) */}

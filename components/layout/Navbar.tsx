@@ -159,11 +159,20 @@ export function Navbar() {
             <div className="col-span-2 flex justify-center">
               <Link href="/" className="group relative block" title="RAWdeoDRIVE Homepage">
                 <div className="relative w-28 h-16 sm:w-32 sm:h-18 transition-transform duration-500 group-hover:scale-105">
+                  {/* Dark Mode: logo.png */}
                   <Image
                     src="/assets/images/logo.png"
                     alt="RAWdeoDRIVE Primary Logo"
                     fill
-                    className="object-contain drop-shadow-[0_0_15px_rgba(212,175,55,0.45)]"
+                    className="object-contain drop-shadow-[0_0_15px_rgba(212,175,55,0.45)] hidden dark:block"
+                    priority
+                  />
+                  {/* Light Mode: bluelogo.png */}
+                  <Image
+                    src="/assets/images/bluelogo.png"
+                    alt="RAWdeoDRIVE Primary Logo"
+                    fill
+                    className="object-contain drop-shadow-[0_0_15px_rgba(212,175,55,0.25)] block dark:hidden"
                     priority
                   />
                 </div>
@@ -260,11 +269,19 @@ export function Navbar() {
             {/* Both Logos Side by Side on Mobile */}
             <Link href="/" className="flex items-center space-x-3" onClick={() => setMobileMenuOpen(false)}>
               <div className="relative w-12 h-12">
+                {/* Dark Mode: logo.png */}
                 <Image
                   src="/assets/images/logo.png"
                   alt="RAWdeoDRIVE Primary Logo"
                   fill
-                  className="object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.3)]"
+                  className="object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.3)] hidden dark:block"
+                />
+                {/* Light Mode: bluelogo.png */}
+                <Image
+                  src="/assets/images/bluelogo.png"
+                  alt="RAWdeoDRIVE Primary Logo"
+                  fill
+                  className="object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.2)] block dark:hidden"
                 />
               </div>
               <div className="relative h-5 w-24">
