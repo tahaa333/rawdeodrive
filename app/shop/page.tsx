@@ -75,12 +75,12 @@ export default function ShopPage() {
   }, [products, searchQuery, selectedCategory, selectedSort, onlySale, onlyInStock]);
 
   return (
-    <div className="bg-[#050505] text-white pt-28 pb-24 min-h-screen">
+    <div className="bg-[#050505] dark:bg-[#050505] bg-[#FBF9F5] text-zinc-900 dark:text-white min-h-screen py-12 pt-28 sm:pt-36 transition-colors duration-500">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Title */}
         <div className="text-center space-y-4 mb-12">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/40 border border-amber-600/30 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
+            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span>Curated Collection</span>
           </div>
 
@@ -88,35 +88,35 @@ export default function ShopPage() {
             THE APOTHECARY & SHOP
           </h1>
 
-          <p className="text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto font-light">
+          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto font-light">
             Explore our signature caffeine-free Cophee instant elixirs and artisanal cold-pressed botanical face oils.
           </p>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="bg-[#0C0C0E] border border-amber-500/20 p-4 sm:p-6 rounded-md mb-12 space-y-6 shadow-xl">
+        <div className="bg-white dark:bg-[#0C0C0E] border border-[#D4AF37]/30 dark:border-amber-500/20 p-4 sm:p-6 rounded-md mb-12 space-y-6 shadow-[0_4px_25px_rgba(184,134,11,0.06)] dark:shadow-xl">
           <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
             {/* Search Input */}
             <div className="relative w-full md:w-96">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 dark:text-zinc-500" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by formulation, ingredient, or ritual..."
-                className="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-700 text-white text-xs rounded focus:outline-none focus:border-amber-400 placeholder:text-zinc-500"
+                className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white text-xs rounded focus:outline-none focus:border-amber-500 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
               />
             </div>
 
             {/* Sort Select */}
             <div className="flex items-center space-x-3 w-full md:w-auto justify-end">
-              <span className="text-xs text-zinc-400 uppercase tracking-wider hidden sm:inline-block">
+              <span className="text-xs text-zinc-600 dark:text-zinc-400 uppercase tracking-wider hidden sm:inline-block">
                 Sort By:
               </span>
               <select
                 value={selectedSort}
                 onChange={(e) => setSelectedSort(e.target.value)}
-                className="bg-zinc-950 border border-zinc-700 text-amber-300 text-xs rounded px-3 py-2.5 focus:outline-none focus:border-amber-400"
+                className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-amber-800 dark:text-amber-300 text-xs rounded px-3 py-2.5 focus:outline-none focus:border-amber-500"
               >
                 <option value="featured">Featured Collection</option>
                 <option value="price_asc">Price: Low to High</option>
@@ -127,7 +127,7 @@ export default function ShopPage() {
           </div>
 
           {/* Categories Tabs & Toggle Filters */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
             <div className="flex flex-wrap gap-2">
               {categories.map((cat) => {
                 const isSelected = selectedCategory === cat.id;
@@ -137,8 +137,8 @@ export default function ShopPage() {
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`px-4 py-2 text-xs font-semibold tracking-wider uppercase rounded-sm transition-all ${
                       isSelected
-                        ? 'bg-gold-gradient text-black shadow-md'
-                        : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
+                        ? 'bg-gold-gradient text-black shadow-md font-bold'
+                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-400 hover:text-black dark:hover:text-white border border-zinc-300 dark:border-zinc-800'
                     }`}
                   >
                     {cat.label}
@@ -147,23 +147,23 @@ export default function ShopPage() {
               })}
             </div>
 
-            <div className="flex items-center space-x-6 text-xs text-zinc-400">
-              <label className="flex items-center space-x-2 cursor-pointer hover:text-white transition-colors">
+            <div className="flex items-center space-x-6 text-xs text-zinc-600 dark:text-zinc-400">
+              <label className="flex items-center space-x-2 cursor-pointer hover:text-black dark:hover:text-white transition-colors">
                 <input
                   type="checkbox"
                   checked={onlySale}
                   onChange={(e) => setOnlySale(e.target.checked)}
-                  className="rounded border-zinc-700 text-amber-400 focus:ring-amber-400 bg-zinc-950"
+                  className="rounded border-zinc-300 dark:border-zinc-700 text-amber-500 focus:ring-amber-400 bg-white dark:bg-zinc-950"
                 />
                 <span>Privilege Offers Only</span>
               </label>
 
-              <label className="flex items-center space-x-2 cursor-pointer hover:text-white transition-colors">
+              <label className="flex items-center space-x-2 cursor-pointer hover:text-black dark:hover:text-white transition-colors">
                 <input
                   type="checkbox"
                   checked={onlyInStock}
                   onChange={(e) => setOnlyInStock(e.target.checked)}
-                  className="rounded border-zinc-700 text-amber-400 focus:ring-amber-400 bg-zinc-950"
+                  className="rounded border-zinc-300 dark:border-zinc-700 text-amber-500 focus:ring-amber-400 bg-white dark:bg-zinc-950"
                 />
                 <span>In Stock Only</span>
               </label>

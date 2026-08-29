@@ -86,7 +86,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
   return (
     <section
-      className="relative w-full min-h-[80vh] sm:min-h-[88vh] lg:min-h-[95vh] bg-[#050505] overflow-hidden flex items-center pt-20 sm:pt-28 pb-10 sm:pb-16 select-none"
+      className="relative w-full min-h-[80vh] sm:min-h-[88vh] lg:min-h-[95vh] bg-[#050505] dark:bg-[#050505] bg-[#FBF9F5] overflow-hidden flex items-center pt-20 sm:pt-28 pb-10 sm:pb-16 select-none transition-colors duration-500"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -97,7 +97,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
     >
       {/* Background Ambience & Lighting */}
       <div className="absolute inset-0 bg-dark-radial pointer-events-none opacity-90" />
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-amber-500/10 dark:bg-amber-500/10 bg-amber-400/15 rounded-full blur-[140px] pointer-events-none" />
 
       {/* Slides Container */}
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
@@ -120,7 +120,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                 <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-center lg:text-left order-2 lg:order-1">
                   {/* Brand Statement / Tagline (Hidden on first slide as requested) */}
                   {slide.tagline && index !== 0 && (
-                    <div className="inline-block px-3 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-[10px] sm:text-xs tracking-[0.25em] uppercase font-semibold">
+                    <div className="inline-block px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/40 border border-amber-600/30 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-[10px] sm:text-xs tracking-[0.25em] uppercase font-semibold">
                       {slide.tagline}
                     </div>
                   )}
@@ -132,14 +132,14 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
                   {/* Subtitle if present */}
                   {slide.subtitle && (
-                    <p className="text-sm sm:text-lg font-serif-luxury text-amber-200/90 font-medium">
+                    <p className="text-sm sm:text-lg font-serif-luxury text-amber-900/90 dark:text-amber-200/90 font-medium">
                       {slide.subtitle}
                     </p>
                   )}
 
                   {/* Body Description */}
                   {slide.description && (
-                    <p className="text-xs sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0 font-light">
+                    <p className="text-xs sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0 font-light">
                       {slide.description}
                     </p>
                   )}
@@ -157,7 +157,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                     {slide.secondaryCtaText && slide.secondaryCtaUrl && (
                       <Link
                         href={slide.secondaryCtaUrl}
-                        className="w-full sm:w-auto px-7 sm:px-8 py-3.5 sm:py-4 bg-transparent border border-amber-500/40 text-amber-300 font-semibold text-[11px] sm:text-xs tracking-[0.2em] uppercase rounded-sm hover:bg-amber-500/10 hover:border-amber-400 transition-all duration-300 flex items-center justify-center text-center"
+                        className="w-full sm:w-auto px-7 sm:px-8 py-3.5 sm:py-4 bg-transparent border border-amber-600/40 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 font-semibold text-[11px] sm:text-xs tracking-[0.2em] uppercase rounded-sm hover:bg-amber-500/10 hover:border-amber-500 transition-all duration-300 flex items-center justify-center text-center"
                       >
                         <span className="whitespace-nowrap">{slide.secondaryCtaText}</span>
                       </Link>
@@ -194,14 +194,14 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
         <>
           <button
             onClick={prevSlide}
-            className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/60 border border-amber-500/30 text-amber-300 hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
+            className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-white/80 dark:bg-black/60 border border-amber-500/30 text-amber-800 dark:text-amber-300 hover:text-black dark:hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
             aria-label="Previous Slide"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
           <button
             onClick={nextSlide}
-            className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/60 border border-amber-500/30 text-amber-300 hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
+            className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-white/80 dark:bg-black/60 border border-amber-500/30 text-amber-800 dark:text-amber-300 hover:text-black dark:hover:text-white hover:bg-amber-500/20 hover:border-amber-400 transition-all duration-300 shadow-xl"
             aria-label="Next Slide"
           >
             <ChevronRight className="w-6 h-6" />

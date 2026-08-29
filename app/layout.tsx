@@ -105,7 +105,7 @@ export default function RootLayout({
           </>
         )}
       </head>
-      <body className="bg-[#050505] text-white min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-black">
+      <body className="bg-[#050505] dark:bg-[#050505] text-[#18130E] dark:text-white min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-black">
         <ThemeProvider>
           <CartProvider>
             <Navbar />

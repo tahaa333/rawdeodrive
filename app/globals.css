@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Montserrat:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Montserrat:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@400;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -26,6 +26,32 @@
   --ring: 43 65% 52%;
 }
 
+/* =========================================================
+   IMPERIAL ALABASTER & LIQUID GOLD LIGHT MODE PALETTE
+   ========================================================= */
+html.light,
+[data-theme="light"] {
+  --background: 40 33% 97%;
+  --foreground: 30 25% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 30 25% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 30 25% 10%;
+  --primary: 43 65% 45%;
+  --primary-foreground: 40 33% 97%;
+  --secondary: 40 20% 94%;
+  --secondary-foreground: 30 25% 10%;
+  --muted: 40 20% 92%;
+  --muted-foreground: 30 15% 38%;
+  --accent: 43 65% 45%;
+  --accent-foreground: 40 33% 97%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 43 45% 82%;
+  --input: 43 30% 88%;
+  --ring: 43 65% 45%;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -39,6 +65,13 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+html.light body,
+[data-theme="light"] body {
+  background-color: #FBF9F5;
+  color: #18130E;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -203,4 +236,43 @@ h1, h2, h3, h4, h5, h6 {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+/* =========================================================
+   LIGHT MODE SMART UTILITIES & OVERRIDES
+   ========================================================= */
+html.light .text-gold-gradient,
+[data-theme="light"] .text-gold-gradient {
+  background: linear-gradient(135deg, #18130E 0%, #A67C1E 35%, #D4AF37 70%, #7A5B12 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.light .glass-panel,
+[data-theme="light"] .glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 10px 30px rgba(184, 134, 11, 0.08);
+}
+
+html.light ::-webkit-scrollbar-track,
+[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #F5EFEB;
+}
+
+html.light ::-webkit-scrollbar-thumb,
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #D9CFC4;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover,
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
+}
+
+html.light .bg-dark-radial,
+[data-theme="light"] .bg-dark-radial {
+  background: radial-gradient(circle at center, #F4ECE2 0%, #FBF9F5 100%);
 }

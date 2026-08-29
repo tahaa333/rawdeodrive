@@ -80,22 +80,22 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
       className="relative py-12 sm:py-20 lg:py-24 bg-transparent border-t border-amber-500/20 w-full overflow-hidden select-none"
     >
       {/* Subtle background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/5 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/5 dark:bg-amber-500/5 bg-amber-400/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6 sm:space-y-10 lg:space-y-12">
         {/* Section Header */}
         <div className="text-center space-y-2.5 sm:space-y-4 max-w-3xl mx-auto">
           {/* Pill is hidden on mobile screens, shown on sm+ */}
-          <div className="hidden sm:inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <div className="hidden sm:inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/40 border border-amber-600/30 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs tracking-[0.3em] uppercase font-semibold">
+            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span>Client Endorsements & Experiences</span>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-white tracking-tight">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif-luxury font-black text-zinc-900 dark:text-white tracking-tight">
             Voices of the RAWdeoDRIVE™ Circle
           </h2>
 
-          <p className="text-xs sm:text-sm text-zinc-400 font-light leading-relaxed">
+          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-light leading-relaxed">
             Refined experiences shared by our private circle of connoisseurs, somatic practitioners, and visionary leaders.
           </p>
         </div>
@@ -114,7 +114,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
             {activeTestimonials.map((item) => (
               <div
                 key={item.id}
-                className="bg-[#0C0C0F]/65 backdrop-blur-md border border-zinc-800/80 hover:border-amber-500/50 rounded-lg p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-xl transition-all duration-300 relative flex flex-col justify-between group"
+                className="bg-white/85 dark:bg-[#0C0C0F]/65 backdrop-blur-md border border-[#D4AF37]/30 dark:border-zinc-800/80 hover:border-amber-500 dark:hover:border-amber-500/50 rounded-lg p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-[0_4px_20px_rgba(184,134,11,0.06)] dark:shadow-xl transition-all duration-300 relative flex flex-col justify-between group"
               >
                 {/* Top Row: Stars + Verified Badge + Tag */}
                 <div className="space-y-4">
@@ -126,13 +126,13 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
                           className={`w-3.5 h-3.5 ${
                             i < item.rating
                               ? 'fill-amber-400 text-amber-400'
-                              : 'text-zinc-700'
+                              : 'text-zinc-300 dark:text-zinc-700'
                           }`}
                         />
                       ))}
                     </div>
 
-                    <div className="flex items-center space-x-1 text-[10px] text-emerald-400 font-mono font-medium">
+                    <div className="flex items-center space-x-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium">
                       <ShieldCheck className="w-3.5 h-3.5" />
                       <span>Verified Client</span>
                     </div>
@@ -140,22 +140,22 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
 
                   {/* Product Tag */}
                   {item.productTag && (
-                    <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-zinc-950 border border-zinc-800 rounded text-[10px] text-amber-300/90 font-mono font-semibold">
-                      <Tag className="w-3 h-3 text-amber-400" />
+                    <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-amber-50 dark:bg-zinc-950 border border-amber-200 dark:border-zinc-800 rounded text-[10px] text-amber-900 dark:text-amber-300/90 font-mono font-semibold">
+                      <Tag className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                       <span>{item.productTag}</span>
                     </div>
                   )}
 
                   {/* Quote */}
-                  <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed font-light italic relative">
+                  <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 leading-relaxed font-light italic relative">
                     &ldquo;{item.quote}&rdquo;
                   </p>
                 </div>
 
                 {/* Bottom Row: Client Avatar & Identity */}
-                <div className="pt-4 border-t border-zinc-800/80 flex items-center space-x-3.5 mt-4">
+                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center space-x-3.5 mt-4">
                   {item.avatarUrl ? (
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-500/40 bg-zinc-900 flex-shrink-0 shadow-[0_0_10px_rgba(212,175,55,0.2)]">
+                    <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-500/40 bg-zinc-100 dark:bg-zinc-900 flex-shrink-0 shadow-[0_0_10px_rgba(212,175,55,0.2)]">
                       <Image
                         src={item.avatarUrl}
                         alt={item.clientName}
@@ -164,16 +164,16 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
                       />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-zinc-900 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-xs font-mono flex-shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-amber-500/40 flex items-center justify-center text-amber-700 dark:text-amber-400 font-bold text-xs font-mono flex-shrink-0">
                       {item.clientName.charAt(0)}
                     </div>
                   )}
 
                   <div>
-                    <h3 className="font-bold text-white text-sm font-serif-luxury tracking-wide">
+                    <h3 className="font-bold text-zinc-900 dark:text-white text-sm font-serif-luxury tracking-wide">
                       {item.clientName}
                     </h3>
-                    <p className="text-[11px] text-zinc-400 font-light">
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400 font-light">
                       {item.clientRole} {item.location ? `· ${item.location}` : ''}
                     </p>
                   </div>
@@ -190,7 +190,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
             <button
               onClick={prevSlide}
               aria-label="Previous testimonials slide"
-              className="p-2.5 rounded-full bg-zinc-900/90 border border-zinc-800 hover:border-amber-400 text-zinc-400 hover:text-amber-300 transition-all shadow-md active:scale-95"
+              className="p-2.5 rounded-full bg-white dark:bg-zinc-900/90 border border-zinc-300 dark:border-zinc-800 hover:border-amber-400 text-zinc-700 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-all shadow-md active:scale-95"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -205,7 +205,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     currentSlide === idx
                       ? 'w-8 bg-gold-gradient shadow-[0_0_10px_rgba(212,175,55,0.5)]'
-                      : 'w-2 bg-zinc-800 hover:bg-zinc-700'
+                      : 'w-2 bg-zinc-300 dark:bg-zinc-800 hover:bg-zinc-400 dark:hover:bg-zinc-700'
                   }`}
                 />
               ))}
@@ -215,7 +215,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
             <button
               onClick={nextSlide}
               aria-label="Next testimonials slide"
-              className="p-2.5 rounded-full bg-zinc-900/90 border border-zinc-800 hover:border-amber-400 text-zinc-400 hover:text-amber-300 transition-all shadow-md active:scale-95"
+              className="p-2.5 rounded-full bg-white dark:bg-zinc-900/90 border border-zinc-300 dark:border-zinc-800 hover:border-amber-400 text-zinc-700 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-all shadow-md active:scale-95"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

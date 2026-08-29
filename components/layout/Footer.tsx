@@ -25,47 +25,47 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#050507] border-t border-amber-500/20 text-zinc-300 pt-16 pb-12 transition-colors">
+    <footer className="bg-[#050507] dark:bg-[#050507] bg-[#F7F2EB] border-t border-amber-500/20 dark:border-amber-500/20 border-[#D4AF37]/30 text-zinc-700 dark:text-zinc-300 pt-16 pb-12 transition-colors duration-500">
       {/* Brand Value Props Banner */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 border-b border-zinc-800/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 border-b border-zinc-300 dark:border-zinc-800/80">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
           <div className="flex flex-col md:flex-row items-center md:items-start space-y-3 md:space-y-0 md:space-x-4">
-            <div className="p-3 bg-zinc-900/80 border border-amber-500/30 rounded-full text-amber-400">
+            <div className="p-3 bg-white dark:bg-zinc-900/80 border border-amber-500/30 rounded-full text-amber-700 dark:text-amber-400 shadow-sm">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-300">
+              <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-900 dark:text-amber-300">
                 100% Caffeine-Free Elixirs
               </h4>
-              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
                 Dual-extracted adaptogens & pure botanicals. Zero jitters, zero crashes.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col md:flex-row items-center md:items-start space-y-3 md:space-y-0 md:space-x-4">
-            <div className="p-3 bg-zinc-900/80 border border-amber-500/30 rounded-full text-amber-400">
+            <div className="p-3 bg-white dark:bg-zinc-900/80 border border-amber-500/30 rounded-full text-amber-700 dark:text-amber-400 shadow-sm">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-300">
+              <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-900 dark:text-amber-300">
                 Third-Party Lab Tested
               </h4>
-              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
                 Rigorous assays for purity, potency, heavy metals, and zero adulterants.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col md:flex-row items-center md:items-start space-y-3 md:space-y-0 md:space-x-4">
-            <div className="p-3 bg-zinc-900/80 border border-amber-500/30 rounded-full text-amber-400">
+            <div className="p-3 bg-white dark:bg-zinc-900/80 border border-amber-500/30 rounded-full text-amber-700 dark:text-amber-400 shadow-sm">
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-300">
+              <h4 className="text-xs uppercase tracking-[0.2em] font-bold text-amber-900 dark:text-amber-300">
                 US Priority Dispatch
               </h4>
-              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
                 Complimentary tracked courier delivery available nationwide.
               </p>
             </div>
@@ -92,25 +92,25 @@ export function Footer() {
                     src="/assets/images/rawwhite.png"
                     alt="RAWdeoDRIVE™"
                     fill
-                    className="object-contain object-left"
+                    className="object-contain object-left filter dark:brightness-110 dark:invert-0 invert contrast-125"
                   />
                 </div>
               </div>
             </Link>
 
-            <p className="text-xs text-zinc-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-sm">
               RAWdeo Drive™ is a creative health culture. Beginning with one enduring truth:
               The greatest luxury is feeling faaabulous in your own body. Science provides the structure. Experience provides the meaning.
             </p>
 
             {/* Newsletter VIP Club */}
             <div className="pt-2">
-              <span className="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold block mb-2">
+              <span className="text-[11px] uppercase tracking-[0.25em] text-amber-800 dark:text-amber-400 font-semibold block mb-2">
                 Join The Private Circle
               </span>
               {subscribed ? (
-                <div className="flex items-center space-x-2 text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 py-2 px-3 rounded">
-                  <Check className="w-4 h-4" />
+                <div className="flex items-center space-x-2 text-xs text-amber-900 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/40 border border-amber-500/30 py-2 px-3 rounded">
+                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Welcome to the private sanctuary. Check your inbox.</span>
                 </div>
               ) : (
@@ -121,7 +121,7 @@ export function Footer() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address"
                     required
-                    className="bg-zinc-900 border border-zinc-700 text-white text-xs px-3 py-2 rounded-l focus:outline-none focus:border-amber-400 flex-1 placeholder:text-zinc-500"
+                    className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white text-xs px-3 py-2 rounded-l focus:outline-none focus:border-amber-500 flex-1 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
                   />
                   <button
                     type="submit"
@@ -144,7 +144,7 @@ export function Footer() {
                   href="https://instagram.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  className="w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 hover:border-amber-500/50 shadow-sm transition-all"
                   title="Instagram"
                   aria-label="Instagram"
                 >
@@ -154,7 +154,7 @@ export function Footer() {
                   href="https://facebook.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  className="w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 hover:border-amber-500/50 shadow-sm transition-all"
                   title="Facebook"
                   aria-label="Facebook"
                 >
@@ -164,7 +164,7 @@ export function Footer() {
                   href="https://x.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  className="w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 hover:border-amber-500/50 shadow-sm transition-all"
                   title="X (Twitter)"
                   aria-label="X (Twitter)"
                 >
@@ -174,7 +174,7 @@ export function Footer() {
                   href="https://wa.me/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all"
+                  className="w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 hover:border-amber-500/50 shadow-sm transition-all"
                   title="WhatsApp"
                   aria-label="WhatsApp"
                 >
@@ -186,32 +186,32 @@ export function Footer() {
 
           {/* Col 2: Navigation & Shop */}
           <div className="space-y-3">
-            <h5 className="text-[11px] uppercase tracking-[0.25em] font-bold text-amber-400">
+            <h5 className="text-[11px] uppercase tracking-[0.25em] font-bold text-amber-800 dark:text-amber-400">
               The Collection
             </h5>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/shop" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/shop" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Shop All Products
                 </Link>
               </li>
               <li>
-                <Link href="/products/s3x-cophee" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/products/s3x-cophee" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   S3X COPHEE™
                 </Link>
               </li>
               <li>
-                <Link href="/products/primus-cophee" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/products/primus-cophee" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   PRIMUS COPHEE™ (SPC)
                 </Link>
               </li>
               <li>
-                <Link href="/products/raw-radiance-face-oil" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/products/raw-radiance-face-oil" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Botanical Face Oils
                 </Link>
               </li>
               <li>
-                <Link href="/catalogue" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/catalogue" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Curated Catalogue
                 </Link>
               </li>
@@ -220,32 +220,32 @@ export function Footer() {
 
           {/* Col 3: Customer Care & Concierge */}
           <div className="space-y-3">
-            <h5 className="text-[11px] uppercase tracking-[0.25em] font-bold text-amber-400">
+            <h5 className="text-[11px] uppercase tracking-[0.25em] font-bold text-amber-800 dark:text-amber-400">
               Client Concierge
             </h5>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/track-order" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/track-order" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Track Your Order
                 </Link>
               </li>
               <li>
-                <Link href="/account" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/account" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   User Profile & Orders
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/contact" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Contact Support
                 </Link>
               </li>
               <li>
-                <Link href="/lab-reports" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/lab-reports" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Lab Tests & Reports
                 </Link>
               </li>
               <li>
-                <Link href="/documents" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/documents" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Manifestos & Guides
                 </Link>
               </li>
@@ -254,32 +254,32 @@ export function Footer() {
 
           {/* Col 4: Legal & Policies */}
           <div className="space-y-3">
-            <h5 className="text-[11px] uppercase tracking-[0.25em] font-bold text-amber-400">
+            <h5 className="text-[11px] uppercase tracking-[0.25em] font-bold text-amber-800 dark:text-amber-400">
               Legal & Trust
             </h5>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/about" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/about" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   About Our Brand
                 </Link>
               </li>
               <li>
-                <Link href="/shipping-policy" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/shipping-policy" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Shipping Policy (USA Only)
                 </Link>
               </li>
               <li>
-                <Link href="/refund-policy" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/refund-policy" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Refund & Return Policy
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/privacy-policy" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-zinc-400 hover:text-amber-300 transition-colors">
+                <Link href="/terms" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
                   Terms & Conditions
                 </Link>
               </li>
@@ -288,7 +288,7 @@ export function Footer() {
         </div>
 
         {/* FDA Disclaimer & Copyright */}
-        <div className="mt-14 pt-8 border-t border-zinc-900 text-center space-y-4">
+        <div className="mt-14 pt-8 border-t border-zinc-300 dark:border-zinc-900 text-center space-y-4">
           <p className="text-[11px] text-zinc-500 max-w-4xl mx-auto leading-relaxed">
             *These statements have not been evaluated by the Food and Drug Administration. RAWdeoDRIVE™ products are not intended to diagnose, treat, cure, or prevent any disease. All formulations are caffeine-free instant botanical beverage blends.
           </p>
