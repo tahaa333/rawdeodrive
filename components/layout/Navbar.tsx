@@ -11,9 +11,10 @@ import { cn } from '@/lib/utils';
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState<{ enabled: boolean; text: string }>({
-    enabled: true,
-    text: 'Complimentary Express Courier Delivery Available Across USA · 100% Caffeine-Free Formulations',
+  const [announcement, setAnnouncement] = useState<{ enabled: boolean; text: string; loaded: boolean }>({
+    enabled: false,
+    text: '',
+    loaded: false,
   });
   const { itemCount, setIsCartOpen } = useCart();
   const pathname = usePathname();
@@ -33,10 +34,14 @@ export function Navbar() {
           setAnnouncement({
             enabled: Boolean(data.settings.announcementEnabled),
             text: data.settings.announcementText || '',
+            loaded: true,
           });
+        } else {
+          setAnnouncement((prev) => ({ ...prev, loaded: true }));
         }
       } catch (e) {
         console.warn('Failed to load announcement settings:', e);
+        setAnnouncement((prev) => ({ ...prev, loaded: true }));
       }
     }
     loadSettings();
@@ -98,7 +103,7 @@ export function Navbar() {
         )}
       >
         {/* ================= TOP BAR GLOBAL ANNOUNCEMENT ================= */}
-        {announcement.enabled && announcement.text && (
+        {announcement.loaded && announcement.enabled && Boolean(announcement.text) && (
           <div className="bg-gradient-to-r from-[#0E0906] via-[#1F1407] to-[#0E0906] border-b border-amber-500/30 py-2 px-4 text-center">
             <div className="max-w-7xl mx-auto flex items-center justify-center space-x-2 text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-amber-300">
               <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse flex-shrink-0" />
