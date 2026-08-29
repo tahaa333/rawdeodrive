@@ -21,7 +21,7 @@ export default async function HomePage() {
   const testimonials = await CMSService.getTestimonials();
   const faqs = await CMSService.getFAQs();
 
-  // Query live catalogue products directly from MySQL
+  // Query live catalogue products directly from MySQL (Top 4 Priority Only)
   let catalogueProducts: any[] = [];
   try {
     const dbProds = await prisma.product.findMany({
@@ -37,11 +37,18 @@ export default async function HomePage() {
         categoryName: p.category?.name || 'Luxury Formulation',
       }));
     } else {
-      catalogueProducts = mockStore.products;
+      catalogueProducts = mockStore.products
+        .filter((p) => p.isPublished !== false)
+        .sort((a, b) => ((a as any).displayOrder || 0) - ((b as any).displayOrder || 0));
     }
   } catch (err) {
-    catalogueProducts = mockStore.products;
+    catalogueProducts = mockStore.products
+      .filter((p) => p.isPublished !== false)
+      .sort((a, b) => ((a as any).displayOrder || 0) - ((b as any).displayOrder || 0));
   }
+
+  // Strictly take top 4 priority formulations for the homepage storefront
+  catalogueProducts = catalogueProducts.slice(0, 4);
 
   return (
     <div className="relative flex flex-col w-full bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white overflow-hidden min-h-screen transition-colors duration-500">
@@ -170,10 +177,22 @@ export default async function HomePage() {
               </p>
             </div>
 
-            {/* Product Grid: 2-Column on Mobile, 4-Column on Desktop */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+            {/* Adaptive Product Grid: Perfectly Centered for 1, 2, 3 or 4 Formulations */}
+            <div
+              className={
+                catalogueProducts.length === 1
+                  ? 'flex justify-center max-w-xs sm:max-w-sm mx-auto'
+                  : catalogueProducts.length === 2
+                  ? 'grid grid-cols-2 max-w-xl sm:max-w-2xl mx-auto gap-3 sm:gap-6 lg:gap-8'
+                  : catalogueProducts.length === 3
+                  ? 'grid grid-cols-2 lg:grid-cols-3 max-w-3xl sm:max-w-4xl mx-auto gap-3 sm:gap-6 lg:gap-8'
+                  : 'grid grid-cols-2 lg:grid-cols-4 max-w-7xl mx-auto gap-3 sm:gap-6 lg:gap-8'
+              }
+            >
               {catalogueProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <div key={product.id} className={catalogueProducts.length === 1 ? 'w-full max-w-sm' : 'w-full'}>
+                  <ProductCard product={product} />
+                </div>
               ))}
             </div>
 

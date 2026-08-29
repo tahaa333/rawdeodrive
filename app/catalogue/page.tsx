@@ -3,16 +3,39 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Sparkles, ArrowRight, BookOpen } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
+import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
 import { Metadata } from 'next';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Curated Catalogue | The Rituals of RAWdeoDRIVE™',
   description: 'Editorial discovery lookbook showcasing the full spectrum of RAWdeoDRIVE caffeine-free instant botanical Cophee and face elixirs.',
 };
 
-export default function CataloguePage() {
-  const products = mockStore.products;
+export default async function CataloguePage() {
+  let products: any[] = [];
+  try {
+    const dbProds = await prisma.product.findMany({
+      where: { isPublished: true },
+      include: { images: { orderBy: { displayOrder: 'asc' } }, category: true },
+      orderBy: { displayOrder: 'asc' },
+    });
+    if (dbProds && dbProds.length > 0) {
+      products = dbProds.map((p) => ({
+        ...p,
+        price: Number(p.price),
+        salePrice: p.salePrice ? Number(p.salePrice) : null,
+        categoryName: p.category?.name || 'Luxury Formulation',
+        images: p.images.length > 0 ? p.images : [{ id: 'img_1', url: '/assets/images/s3x-cophee.png', altText: p.name, isThumbnail: true }],
+      }));
+    } else {
+      products = mockStore.products.filter((p) => p.isPublished !== false);
+    }
+  } catch {
+    products = mockStore.products.filter((p) => p.isPublished !== false);
+  }
 
   return (
     <div className="bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white pt-28 pb-24 min-h-screen transition-colors duration-500">

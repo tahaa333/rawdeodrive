@@ -21,6 +21,10 @@ import {
   ShieldCheck,
   ExternalLink,
   Percent,
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
+  Sparkles,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 
@@ -32,6 +36,11 @@ export default function AdminProductsPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [activeEditorTab, setActiveEditorTab] = useState<'core' | 'images' | 'formulation' | 'experience' | 'ritual' | 'lab'>('core');
+
+  // Drag-and-drop & priority ordering state
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [isReordering, setIsReordering] = useState(false);
 
   const [formData, setFormData] = useState<any>({
     name: '',
@@ -79,6 +88,72 @@ export default function AdminProductsPage() {
   useEffect(() => {
     fetchProducts();
   }, []);
+
+  // Drag and drop & priority ordering handlers
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+    setDragOverIndex(index);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverIndex(null);
+  };
+
+  const handleDrop = (index: number) => {
+    if (draggedIndex === null || draggedIndex === index) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const updated = [...products];
+    const [movedItem] = updated.splice(draggedIndex, 1);
+    updated.splice(index, 0, movedItem);
+
+    setProducts(updated);
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+    saveReorder(updated);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const moveProduct = (fromIndex: number, toIndex: number) => {
+    if (toIndex < 0 || toIndex >= products.length) return;
+    const updated = [...products];
+    const [movedItem] = updated.splice(fromIndex, 1);
+    updated.splice(toIndex, 0, movedItem);
+    setProducts(updated);
+    saveReorder(updated);
+  };
+
+  const saveReorder = async (newProducts: any[]) => {
+    try {
+      setIsReordering(true);
+      const res = await fetch('/api/admin/products/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productIds: newProducts.map((p) => p.id) }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setStatusMsg('Formulation priority order updated. Top 4 published products are live on the homepage.');
+        setTimeout(() => setStatusMsg(null), 5000);
+      }
+    } catch (err) {
+      console.error('Failed to save priority reorder:', err);
+    } finally {
+      setIsReordering(false);
+    }
+  };
 
   // Compute live discount %
   const currentPrice = parseFloat(formData.price) || 0;
@@ -823,21 +898,31 @@ export default function AdminProductsPage() {
         </div>
       )}
 
-      {/* Product List Table */}
+      {/* Product List Table with Drag-to-Sort Priority Ordering */}
       <div className="bg-[#0A0A0D] border border-zinc-800 rounded-lg overflow-hidden shadow-xl">
-        <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
-          <span className="font-serif-luxury text-base font-bold text-white uppercase tracking-wider">
-            Live Product Catalogue ({products.length})
-          </span>
-          <span className="text-xs text-zinc-400 font-light">
-            Click &quot;Edit&quot; on any product to customize all tabs and gallery images.
-          </span>
+        <div className="p-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center space-x-3">
+            <span className="font-serif-luxury text-base font-bold text-white uppercase tracking-wider">
+              Live Product Catalogue ({products.length})
+            </span>
+            {isReordering && (
+              <span className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 text-[10px] font-mono animate-pulse">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                <span>Saving Priority Order...</span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center space-x-2 text-xs text-amber-400/90 font-light">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>Drag rows or use arrows to set priority. Top 4 published appear on Homepage.</span>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-zinc-300">
             <thead className="bg-zinc-950 border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500 font-mono">
               <tr>
+                <th className="p-4 w-28 text-center">Priority</th>
                 <th className="p-4">Formulation</th>
                 <th className="p-4">SKU / Slug</th>
                 <th className="p-4">Pricing & Discount</th>
@@ -849,26 +934,98 @@ export default function AdminProductsPage() {
             <tbody className="divide-y divide-zinc-900 font-light">
               {loading && products.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-zinc-500">
+                  <td colSpan={7} className="p-8 text-center text-zinc-500">
                     <Loader2 className="w-5 h-5 animate-spin mx-auto text-amber-400 mb-2" />
                     Loading formulations from MySQL database...
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-zinc-500">
+                  <td colSpan={7} className="p-8 text-center text-zinc-500">
                     No formulations found. Click &quot;Create Formulation&quot; to add your first product.
                   </td>
                 </tr>
               ) : (
-                products.map((p) => {
+                products.map((p, index) => {
                   const thumb = p.imageUrl || p.images?.[0]?.url || '/assets/images/s3x-cophee.png';
                   const isOut = (p.stockQuantity ?? 0) <= 0;
                   const isDisc = p.salePrice && p.salePrice < p.price;
                   const discountPct = p.discountPercent || (isDisc ? Math.round(((p.price - p.salePrice) / p.price) * 100) : null);
+                  const isDragging = draggedIndex === index;
+                  const isOver = dragOverIndex === index;
+                  const isTop4 = index < 4;
 
                   return (
-                    <tr key={p.id} className="hover:bg-zinc-900/50 transition-colors">
+                    <tr
+                      key={p.id}
+                      draggable={!loading && !isReordering}
+                      onDragStart={() => handleDragStart(index)}
+                      onDragOver={(e) => handleDragOver(e, index)}
+                      onDragLeave={handleDragLeave}
+                      onDrop={() => handleDrop(index)}
+                      onDragEnd={handleDragEnd}
+                      className={`transition-all duration-200 cursor-grab active:cursor-grabbing ${
+                        isDragging
+                          ? 'opacity-30 scale-[0.99] bg-zinc-950 border-dashed border-amber-500'
+                          : isOver
+                          ? 'bg-amber-950/40 ring-2 ring-amber-400/80 shadow-lg'
+                          : 'hover:bg-zinc-900/60'
+                      }`}
+                    >
+                      {/* Priority Column: Drag Handle, Number, Up/Down Buttons & Top 4 Badge */}
+                      <td className="p-3 text-center">
+                        <div className="flex items-center justify-center space-x-1.5">
+                          <div
+                            className="p-1 text-zinc-500 hover:text-amber-400 cursor-grab active:cursor-grabbing"
+                            title="Drag to change priority order"
+                          >
+                            <GripVertical className="w-4 h-4" />
+                          </div>
+
+                          <div className="flex flex-col items-center">
+                            <span className={`font-mono text-xs font-bold ${isTop4 ? 'text-amber-400' : 'text-zinc-400'}`}>
+                              #{index + 1}
+                            </span>
+                            {isTop4 && (
+                              <span
+                                className="px-1 py-0.2 bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[8px] font-bold uppercase tracking-tighter rounded mt-0.5"
+                                title="Top 4 published formulations appear on the Homepage storefront"
+                              >
+                                Home
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-col space-y-0.5 pl-1">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                moveProduct(index, index - 1);
+                              }}
+                              disabled={index === 0 || isReordering}
+                              className="p-0.5 text-zinc-500 hover:text-amber-400 disabled:opacity-20 disabled:hover:text-zinc-500 transition-colors"
+                              title="Move formulation up in priority"
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                moveProduct(index, index + 1);
+                              }}
+                              disabled={index === products.length - 1 || isReordering}
+                              className="p-0.5 text-zinc-500 hover:text-amber-400 disabled:opacity-20 disabled:hover:text-zinc-500 transition-colors"
+                              title="Move formulation down in priority"
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Formulation Title & Thumbnail */}
                       <td className="p-4">
                         <div className="flex items-center space-x-3">
                           <div className="relative w-12 h-12 bg-zinc-950 border border-zinc-800 rounded p-1 flex-shrink-0 flex items-center justify-center">
@@ -882,10 +1039,14 @@ export default function AdminProductsPage() {
                           </div>
                         </div>
                       </td>
+
+                      {/* SKU / Slug */}
                       <td className="p-4 font-mono text-zinc-400">
                         <div className="text-[11px] text-white">{p.sku}</div>
                         <div className="text-[10px] text-zinc-500">/{p.slug}</div>
                       </td>
+
+                      {/* Pricing & Discount */}
                       <td className="p-4 font-mono">
                         <div className="flex items-center space-x-2">
                           <span className="font-bold text-amber-400">
@@ -903,6 +1064,8 @@ export default function AdminProductsPage() {
                           </span>
                         )}
                       </td>
+
+                      {/* Stock Units */}
                       <td className="p-4">
                         <span
                           className={`font-mono font-bold text-sm ${
@@ -913,6 +1076,8 @@ export default function AdminProductsPage() {
                         </span>
                         <span className="text-[10px] text-zinc-500 block">units in vault</span>
                       </td>
+
+                      {/* Status */}
                       <td className="p-4">
                         <div className="flex flex-col space-y-1">
                           <span
@@ -933,6 +1098,8 @@ export default function AdminProductsPage() {
                           )}
                         </div>
                       </td>
+
+                      {/* Actions */}
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end space-x-2">
                           <Link

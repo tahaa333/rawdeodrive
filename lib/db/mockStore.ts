@@ -19,6 +19,7 @@ export interface MockProduct {
   lowStockThreshold: number;
   isPublished: boolean;
   isFeatured: boolean;
+  displayOrder?: number;
   images: { id: string; url: string; altText: string; isThumbnail: boolean }[];
   seoTitle: string;
   seoDescription: string;

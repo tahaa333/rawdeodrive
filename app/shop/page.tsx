@@ -6,7 +6,9 @@ import ProductCard from '@/components/products/ProductCard';
 import mockStore, { MockProduct } from '@/lib/db/mockStore';
 
 export default function ShopPage() {
-  const [products, setProducts] = useState<any[]>(mockStore.products);
+  const [products, setProducts] = useState<any[]>(() =>
+    mockStore.products.filter((p) => p.isPublished !== false)
+  );
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -18,10 +20,10 @@ export default function ShopPage() {
     async function loadProducts() {
       try {
         setLoading(true);
-        const res = await fetch('/api/admin/products');
+        const res = await fetch('/api/admin/products?publishedOnly=true');
         const data = await res.json();
         if (data.success && Array.isArray(data.products)) {
-          setProducts(data.products);
+          setProducts(data.products.filter((p: any) => p.isPublished !== false));
         }
       } catch (err) {
         console.warn('Failed to load products dynamically:', err);
@@ -41,6 +43,9 @@ export default function ShopPage() {
   const filteredProducts = useMemo(() => {
     return products
       .filter((product) => {
+        // Exclude unpublished/draft products strictly
+        if (product.isPublished === false) return false;
+
         // Category filter
         if (selectedCategory !== 'all' && product.categoryId !== selectedCategory) {
           return false;
@@ -70,7 +75,7 @@ export default function ShopPage() {
         if (selectedSort === 'price_asc') return priceA - priceB;
         if (selectedSort === 'price_desc') return priceB - priceA;
         if (selectedSort === 'name_asc') return a.name.localeCompare(b.name);
-        return 0; // default featured
+        return (a.displayOrder || 0) - (b.displayOrder || 0); // default featured by priority
       });
   }, [products, searchQuery, selectedCategory, selectedSort, onlySale, onlyInStock]);
 
@@ -194,9 +199,21 @@ export default function ShopPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div
+            className={
+              filteredProducts.length === 1
+                ? 'flex justify-center max-w-xs sm:max-w-sm mx-auto'
+                : filteredProducts.length === 2
+                ? 'grid grid-cols-2 max-w-xl sm:max-w-2xl mx-auto gap-3 sm:gap-6 lg:gap-8'
+                : filteredProducts.length === 3
+                ? 'grid grid-cols-2 lg:grid-cols-3 max-w-3xl sm:max-w-4xl mx-auto gap-3 sm:gap-6 lg:gap-8'
+                : 'grid grid-cols-2 lg:grid-cols-4 max-w-7xl mx-auto gap-3 sm:gap-6 lg:gap-8'
+            }
+          >
             {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <div key={product.id} className={filteredProducts.length === 1 ? 'w-full max-w-sm' : 'w-full'}>
+                <ProductCard product={product} />
+              </div>
             ))}
           </div>
         )}

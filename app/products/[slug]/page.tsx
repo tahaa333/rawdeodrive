@@ -43,12 +43,13 @@ export default function ProductDetailPage() {
     async function loadProduct() {
       try {
         setLoading(true);
-        const res = await fetch('/api/admin/products');
+        const res = await fetch('/api/admin/products?publishedOnly=true');
         const data = await res.json();
         if (data.success && Array.isArray(data.products) && data.products.length > 0) {
-          setAllProducts(data.products);
-          const found = data.products.find((p: any) => p.slug === slug);
-          if (found) {
+          const publishedList = data.products.filter((p: any) => p.isPublished !== false);
+          setAllProducts(publishedList);
+          const found = publishedList.find((p: any) => p.slug === slug);
+          if (found && found.isPublished !== false) {
             // Build gallery array
             let gallery: any[] = [];
             if (found.images && Array.isArray(found.images) && found.images.length > 0) {
@@ -94,9 +95,10 @@ export default function ProductDetailPage() {
       }
 
       // Fallback
-      setAllProducts(mockStore.products);
-      const fallback = mockStore.products.find((p) => p.slug === slug);
-      if (fallback) {
+      const publishedFallback = mockStore.products.filter((p) => p.isPublished !== false);
+      setAllProducts(publishedFallback);
+      const fallback = publishedFallback.find((p) => p.slug === slug);
+      if (fallback && fallback.isPublished !== false) {
         setProduct(fallback);
         const resolvedImg =
           (fallback as any).imageUrl ||
@@ -104,6 +106,8 @@ export default function ProductDetailPage() {
           (slug.includes('beard') ? '/assets/products/beardfully.png' : null) ||
           '/assets/images/s3x-cophee.png';
         setSelectedImage(resolvedImg);
+      } else {
+        setProduct(null);
       }
     }
 

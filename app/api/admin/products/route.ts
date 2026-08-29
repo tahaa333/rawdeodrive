@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
+import mockStore from '@/lib/db/mockStore';
 import AuditService from '@/lib/services/AuditService';
 import AuthService from '@/lib/services/AuthService';
 import { revalidatePath } from 'next/cache';
@@ -22,7 +23,16 @@ function resolveProductImage(p: any): string {
 // GET all products for Admin / Storefront
 export async function GET(req: NextRequest) {
   try {
+    const { searchParams } = new URL(req.url);
+    const publishedOnly = searchParams.get('publishedOnly') === 'true' || searchParams.get('storefront') === 'true';
+
+    const whereClause: any = {};
+    if (publishedOnly) {
+      whereClause.isPublished = true;
+    }
+
     const products = await prisma.product.findMany({
+      where: whereClause,
       include: {
         category: true,
         images: { orderBy: { displayOrder: 'asc' } },
@@ -88,7 +98,16 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     console.error('[Admin Products GET Error]:', error);
-    return NextResponse.json({ error: error.message || 'Failed to fetch products' }, { status: 500 });
+    const { searchParams } = new URL(req.url);
+    const publishedOnly = searchParams.get('publishedOnly') === 'true' || searchParams.get('storefront') === 'true';
+    let prods = mockStore.products;
+    if (publishedOnly) {
+      prods = prods.filter((p) => p.isPublished !== false);
+    }
+    return NextResponse.json({
+      success: true,
+      products: prods,
+    });
   }
 }
 
@@ -325,6 +344,27 @@ export async function PUT(req: NextRequest) {
         labReports: true,
       },
     });
+
+    // Sync with in-memory mockStore
+    if (mockStore.products && Array.isArray(mockStore.products)) {
+      const idx = mockStore.products.findIndex((p) => p.id === id || p.slug === updated.slug);
+      if (idx !== -1) {
+        mockStore.products[idx] = {
+          ...mockStore.products[idx],
+          name: updated.name,
+          slug: updated.slug,
+          sku: updated.sku,
+          price: Number(updated.price),
+          salePrice: updated.salePrice ? Number(updated.salePrice) : undefined,
+          discountPercent: updated.discountPercent || undefined,
+          stockQuantity: updated.stockQuantity,
+          lowStockThreshold: updated.lowStockThreshold,
+          isPublished: updated.isPublished,
+          isFeatured: updated.isFeatured,
+          displayOrder: updated.displayOrder,
+        };
+      }
+    }
 
     try {
       revalidatePath('/');
