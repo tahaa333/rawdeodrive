@@ -16,6 +16,7 @@ import mockStore from '@/lib/db/mockStore';
 
 // Dynamic server-side rendering for up-to-date CMS & products
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export default async function HomePage() {
   // Fetch hero slides, testimonials, and FAQs from CMS

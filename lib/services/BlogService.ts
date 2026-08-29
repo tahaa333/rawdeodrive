@@ -29,6 +29,7 @@ export class BlogService {
           { excerpt: { contains: q } },
           { content: { contains: q } },
           { category: { contains: q } },
+          { authorName: { contains: q } },
         ];
       }
 
@@ -48,10 +49,10 @@ export class BlogService {
         }));
       }
     } catch (err) {
-      console.warn('[BlogService] DB query failed, using memory store fallback:', err);
+      console.error('[BlogService.getPublishedBlogs Error]:', err);
     }
 
-    // Fallback to in-memory store
+    // Fallback to in-memory store if DB query returned 0 rows or errored
     let filtered = mockStore.blogs.filter((b) => b.isPublished !== false);
 
     if (category && category !== 'all' && category !== 'All') {
@@ -65,11 +66,11 @@ export class BlogService {
           b.title.toLowerCase().includes(q) ||
           b.excerpt.toLowerCase().includes(q) ||
           b.content.toLowerCase().includes(q) ||
-          b.category.toLowerCase().includes(q)
+          b.category.toLowerCase().includes(q) ||
+          b.authorName.toLowerCase().includes(q)
       );
     }
 
-    // Sort by featured then displayOrder then publishedAt
     filtered.sort((a, b) => {
       if (a.isFeatured && !b.isFeatured) return -1;
       if (!a.isFeatured && b.isFeatured) return 1;
@@ -110,7 +111,7 @@ export class BlogService {
         };
       }
     } catch (err) {
-      console.warn('[BlogService] DB getBlogBySlug failed, checking memory store:', err);
+      console.error('[BlogService.getBlogBySlug Error]:', err);
     }
 
     // Fallback in memory store
@@ -140,17 +141,21 @@ export class BlogService {
         }));
       }
     } catch (err) {
-      console.warn('[BlogService] DB admin list query failed, using memory store:', err);
+      console.error('[BlogService.getAllBlogsAdmin Error]:', err);
     }
 
     return mockStore.blogs;
   }
 
   /**
-   * Create a new Blog Post
+   * Create a new Blog Post in MySQL database
    */
   static async createBlog(data: any) {
-    const slug = data.slug || data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const slug = (data.slug || data.title || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
     const publishedAt = data.publishedAt ? new Date(data.publishedAt) : new Date();
 
     const blogData = {
@@ -182,10 +187,11 @@ export class BlogService {
         data: blogData,
       });
     } catch (err) {
-      console.warn('[BlogService] DB create failed, saving to memory store:', err);
+      console.error('[BlogService.createBlog Error]:', err);
     }
 
-    const mockItem: MockBlogPost = {
+    // Sync memory store
+    const itemToStore: MockBlogPost = {
       id: created ? created.id : `blog_${Date.now()}`,
       ...blogData,
       publishedAt: publishedAt.toISOString(),
@@ -193,19 +199,32 @@ export class BlogService {
       updatedAt: new Date().toISOString(),
     };
 
-    mockStore.blogs.unshift(mockItem);
-    return created || mockItem;
+    mockStore.blogs.unshift(itemToStore);
+
+    if (created) {
+      return {
+        ...created,
+        images: Array.isArray(created.images) ? (created.images as string[]) : [],
+        publishedAt: created.publishedAt.toISOString(),
+        createdAt: created.createdAt.toISOString(),
+        updatedAt: created.updatedAt.toISOString(),
+      };
+    }
+
+    return itemToStore;
   }
 
   /**
-   * Update an existing Blog Post
+   * Update an existing Blog Post in MySQL database
    */
   static async updateBlog(id: string, data: any) {
     const publishedAt = data.publishedAt ? new Date(data.publishedAt) : undefined;
 
     const updatePayload: any = {};
     if (data.title !== undefined) updatePayload.title = data.title;
-    if (data.slug !== undefined) updatePayload.slug = data.slug;
+    if (data.slug !== undefined) {
+      updatePayload.slug = data.slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
     if (data.excerpt !== undefined) updatePayload.excerpt = data.excerpt;
     if (data.content !== undefined) updatePayload.content = data.content;
     if (data.heroBanner !== undefined) updatePayload.heroBanner = data.heroBanner;
@@ -232,7 +251,7 @@ export class BlogService {
         data: updatePayload,
       });
     } catch (err) {
-      console.warn('[BlogService] DB update failed, syncing memory store:', err);
+      console.error(`[BlogService.updateBlog Error for id=${id}]:`, err);
     }
 
     // Sync memory store
@@ -246,11 +265,21 @@ export class BlogService {
       };
     }
 
-    return updated || mockStore.blogs[idx] || null;
+    if (updated) {
+      return {
+        ...updated,
+        images: Array.isArray(updated.images) ? (updated.images as string[]) : [],
+        publishedAt: updated.publishedAt.toISOString(),
+        createdAt: updated.createdAt.toISOString(),
+        updatedAt: updated.updatedAt.toISOString(),
+      };
+    }
+
+    return mockStore.blogs[idx] || null;
   }
 
   /**
-   * Delete a Blog Post
+   * Delete a Blog Post from MySQL database
    */
   static async deleteBlog(id: string) {
     try {
@@ -258,7 +287,7 @@ export class BlogService {
         where: { id },
       });
     } catch (err) {
-      console.warn('[BlogService] DB delete failed:', err);
+      console.error(`[BlogService.deleteBlog Error for id=${id}]:`, err);
     }
 
     mockStore.blogs = mockStore.blogs.filter((b) => b.id !== id);

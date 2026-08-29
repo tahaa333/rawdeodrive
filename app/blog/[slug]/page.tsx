@@ -19,6 +19,7 @@ import BlogService from '@/lib/services/BlogService';
 import BlogShareBar from '@/components/blog/BlogShareBar';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 interface BlogPostPageProps {
   params: {
