@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Users,
   MessageSquareQuote,
+  BookOpen,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -51,6 +52,7 @@ export default function AdminLayout({
     { label: 'Promotions & Coupons', href: '/admin/coupons', icon: Tag },
     { label: 'Inventory Console', href: '/admin/inventory', icon: Boxes },
     { label: 'Hero & CMS Manager', href: '/admin/cms', icon: FileEdit },
+    { label: 'Blog & Editorial CMS', href: '/admin/blogs', icon: BookOpen },
     { label: 'FAQs & Testimonials', href: '/admin/faq-testimonials', icon: MessageSquareQuote },
     { label: 'Media Library', href: '/admin/media', icon: ImageIcon },
     { label: 'Lab Reports & COAs', href: '/admin/documents', icon: FileText },

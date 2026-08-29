@@ -665,3 +665,42 @@ model NewsletterSubscriber {
 
   @@index([email])
 }
+
+// ----------------------------------------------------
+// 10. BLOGS & EDITORIAL CMS (ADVANCED SEO ENGINE)
+// ----------------------------------------------------
+
+model BlogPost {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  excerpt         String    @db.Text
+  content         String    @db.LongText
+  heroBanner      String    // Primary hero banner image URL
+  images          Json?     // Array of additional image URLs: string[]
+  category        String    @default("Botanical Science") // 'Botanical Science', 'Sensory Rituals', 'Product Formulations', 'Health Culture'
+  authorName      String    @default("RAWdeoDRIVE™ Editorial")
+  authorAvatar    String?
+  readTimeMinutes Int       @default(4)
+  isPublished     Boolean   @default(true)
+  isFeatured      Boolean   @default(false)
+  displayOrder    Int       @default(0)
+  publishedAt     DateTime  @default(now())
+
+  // Advanced SEO Engine
+  metaTitle       String?
+  metaDescription String?   @db.Text
+  metaKeywords    String?
+  canonicalUrl    String?
+  ogImage         String?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([slug])
+  @@index([isPublished])
+  @@index([isFeatured])
+  @@index([category])
+  @@index([publishedAt])
+}
+

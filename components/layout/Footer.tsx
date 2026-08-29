@@ -215,6 +215,11 @@ export function Footer() {
                   Curated Catalogue
                 </Link>
               </li>
+              <li>
+                <Link href="/blog" className="text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors font-medium">
+                  The Journal (Blog)
+                </Link>
+              </li>
             </ul>
           </div>
 

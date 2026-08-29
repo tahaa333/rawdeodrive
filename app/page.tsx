@@ -6,9 +6,11 @@ import HeroCarousel from '@/components/hero/HeroCarousel';
 import ProductCard from '@/components/products/ProductCard';
 import ProductShowcase from '@/components/products/ProductShowcase';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
+import BlogSection from '@/components/home/BlogSection';
 import FAQSection from '@/components/home/FAQSection';
 import { InstagramIcon, FacebookIcon, XIcon, WhatsAppIcon } from '@/components/ui/SocialIcons';
 import CMSService from '@/lib/services/CMSService';
+import BlogService from '@/lib/services/BlogService';
 import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
 
@@ -20,6 +22,7 @@ export default async function HomePage() {
   const heroSlides = await CMSService.getHeroSlides();
   const testimonials = await CMSService.getTestimonials();
   const faqs = await CMSService.getFAQs();
+  const blogs = await BlogService.getPublishedBlogs({ limit: 4 });
 
   // Query live catalogue products directly from MySQL (Top 4 Priority Only)
   let catalogueProducts: any[] = [];
@@ -214,7 +217,10 @@ export default async function HomePage() {
         {/* 5. VERIFIED CLIENT TESTIMONIALS SECTION */}
         <TestimonialsSection testimonials={testimonials} />
 
-        {/* 6. CONCIERGE FREQUENTLY ASKED QUESTIONS (FAQ) SECTION */}
+        {/* 6. RAWDEODRIVE JOURNAL / BLOG SECTION (LATEST 4 EDITORIALS) */}
+        <BlogSection blogs={blogs} />
+
+        {/* 7. CONCIERGE FREQUENTLY ASKED QUESTIONS (FAQ) SECTION */}
         <FAQSection faqs={faqs} />
 
         {/* 7. POWERFUL BRAND CALL-TO-ACTION (CTA SECTION) */}

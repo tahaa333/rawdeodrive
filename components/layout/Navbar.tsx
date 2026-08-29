@@ -81,12 +81,14 @@ export function Navbar() {
   ];
 
   const navLinksRight = [
+    { label: 'The Journal', href: '/blog' },
     { label: 'Contact', href: '/contact' },
   ];
 
   const allNavLinks = [
     { label: 'Home', href: '/' },
     { label: 'Shop All Formulations', href: '/shop' },
+    { label: 'The Journal (Blog)', href: '/blog' },
     { label: 'Catalogue', href: '/catalogue' },
     { label: 'Brand Story & Philosophy', href: '/about' },
     { label: 'Concierge & Contact', href: '/contact' },
