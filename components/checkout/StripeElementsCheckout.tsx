@@ -73,7 +73,46 @@ function InnerStripeForm({
 
       const currentPiId = clientSecret.includes('_secret') ? clientSecret.split('_secret')[0] : clientSecret;
 
-      // 2. Confirm Payment directly with Stripe API
+      // 2. Save delivery and cart details to sessionStorage for fallback recovery
+      if (typeof window !== 'undefined') {
+        try {
+          sessionStorage.setItem(`rdd_checkout_${currentPiId}`, JSON.stringify({
+            formData,
+            items,
+            appliedCoupon,
+          }));
+        } catch {}
+      }
+
+      // Sync customer details to Stripe PaymentIntent metadata before confirmation
+      try {
+        await fetch('/api/checkout/init-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items,
+            couponCode: appliedCoupon?.code,
+            email: formData.email,
+            existingPaymentIntentId: currentPiId,
+            customerName: formData.fullName,
+            customerPhone: formData.phone,
+            shippingAddress: {
+              fullName: formData.fullName,
+              phone: formData.phone,
+              addressLine1: formData.addressLine1,
+              addressLine2: formData.addressLine2,
+              city: formData.city,
+              state: formData.state,
+              zipCode: formData.zipCode,
+              country: 'US',
+            },
+          }),
+        });
+      } catch (syncErr) {
+        console.warn('[Stripe intent metadata sync warning]:', syncErr);
+      }
+
+      // 3. Confirm Payment directly with Stripe API
       const result = await stripe.confirmPayment({
         elements,
         clientSecret,
@@ -109,7 +148,7 @@ function InnerStripeForm({
         return;
       }
 
-      // 3. ONLY WHEN Payment Succeeded: Create the PAID & CONFIRMED order in MySQL
+      // 4. ONLY WHEN Payment Succeeded: Create the PAID & CONFIRMED order in MySQL
       const paymentIntent = result.paymentIntent;
       if (paymentIntent && paymentIntent.status === 'succeeded') {
         const orderRes = await fetch('/api/checkout/create-order', {
@@ -154,7 +193,7 @@ function InnerStripeForm({
         });
 
         clearCart();
-        onSuccess(activeOrderNumber);
+        window.location.href = `/checkout/success?orderNumber=${activeOrderNumber}&payment_intent_id=${paymentIntent.id}`;
       } else {
         const statusMsg = `Payment status: ${paymentIntent?.status || 'incomplete'}. Funds were not captured.`;
         setLocalError(statusMsg);

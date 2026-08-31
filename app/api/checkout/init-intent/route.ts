@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import PaymentService from '@/lib/services/PaymentService';
 import { TaxService, ShippingService, CartOfferService } from '@/lib/services/TaxAndShippingService';
 import CouponService from '@/lib/services/CouponService';
@@ -7,7 +7,15 @@ import prisma from '@/lib/db/prisma';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { items, couponCode, email, existingPaymentIntentId } = body;
+    const {
+      items,
+      couponCode,
+      email,
+      existingPaymentIntentId,
+      customerName,
+      customerPhone,
+      shippingAddress,
+    } = body;
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: 'No items in cart' }, { status: 400 });
@@ -44,15 +52,35 @@ export async function POST(req: NextRequest) {
     const subtotalAfterDiscounts = Math.max(0, Number((rawSubtotal - totalDiscounts).toFixed(2)));
 
     // 3. Tax and Shipping
-    const { taxAmount } = await TaxService.calculateTax(subtotalAfterDiscounts);
+    const { taxAmount } = await TaxService.calculateTax(subtotalAfterDiscounts, shippingAddress?.state);
     const { shippingAmount } = await ShippingService.calculateShipping(rawSubtotal, 'US');
 
     const totalAmount = Number((subtotalAfterDiscounts + taxAmount + shippingAmount).toFixed(2));
 
+    // Build metadata payload
+    const metadata: Record<string, string> = {
+      calculatedTotal: totalAmount.toFixed(2),
+    };
+    if (customerName) metadata.customerName = String(customerName).slice(0, 100);
+    if (email) metadata.customerEmail = String(email).slice(0, 100);
+    if (customerPhone) metadata.customerPhone = String(customerPhone).slice(0, 50);
+    if (couponCode) metadata.couponCode = String(couponCode).slice(0, 50);
+    if (shippingAddress) {
+      try {
+        metadata.shippingAddress = JSON.stringify(shippingAddress).slice(0, 480);
+      } catch {}
+    }
+    try {
+      metadata.items = JSON.stringify(items.map((i: any) => ({
+        productId: i.id || i.productId,
+        quantity: i.quantity || 1,
+      }))).slice(0, 480);
+    } catch {}
+
     const stripeIntent = await PaymentService.createDraftPaymentIntent(
       totalAmount,
       email,
-      { calculatedTotal: totalAmount.toFixed(2) },
+      metadata,
       existingPaymentIntentId
     );
 

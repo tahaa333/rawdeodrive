@@ -30,12 +30,24 @@ function CheckoutSuccessContent() {
 
     async function verifyAndFinalize() {
       try {
+        // Read clientDraftData from sessionStorage fallback if available
+        let clientDraftData: any = null;
+        if (typeof window !== 'undefined' && paymentIntentId) {
+          const stored = sessionStorage.getItem(`rdd_checkout_${paymentIntentId}`);
+          if (stored) {
+            try {
+              clientDraftData = JSON.parse(stored);
+            } catch {}
+          }
+        }
+
         const res = await fetch('/api/payments/verify-status', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             orderNumber: rawOrderNumber,
             paymentIntentId,
+            clientDraftData,
           }),
         });
 
