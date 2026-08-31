@@ -24,6 +24,10 @@ export interface CreateOrderInput {
   items: Array<{ productId: string; quantity: number }>;
   couponCode?: string;
   notes?: string;
+  paymentStatus?: 'PENDING' | 'PAID' | 'FAILED';
+  orderStatus?: 'PENDING_PAYMENT' | 'CONFIRMED' | 'PROCESSING' | 'CANCELLED';
+  paymentMethod?: 'STRIPE' | 'PAYPAL' | string;
+  paymentIntentId?: string;
 }
 
 export class OrderService {
@@ -165,9 +169,14 @@ export class OrderService {
       }
     }
 
+    const isPaid = input.paymentStatus === 'PAID' || input.orderStatus === 'CONFIRMED';
+    const finalOrderStatus = isPaid ? 'CONFIRMED' : (input.orderStatus || 'PENDING_PAYMENT');
+    const finalPaymentStatus = isPaid ? 'PAID' : (input.paymentStatus || 'PENDING');
+
     // 7. Persist Order directly to MySQL
+    let createdOrder: any = null;
     try {
-      const order = await prisma.order.create({
+      createdOrder = await prisma.order.create({
         data: {
           orderNumber,
           userId: validUserId || undefined,
@@ -179,9 +188,9 @@ export class OrderService {
           taxAmount,
           shippingAmount,
           totalAmount,
-          orderStatus: 'PENDING_PAYMENT',
-          paymentStatus: 'PENDING',
-          shipmentStatus: 'PENDING',
+          orderStatus: finalOrderStatus,
+          paymentStatus: finalPaymentStatus,
+          shipmentStatus: isPaid ? 'PENDING' : 'PENDING',
           couponCode: appliedCouponCode,
           shippingAddressSnapshot: input.shippingAddress as any,
           notes: input.notes,
@@ -196,17 +205,37 @@ export class OrderService {
               thumbnailUrl: item.thumbnailUrl,
             })),
           },
+          payments: isPaid && input.paymentIntentId ? {
+            create: {
+              provider: (input.paymentMethod as any) || 'STRIPE',
+              providerPaymentId: input.paymentIntentId,
+              amount: totalAmount,
+              status: 'PAID',
+            }
+          } : undefined,
+          shipments: isPaid ? {
+            create: {
+              courierName: 'USPS Priority / UPS Ground',
+              trackingNumber: `PENDING-${orderNumber}`,
+              status: 'PENDING',
+              events: {
+                create: {
+                  status: 'PENDING',
+                  description: 'Order confirmed & sent to fulfillment laboratory',
+                  location: 'RAWdeoDRIVE Fulfillment',
+                },
+              },
+            }
+          } : undefined,
         },
-        include: { items: true },
+        include: { items: true, payments: true, shipments: true },
       });
-
-      return order;
     } catch (dbError: any) {
       console.error('[OrderService CRITICAL] Primary Prisma order.create failed:', dbError.message);
 
       // Retry without userId in case of foreign key anomaly
       try {
-        const orderRetry = await prisma.order.create({
+        createdOrder = await prisma.order.create({
           data: {
             orderNumber,
             customerEmail: input.customerEmail.toLowerCase().trim(),
@@ -217,9 +246,9 @@ export class OrderService {
             taxAmount,
             shippingAmount,
             totalAmount,
-            orderStatus: 'PENDING_PAYMENT',
-            paymentStatus: 'PENDING',
-            shipmentStatus: 'PENDING',
+            orderStatus: finalOrderStatus,
+            paymentStatus: finalPaymentStatus,
+            shipmentStatus: isPaid ? 'PENDING' : 'PENDING',
             couponCode: appliedCouponCode,
             shippingAddressSnapshot: input.shippingAddress as any,
             notes: input.notes,
@@ -233,14 +262,37 @@ export class OrderService {
                 thumbnailUrl: item.thumbnailUrl,
               })),
             },
+            payments: isPaid && input.paymentIntentId ? {
+              create: {
+                provider: (input.paymentMethod as any) || 'STRIPE',
+                providerPaymentId: input.paymentIntentId,
+                amount: totalAmount,
+                status: 'PAID',
+              }
+            } : undefined,
+            shipments: isPaid ? {
+              create: {
+                courierName: 'USPS Priority / UPS Ground',
+                trackingNumber: `PENDING-${orderNumber}`,
+                status: 'PENDING',
+                events: {
+                  create: {
+                    status: 'PENDING',
+                    description: 'Order confirmed & sent to fulfillment laboratory',
+                    location: 'RAWdeoDRIVE Fulfillment',
+                  },
+                },
+              }
+            } : undefined,
           },
-          include: { items: true },
+          include: { items: true, payments: true, shipments: true },
         });
-
-        return orderRetry;
       } catch (retryErr: any) {
         console.error('[OrderService CRITICAL] Retry order.create failed:', retryErr.message);
       }
+    }
+
+    if (!createdOrder) {
       // Memory Store fallback for development
       const newMockOrder: MockOrder = {
         id: `ord_${Date.now()}`,
@@ -254,8 +306,8 @@ export class OrderService {
         taxAmount,
         shippingAmount,
         totalAmount,
-        orderStatus: 'PENDING_PAYMENT',
-        paymentStatus: 'PENDING',
+        orderStatus: finalOrderStatus as any,
+        paymentStatus: finalPaymentStatus as any,
         shipmentStatus: 'PENDING',
         couponCode: appliedCouponCode,
         shippingAddress: input.shippingAddress,
@@ -269,8 +321,93 @@ export class OrderService {
       };
 
       mockStore.orders.unshift(newMockOrder);
-      return newMockOrder;
+      createdOrder = newMockOrder;
     }
+
+    // If order is PAID upon creation, immediately trigger post-payment workflows!
+    if (isPaid) {
+      // 1. Increment coupon usage
+      if (appliedCouponCode) {
+        try {
+          const cleanCode = appliedCouponCode.trim().toUpperCase();
+          const matchedCoupon = await prisma.coupon.findUnique({ where: { code: cleanCode } });
+          if (matchedCoupon) {
+            await prisma.coupon.update({
+              where: { id: matchedCoupon.id },
+              data: { timesUsed: { increment: 1 } },
+            });
+            await prisma.couponUsage.create({
+              data: {
+                couponId: matchedCoupon.id,
+                orderId: createdOrder.id,
+                userId: validUserId || undefined,
+              },
+            });
+          }
+        } catch (couponErr: any) {
+          console.warn('[OrderService] Coupon increment warning:', couponErr.message);
+        }
+      }
+
+      // 2. Deduct inventory
+      for (const item of verifiedItems) {
+        if (item.productId) {
+          try {
+            const currentP = await prisma.product.findUnique({
+              where: { id: item.productId },
+              select: { stockQuantity: true },
+            });
+            if (currentP) {
+              const updatedStock = Math.max(0, currentP.stockQuantity - item.quantity);
+              await prisma.product.update({
+                where: { id: item.productId },
+                data: { stockQuantity: updatedStock },
+              });
+            }
+          } catch (stockErr: any) {
+            console.warn(`[OrderService] Stock deduction warning:`, stockErr.message);
+          }
+        }
+      }
+
+      // 3. Dispatch luxury confirmation email
+      try {
+        EmailService.sendOrderConfirmation({
+          orderNumber: createdOrder.orderNumber,
+          customerEmail: input.customerEmail,
+          customerName: input.customerName,
+          items: verifiedItems.map((i) => ({
+            productName: i.productName,
+            quantity: i.quantity,
+            priceSnapshot: i.price,
+            subtotal: i.subtotal,
+          })),
+          subtotal: rawSubtotal,
+          discountAmount,
+          shippingAmount,
+          taxAmount,
+          totalAmount: Number(createdOrder.totalAmount),
+          shippingAddress: input.shippingAddress,
+        }).catch((e) => console.warn('[OrderService] Email dispatch non-blocking error:', e.message));
+      } catch {}
+
+      // 4. Audit Log
+      try {
+        AuditService.log({
+          action: 'ORDER_PLACED_AND_PAID',
+          entityType: 'ORDER',
+          entityId: createdOrder.orderNumber,
+          details: {
+            orderNumber: createdOrder.orderNumber,
+            totalAmount: Number(createdOrder.totalAmount),
+            customer: input.customerName,
+            provider: input.paymentMethod || 'STRIPE',
+          },
+        }).catch(() => {});
+      } catch {}
+    }
+
+    return createdOrder;
   }
 
   /**

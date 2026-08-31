@@ -200,7 +200,7 @@ export default function ShopClient({ initialProducts = [] }: ShopClientProps) {
             }
           >
             {filteredProducts.map((product) => (
-              <div key={product.id} className={filteredProducts.length === 1 ? 'w-full max-w-sm' : 'w-full'}>
+              <div key={product.id} className={filteredProducts.length === 1 ? 'w-full max-w-sm h-full flex flex-col' : 'w-full h-full flex flex-col'}>
                 <ProductCard product={product} />
               </div>
             ))}

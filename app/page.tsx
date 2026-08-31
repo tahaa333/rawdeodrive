@@ -192,7 +192,7 @@ export default async function HomePage() {
               }
             >
               {catalogueProducts.map((product: any) => (
-                <div key={product.id} className={catalogueProducts.length === 1 ? 'w-full max-w-sm' : 'w-full'}>
+                <div key={product.id} className={catalogueProducts.length === 1 ? 'w-full max-w-sm h-full flex flex-col' : 'w-full h-full flex flex-col'}>
                   <ProductCard product={product as any} />
                 </div>
               ))}

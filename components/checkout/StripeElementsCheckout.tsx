@@ -63,7 +63,7 @@ function InnerStripeForm({
     setIsPaying(true);
 
     try {
-      // 1. Validate the Elements form before triggering server order creation
+      // 1. Validate the Elements form before confirming payment
       const { error: submitError } = await elements.submit();
       if (submitError) {
         setLocalError(submitError.message || 'Invalid card information provided.');
@@ -71,45 +71,14 @@ function InnerStripeForm({
         return;
       }
 
-      // 2. Create the order record in database (in PENDING_PAYMENT status)
-      const orderRes = await fetch('/api/checkout/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName: formData.fullName,
-          customerEmail: formData.email,
-          customerPhone: formData.phone,
-          shippingAddress: {
-            fullName: formData.fullName,
-            phone: formData.phone,
-            addressLine1: formData.addressLine1,
-            addressLine2: formData.addressLine2,
-            city: formData.city,
-            state: formData.state,
-            zipCode: formData.zipCode,
-            country: 'US',
-          },
-          items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
-          couponCode: appliedCoupon?.code,
-          paymentMethod: 'STRIPE',
-          paymentIntentId: clientSecret.includes('_secret') ? clientSecret.split('_secret')[0] : clientSecret,
-        }),
-      });
-
-      const orderData = await orderRes.json();
-      if (!orderRes.ok || !orderData.success) {
-        throw new Error(orderData.error || 'Failed to create order reference.');
-      }
-
-      const activeOrderNumber = orderData.orderNumber;
       const currentPiId = clientSecret.includes('_secret') ? clientSecret.split('_secret')[0] : clientSecret;
 
-      // 3. Confirm Payment with Stripe API
+      // 2. Confirm Payment directly with Stripe API
       const result = await stripe.confirmPayment({
         elements,
         clientSecret,
         confirmParams: {
-          return_url: `${window.location.origin}/checkout/success?orderNumber=${activeOrderNumber}&payment_intent_id=${currentPiId}`,
+          return_url: `${window.location.origin}/checkout/success?payment_intent_id=${currentPiId}`,
           payment_method_data: {
             billing_details: {
               name: formData.fullName,
@@ -130,39 +99,51 @@ function InnerStripeForm({
       });
 
       if (result.error) {
-        // Payment failed or declined by issuing bank
+        // Payment failed or was declined by issuing bank - DO NOT CREATE ORDER
         console.error('[Stripe Payment Failed]:', result.error);
-        const msg = result.error.message || 'Payment authorization failed. Your card has not been charged.';
+        const msg = result.error.message || 'Payment authorization was declined by your issuing bank. No funds have been charged.';
         setLocalError(msg);
         onError(msg);
         setIsPaying(false);
+        window.location.href = `/checkout/failed?reason=${encodeURIComponent(msg)}`;
         return;
       }
 
-      // 4. Payment succeeded on Stripe!
+      // 3. ONLY WHEN Payment Succeeded: Create the PAID & CONFIRMED order in MySQL
       const paymentIntent = result.paymentIntent;
       if (paymentIntent && paymentIntent.status === 'succeeded') {
-        // Server-side verification and confirmation
-        const confirmRes = await fetch('/api/payments/confirm', {
+        const orderRes = await fetch('/api/checkout/create-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            orderNumber: activeOrderNumber,
-            provider: 'STRIPE',
-            providerPaymentId: paymentIntent.id,
-            details: {
-              brand: paymentIntent.payment_method_types?.[0] || 'card',
-              payerEmail: formData.email,
+            customerName: formData.fullName,
+            customerEmail: formData.email,
+            customerPhone: formData.phone,
+            shippingAddress: {
+              fullName: formData.fullName,
+              phone: formData.phone,
+              addressLine1: formData.addressLine1,
+              addressLine2: formData.addressLine2,
+              city: formData.city,
+              state: formData.state,
+              zipCode: formData.zipCode,
+              country: 'US',
             },
+            items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+            couponCode: appliedCoupon?.code,
+            paymentMethod: 'STRIPE',
+            paymentIntentId: paymentIntent.id,
           }),
         });
 
-        const confirmData = await confirmRes.json();
-        if (!confirmRes.ok || !confirmData.success) {
-          console.warn('[Confirm Warning]:', confirmData.error);
+        const orderData = await orderRes.json();
+        if (!orderRes.ok || !orderData.success) {
+          throw new Error(orderData.error || 'Payment succeeded, but failed to record order reference. Please contact concierge.');
         }
 
-        // Track purchase event
+        const activeOrderNumber = orderData.orderNumber;
+
+        // Track purchase analytics event
         AnalyticsEvents.purchase({
           orderNumber: activeOrderNumber,
           totalAmount,
@@ -175,7 +156,11 @@ function InnerStripeForm({
         clearCart();
         onSuccess(activeOrderNumber);
       } else {
-        throw new Error(`Payment status: ${paymentIntent?.status || 'incomplete'}. Please try again.`);
+        const statusMsg = `Payment status: ${paymentIntent?.status || 'incomplete'}. Funds were not captured.`;
+        setLocalError(statusMsg);
+        onError(statusMsg);
+        setIsPaying(false);
+        window.location.href = `/checkout/failed?reason=${encodeURIComponent(statusMsg)}`;
       }
     } catch (err: any) {
       console.error('Checkout processing error:', err);

@@ -161,6 +161,45 @@ export class PaymentService {
   }
 
   /**
+   * Retrieve and verify current status of a Stripe PaymentIntent directly from Stripe API
+   */
+  static async getPaymentIntentStatus(paymentIntentId: string) {
+    if (!stripeSecretKey || stripeSecretKey.includes('mock') || !stripeSecretKey.startsWith('sk_')) {
+      return {
+        id: paymentIntentId,
+        status: 'succeeded',
+        succeeded: true,
+        amount: 0,
+        currency: 'usd',
+        lastPaymentError: null,
+        simulated: true,
+      };
+    }
+
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      return {
+        id: paymentIntent.id,
+        status: paymentIntent.status,
+        succeeded: paymentIntent.status === 'succeeded',
+        amount: paymentIntent.amount,
+        currency: paymentIntent.currency,
+        lastPaymentError: paymentIntent.last_payment_error?.message || null,
+        metadata: paymentIntent.metadata,
+        paymentMethodType: paymentIntent.payment_method_types?.[0] || 'card',
+      };
+    } catch (err: any) {
+      console.error('[Stripe getPaymentIntentStatus Error]:', err.message);
+      return {
+        id: paymentIntentId,
+        status: 'failed',
+        succeeded: false,
+        lastPaymentError: err.message,
+      };
+    }
+  }
+
+  /**
    * Verify and confirm a PaymentIntent directly with Stripe API
    */
   static async verifyAndConfirmStripePayment(paymentIntentId: string, expectedOrderNumber: string) {
@@ -174,6 +213,7 @@ export class PaymentService {
 
       if (paymentIntent.status !== 'succeeded') {
         throw new Error(
+          paymentIntent.last_payment_error?.message ||
           `Payment not completed on Stripe. Current status: ${paymentIntent.status}. Funds have not been captured.`
         );
       }

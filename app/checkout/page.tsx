@@ -219,6 +219,7 @@ export default function CheckoutPage() {
     setIsProcessing(true);
 
     try {
+      const paypalTxId = `paypal_${Date.now()}`;
       const res = await fetch('/api/checkout/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -239,31 +240,13 @@ export default function CheckoutPage() {
           items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
           couponCode: appliedCoupon?.code,
           paymentMethod: 'PAYPAL',
+          paypalOrderId: paypalTxId,
         }),
       });
 
       const orderData = await res.json();
       if (!res.ok || !orderData.success) {
-        throw new Error(orderData.error || 'Failed to initialize PayPal order.');
-      }
-
-      // Confirm PayPal order
-      const confirmRes = await fetch('/api/payments/confirm', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderNumber: orderData.orderNumber,
-          provider: 'PAYPAL',
-          providerPaymentId: orderData.paypal?.orderId || `paypal_${Date.now()}`,
-          details: {
-            payerEmail: formData.email,
-          },
-        }),
-      });
-
-      const confirmData = await confirmRes.json();
-      if (!confirmRes.ok || !confirmData.success) {
-        throw new Error(confirmData.error || 'PayPal verification failed.');
+        throw new Error(orderData.error || 'Failed to process PayPal order.');
       }
 
       AnalyticsEvents.purchase({
