@@ -410,7 +410,7 @@ export default function AdminProductsPage() {
             {activeEditorTab === 'core' && (
               <div className="space-y-5 animate-in fade-in">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
+                  <div className="md:col-span-2">
                     <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
                       Product / Formulation Name *
                     </label>
@@ -418,23 +418,17 @@ export default function AdminProductsPage() {
                       type="text"
                       required
                       value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      onChange={(e) => {
+                        const newName = e.target.value;
+                        const autoSlug = newName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+                        setFormData({
+                          ...formData,
+                          name: newName,
+                          slug: isCreating || !formData.slug ? autoSlug : formData.slug,
+                        });
+                      }}
                       placeholder="e.g. S3X COPHEE™"
                       className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-serif-luxury font-bold"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
-                      URL Slug *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.slug}
-                      onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                      placeholder="e.g. s3x-cophee"
-                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
                     />
                   </div>
 
