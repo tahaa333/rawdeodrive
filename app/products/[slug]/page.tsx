@@ -175,10 +175,19 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const ogImage = p.imageUrl || p.images?.[0]?.url || '/assets/images/s3x-cophee.png';
   const effectivePrice = String(p.salePrice || p.price || '48.00');
 
+  // Format comma-separated keywords with proper standard spacing
+  const formattedKeywords = p.metaKeywords
+    ? p.metaKeywords
+        .split(',')
+        .map((k: string) => k.trim())
+        .filter(Boolean)
+        .join(', ')
+    : undefined;
+
   return {
     title,
     description,
-    keywords: p.metaKeywords ? p.metaKeywords.split(',').map((k: string) => k.trim()) : undefined,
+    keywords: formattedKeywords,
     alternates: {
       canonical: url,
     },
@@ -207,6 +216,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       'product:price:amount': effectivePrice,
       'product:price:currency': 'USD',
       'product:availability': (p.stockQuantity ?? 0) > 0 ? 'in stock' : 'preorder',
+      ...(formattedKeywords
+        ? {
+            keywords: formattedKeywords,
+            'og:keywords': formattedKeywords,
+            'product:brand': 'RAWdeoDRIVE™',
+          }
+        : {}),
     },
   };
 }
@@ -225,6 +241,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const fullImageUrl = primaryImage.startsWith('http') ? primaryImage : `https://rawdeodrive.com${primaryImage}`;
   const effectivePrice = product.salePrice || product.price;
 
+  // Format clean keyword string for Schema.org Structured Data
+  const schemaKeywords = product.metaKeywords
+    ? product.metaKeywords
+        .split(',')
+        .map((k: string) => k.trim())
+        .filter(Boolean)
+        .join(', ')
+    : undefined;
+
   // Schema.org Product structured data
   const jsonLd = {
     '@context': 'https://schema.org/',
@@ -233,6 +258,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     image: [fullImageUrl],
     description: product.seoDescription || product.shortDescription || product.description,
     sku: product.sku,
+    category: product.categoryName || 'Luxury Formulation',
+    keywords: schemaKeywords || undefined,
     brand: {
       '@type': 'Brand',
       name: 'RAWdeoDRIVE™',

@@ -43,10 +43,18 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const url = post.canonicalUrl || `https://rawdeodrive.com/blog/${post.slug}`;
   const ogImage = post.ogImage || post.heroBanner || '/assets/images/s3x-hero.jpg';
 
+  const formattedKeywords = post.metaKeywords
+    ? post.metaKeywords
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean)
+        .join(', ')
+    : undefined;
+
   return {
     title,
     description,
-    keywords: post.metaKeywords ? post.metaKeywords.split(',').map((k) => k.trim()) : undefined,
+    keywords: formattedKeywords,
     alternates: {
       canonical: url,
     },
@@ -74,6 +82,15 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       description,
       images: [ogImage],
     },
+    other: {
+      ...(formattedKeywords
+        ? {
+            keywords: formattedKeywords,
+            'article:tag': formattedKeywords,
+            'news_keywords': formattedKeywords,
+          }
+        : {}),
+    },
   };
 }
 
@@ -94,6 +111,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     year: 'numeric',
   });
 
+  const schemaKeywords = post.metaKeywords
+    ? post.metaKeywords
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean)
+        .join(', ')
+    : undefined;
+
   // Schema.org Article / BlogPosting Structured Data
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -104,6 +129,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     },
     headline: post.title,
     description: post.excerpt,
+    articleSection: post.category || 'Editorial',
+    keywords: schemaKeywords || undefined,
     image: [post.heroBanner || 'https://rawdeodrive.com/assets/images/s3x-hero.jpg'],
     datePublished: post.publishedAt,
     dateModified: post.updatedAt || post.publishedAt,
