@@ -25,6 +25,10 @@ import {
   ArrowUp,
   ArrowDown,
   Sparkles,
+  Globe,
+  Lock,
+  Unlock,
+  Share2,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 
@@ -35,7 +39,8 @@ export default function AdminProductsPage() {
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [activeEditorTab, setActiveEditorTab] = useState<'core' | 'images' | 'formulation' | 'experience' | 'ritual' | 'lab'>('core');
+  const [activeEditorTab, setActiveEditorTab] = useState<'core' | 'images' | 'formulation' | 'experience' | 'ritual' | 'lab' | 'seo'>('core');
+  const [slugLocked, setSlugLocked] = useState(true);
 
   // Drag-and-drop & priority ordering state
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -68,6 +73,9 @@ export default function AdminProductsPage() {
     batchNumber: '',
     labSummary: '',
     labPdfUrl: '',
+    seoTitle: '',
+    seoDescription: '',
+    metaKeywords: '',
   });
 
   const fetchProducts = async () => {
@@ -167,6 +175,7 @@ export default function AdminProductsPage() {
     setEditingProduct(prod);
     setIsCreating(false);
     setActiveEditorTab('core');
+    setSlugLocked(true);
 
     const img1 = prod.imageUrl || prod.images?.[0]?.url || '';
     const img2 = prod.image2Url || prod.images?.[1]?.url || '';
@@ -181,6 +190,9 @@ export default function AdminProductsPage() {
       batchNumber: prod.batchNumber || `RDD-${(prod.slug || 'LOT').toUpperCase().slice(0, 4)}-01`,
       labSummary: prod.labSummary || 'Third-party independent laboratory assayed for purity, heavy metals, and active constituents.',
       labPdfUrl: prod.labPdfUrl || '/lab-reports',
+      seoTitle: prod.seoTitle || `${prod.name} | RAWdeoDRIVE™ Luxury Formulation`,
+      seoDescription: prod.seoDescription || prod.shortDescription || '',
+      metaKeywords: prod.metaKeywords || '',
     });
   };
 
@@ -188,6 +200,7 @@ export default function AdminProductsPage() {
     setEditingProduct(null);
     setIsCreating(true);
     setActiveEditorTab('core');
+    setSlugLocked(false);
     setFormData({
       name: '',
       slug: '',
@@ -214,7 +227,25 @@ export default function AdminProductsPage() {
       batchNumber: 'RDD-LOT-2026-01',
       labSummary: 'Third-party HPLC tested for heavy metals, pesticides, and residual solvents. Zero detectable contaminants.',
       labPdfUrl: '/lab-reports',
+      seoTitle: '',
+      seoDescription: '',
+      metaKeywords: '',
     });
+  };
+
+  // Helper to auto-derive SEO fields from current product inputs
+  const handleAutoGenerateSEO = () => {
+    const cleanName = (formData.name || 'Luxury Formulation').trim();
+    const cleanSlug = formData.slug || cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const cleanExcerpt = formData.shortDescription || `${cleanName} is an artisanal luxury formulation crafted for pure vitality, clean botanicals, and high-vibration living by RAWdeoDRIVE.`;
+    
+    setFormData((prev: any) => ({
+      ...prev,
+      slug: prev.slug || cleanSlug,
+      seoTitle: `${cleanName} | RAWdeoDRIVE™ Luxury Formulation`,
+      seoDescription: cleanExcerpt.length > 160 ? cleanExcerpt.slice(0, 157) + '...' : cleanExcerpt,
+      metaKeywords: `${cleanName.toLowerCase().replace(/™/g, '')}, ${cleanSlug}, rawdeodrive, luxury adaptogens, caffeine free, organic botanicals, wellness elixir`,
+    }));
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -357,6 +388,7 @@ export default function AdminProductsPage() {
               { id: 'experience', label: '4. Experience & Benefits' },
               { id: 'ritual', label: '5. Ritual & Preparation' },
               { id: 'lab', label: '6. Lab Tests & COA' },
+              { id: 'seo', label: '7. Advanced Google SEO & SERP' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -857,6 +889,163 @@ export default function AdminProductsPage() {
                     </div>
                     <p className="text-[11px] text-zinc-500 mt-1">
                       Provide a direct link to the Certificate of Analysis PDF or document. When clicked by customers on the product page, it will open this exact COA report.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= TAB 7: ADVANCED GOOGLE SEO & SERP SIMULATOR ================= */}
+            {activeEditorTab === 'seo' && (
+              <div className="space-y-6 animate-in fade-in">
+                {/* Live Google Search Result Simulator */}
+                <div className="p-5 bg-white text-zinc-900 rounded-lg border border-zinc-300 shadow-md space-y-1.5 font-sans">
+                  <div className="flex items-center justify-between text-xs text-zinc-500 mb-1">
+                    <div className="flex items-center space-x-1.5">
+                      <Globe className="w-3.5 h-3.5 text-blue-600" />
+                      <span className="font-semibold text-zinc-700">Google Search Result Simulator (Desktop & Mobile)</span>
+                    </div>
+                    <span className="px-2 py-0.5 bg-zinc-100 text-zinc-600 rounded text-[10px] font-mono">Storefront Product Page</span>
+                  </div>
+
+                  <div className="text-[12px] text-[#202124] flex items-center space-x-1">
+                    <span>https://rawdeodrive.com</span>
+                    <span className="text-zinc-400">› products › {formData.slug || 'product-slug'}</span>
+                  </div>
+
+                  <h3 className="text-base sm:text-lg text-[#1a0dab] hover:underline font-medium line-clamp-1 cursor-pointer">
+                    {formData.seoTitle || (formData.name ? `${formData.name} | RAWdeoDRIVE™ Luxury Formulation` : 'RAWdeoDRIVE™ Luxury Formulation')}
+                  </h3>
+
+                  {/* Google Rich Product Snippet Bar */}
+                  <div className="flex items-center space-x-3 text-[11px] text-[#4d5156] font-mono py-0.5">
+                    <span className="text-amber-600 font-bold">★ 4.9 (128 reviews)</span>
+                    <span>·</span>
+                    <span className="text-emerald-700 font-bold">${parseFloat(formData.salePrice || formData.price || 48).toFixed(2)}</span>
+                    <span>·</span>
+                    <span className="text-emerald-700 font-medium">{formData.stockQuantity > 0 ? 'In stock' : 'Pre-order'}</span>
+                  </div>
+
+                  <p className="text-xs text-[#4d5156] line-clamp-2 leading-relaxed font-light">
+                    {formData.seoDescription || formData.shortDescription || 'Experience luxury botanical formulations and clean wellness elixirs crafted for full-body vitality and pure presence by RAWdeoDRIVE.'}
+                  </p>
+                </div>
+
+                {/* AI / Smart SEO Assistant Quick Auto-Fill */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-zinc-950 border border-amber-500/30 rounded-lg">
+                  <div>
+                    <div className="flex items-center space-x-2">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                        Smart SEO Assistant
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-zinc-400 font-light mt-0.5 block">
+                      Auto-derive high-ranking Meta Title, Meta Description, and Search Keywords based on formulation name, category, and botanicals.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAutoGenerateSEO}
+                    className="px-4 py-2 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-300 text-xs font-mono font-bold rounded flex items-center justify-center space-x-1.5 transition-all flex-shrink-0"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Auto-Generate Optimal SEO</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5">
+                  {/* URL Slug Input with Lock/Unlock Toggle */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 font-medium">
+                        Product URL Slug *
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setSlugLocked(!slugLocked)}
+                        className="text-[10px] text-amber-400 hover:underline flex items-center space-x-1 font-mono"
+                      >
+                        {slugLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                        <span>{slugLocked ? 'Slug Locked' : 'Slug Unlocked (Editable)'}</span>
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500 font-mono select-none">
+                        /products/
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        disabled={slugLocked}
+                        value={formData.slug}
+                        onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') })}
+                        className="w-full bg-zinc-950 border border-zinc-700 rounded pl-24 pr-3.5 py-2.5 text-xs text-amber-300 font-mono disabled:opacity-60 focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                    <p className="text-[10px] text-zinc-500 mt-1 font-mono">
+                      Canonical Storefront URL: https://rawdeodrive.com/products/{formData.slug || 'product-slug'}
+                    </p>
+                  </div>
+
+                  {/* Meta Title */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 font-medium">
+                        Meta Title (Google SEO Headline)
+                      </label>
+                      <span className={`text-[10px] font-mono ${(formData.seoTitle || '').length > 60 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                        {(formData.seoTitle || '').length} / 60 Chars (Optimal: 50–60)
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={formData.seoTitle || ''}
+                      onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
+                      placeholder={formData.name ? `${formData.name} | RAWdeoDRIVE™ Luxury Formulation` : 'Enter custom meta title'}
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-medium"
+                    />
+                    <p className="text-[10px] text-zinc-500 mt-1">
+                      Displayed as the primary clickable headline on Google Search, browser tabs, and social bookmarks.
+                    </p>
+                  </div>
+
+                  {/* Meta Description */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs uppercase tracking-wider text-zinc-400 font-medium">
+                        Meta Description (Google Search Snippet)
+                      </label>
+                      <span className={`text-[10px] font-mono ${(formData.seoDescription || '').length > 160 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                        {(formData.seoDescription || '').length} / 160 Chars (Optimal: 120–160)
+                      </span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={formData.seoDescription || ''}
+                      onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
+                      placeholder="Concise 120–160 character description displayed beneath the link in Google search results."
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded p-3 text-xs text-white focus:outline-none focus:border-amber-400 leading-relaxed"
+                    />
+                    <p className="text-[10px] text-zinc-500 mt-1">
+                      Summarizes the formulation to maximize click-through rate from search engines and social media shares.
+                    </p>
+                  </div>
+
+                  {/* Meta Keywords */}
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5 font-medium">
+                      Search Keywords & Tags (Comma-separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.metaKeywords || ''}
+                      onChange={(e) => setFormData({ ...formData, metaKeywords: e.target.value })}
+                      placeholder="caffeine free coffee, adaptogenic elixir, S3X cophee, maca root, ashwagandha, rawdeodrive"
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+                    />
+                    <p className="text-[10px] text-zinc-500 mt-1">
+                      Used by search engine crawlers, internal catalogue search indexing, and Schema.org semantic discovery.
                     </p>
                   </div>
                 </div>

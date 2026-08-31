@@ -23,6 +23,7 @@ export interface MockProduct {
   images: { id: string; url: string; altText: string; isThumbnail: boolean }[];
   seoTitle: string;
   seoDescription: string;
+  metaKeywords?: string;
 }
 
 export interface MockBlogPost {
@@ -129,6 +130,7 @@ class MemoryStore {
       ],
       seoTitle: 'S3X COPHEE™ | Caffeine-Free Sensual Elixir | RAWdeoDRIVE™',
       seoDescription: 'Experience S3X COPHEE by RAWdeoDRIVE™. A caffeine-free adaptogenic luxury instant blend crafted for sensual vitality, mood elevation, and pure pleasure.',
+      metaKeywords: 'caffeine free coffee, adaptogenic elixir, S3X cophee, sensual vitality, maca root, ashwagandha, luxury instant coffee, rawdeodrive',
     },
     {
       id: 'prod_primus_cophee_02',
@@ -158,6 +160,7 @@ class MemoryStore {
       ],
       seoTitle: 'PRIMUS COPHEE™ (SPC) | Supreme Performance Caffeine-Free Blend | RAWdeoDRIVE™',
       seoDescription: 'Discover PRIMUS COPHEE by RAWdeoDRIVE. Supreme cognitive performance, Cordyceps ATP power, and pure adaptogenic clarity.',
+      metaKeywords: 'primus cophee, supreme performance coffee, cordyceps coffee, shilajit elixir, lions mane focus, caffeine free energy, rawdeodrive',
     },
     {
       id: 'prod_face_oil_03',
@@ -186,6 +189,7 @@ class MemoryStore {
       ],
       seoTitle: 'RAW Radiance Face Oil™ | Luxury Botanical Skincare | RAWdeoDRIVE™',
       seoDescription: 'Luminescent botanical luxury face oil by RAWdeoDRIVE. Cold-pressed rare oils for supple, sculpted, radiant skin.',
+      metaKeywords: 'raw radiance face oil, luxury botanical skincare, organic face oil, cold pressed rosehip, jojoba elixir, luminous skin, rawdeodrive',
     },
     {
       id: 'prod_beard_oil_04',
@@ -213,6 +217,7 @@ class MemoryStore {
       ],
       seoTitle: 'RAW Nourish Beard & Jaw Elixir™ | RAWdeoDRIVE™',
       seoDescription: 'Luxury conditioning beard oil by RAWdeoDRIVE. Pure botanicals for softness, skin health, and subtle fragrance.',
+      metaKeywords: 'raw nourish beard oil, luxury beard elixir, argan beard oil, sandalwood beard grooming, natural mens skincare, rawdeodrive',
     },
   ];
 

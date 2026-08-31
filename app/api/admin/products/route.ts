@@ -93,6 +93,10 @@ export async function GET(req: NextRequest) {
           labSummary: lab?.summary || 'Third-party independent laboratory assayed for heavy metals, microbiological purity, and botanical active constituents.',
           labPdfUrl: lab?.filePath || '/lab-reports',
           labReports: p.labReports || [],
+          seoTitle: p.seoTitle || `${p.name} | RAWdeoDRIVE™ Luxury Formulation`,
+          seoDescription: p.seoDescription || p.shortDescription || '',
+          metaKeywords: p.metaKeywords || '',
+          canonicalUrl: `https://rawdeodrive.com/products/${p.slug}`,
         };
       }),
     });
@@ -140,6 +144,9 @@ export async function POST(req: NextRequest) {
       batchNumber,
       labSummary,
       labPdfUrl,
+      seoTitle,
+      seoDescription,
+      metaKeywords,
     } = body;
 
     if (!name || !slug || !sku || price === undefined) {
@@ -187,6 +194,9 @@ export async function POST(req: NextRequest) {
         lowStockThreshold: lowStockThreshold !== undefined ? parseInt(lowStockThreshold, 10) : 10,
         isPublished: isPublished !== undefined ? isPublished : true,
         isFeatured: isFeatured !== undefined ? isFeatured : false,
+        seoTitle: seoTitle || `${name} | RAWdeoDRIVE™ Luxury Formulation`,
+        seoDescription: seoDescription || shortDescription || '',
+        metaKeywords: metaKeywords || '',
         images: {
           create: imagesToCreate,
         },
@@ -263,6 +273,9 @@ export async function PUT(req: NextRequest) {
     if (data.usageInstructions !== undefined) updateData.usageInstructions = data.usageInstructions;
     if (data.warnings !== undefined) updateData.warnings = data.warnings;
     if (data.disclaimers !== undefined) updateData.disclaimers = data.disclaimers;
+    if (data.seoTitle !== undefined) updateData.seoTitle = data.seoTitle;
+    if (data.seoDescription !== undefined) updateData.seoDescription = data.seoDescription;
+    if (data.metaKeywords !== undefined) updateData.metaKeywords = data.metaKeywords;
 
     // Pricing & auto-calc discount
     let finalPrice = data.price !== undefined ? parseFloat(data.price) : undefined;
@@ -362,6 +375,9 @@ export async function PUT(req: NextRequest) {
           isPublished: updated.isPublished,
           isFeatured: updated.isFeatured,
           displayOrder: updated.displayOrder,
+          seoTitle: updated.seoTitle || '',
+          seoDescription: updated.seoDescription || '',
+          metaKeywords: updated.metaKeywords || '',
         };
       }
     }
