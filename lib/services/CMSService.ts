@@ -1,4 +1,5 @@
 import prisma from '@/lib/db/prisma';
+import dataCache from '@/lib/cache/dataCache';
 
 export interface HeroSlideData {
   id: string;
@@ -199,44 +200,46 @@ export class CMSService {
   // HERO SLIDES
   // ==========================================
   static async getHeroSlides(): Promise<HeroSlideData[]> {
-    try {
-      const slides = await prisma.heroSlide.findMany({
-        where: { isActive: true },
-        orderBy: { displayOrder: 'asc' },
-      });
-
-      if (slides.length > 0) {
-        return slides.map((s) => ({
-          id: s.id,
-          title: s.title,
-          subtitle: s.subtitle,
-          tagline: s.tagline,
-          description: s.description,
-          imageUrl: s.imageUrl,
-          mobileImgUrl: s.mobileImgUrl,
-          ctaText: s.ctaText,
-          ctaUrl: s.ctaUrl,
-          secondaryCtaText: s.secondaryCtaText,
-          secondaryCtaUrl: s.secondaryCtaUrl,
-          displayOrder: s.displayOrder,
-          isActive: s.isActive,
-        }));
-      }
-
-      // Auto-bootstrap defaults to MySQL if table is empty
-      for (const defaultSlide of DEFAULT_HERO_SLIDES) {
-        await prisma.heroSlide.upsert({
-          where: { id: defaultSlide.id },
-          update: defaultSlide,
-          create: defaultSlide,
+    return await dataCache.getOrFetch('cms_hero_slides_published', async () => {
+      try {
+        const slides = await prisma.heroSlide.findMany({
+          where: { isActive: true },
+          orderBy: { displayOrder: 'asc' },
         });
-      }
 
-      return DEFAULT_HERO_SLIDES;
-    } catch (err) {
-      console.warn('[CMSService] HeroSlides query failed, returning defaults:', err);
-      return DEFAULT_HERO_SLIDES;
-    }
+        if (slides.length > 0) {
+          return slides.map((s) => ({
+            id: s.id,
+            title: s.title,
+            subtitle: s.subtitle,
+            tagline: s.tagline,
+            description: s.description,
+            imageUrl: s.imageUrl,
+            mobileImgUrl: s.mobileImgUrl,
+            ctaText: s.ctaText,
+            ctaUrl: s.ctaUrl,
+            secondaryCtaText: s.secondaryCtaText,
+            secondaryCtaUrl: s.secondaryCtaUrl,
+            displayOrder: s.displayOrder,
+            isActive: s.isActive,
+          }));
+        }
+
+        // Auto-bootstrap defaults to MySQL if table is empty
+        for (const defaultSlide of DEFAULT_HERO_SLIDES) {
+          await prisma.heroSlide.upsert({
+            where: { id: defaultSlide.id },
+            update: defaultSlide,
+            create: defaultSlide,
+          });
+        }
+
+        return DEFAULT_HERO_SLIDES;
+      } catch (err) {
+        console.warn('[CMSService] HeroSlides query failed, returning defaults:', err);
+        return DEFAULT_HERO_SLIDES;
+      }
+    }, 120 * 1000);
   }
 
   static async getAllHeroSlides(): Promise<HeroSlideData[]> {
@@ -280,6 +283,7 @@ export class CMSService {
   }
 
   static async saveHeroSlide(slideData: Partial<HeroSlideData> & { id?: string }) {
+    dataCache.invalidate('cms');
     const finalImageUrl = (slideData.imageUrl || '/assets/images/gold-logo.png').trim();
 
     if (slideData.id) {
@@ -288,7 +292,7 @@ export class CMSService {
       });
 
       if (existing) {
-        return await prisma.heroSlide.update({
+        const result = await prisma.heroSlide.update({
           where: { id: slideData.id },
           data: {
             title: slideData.title !== undefined ? slideData.title : existing.title,
@@ -305,10 +309,12 @@ export class CMSService {
             isActive: slideData.isActive !== undefined ? Boolean(slideData.isActive) : existing.isActive,
           },
         });
+        dataCache.invalidate('cms');
+        return result;
       }
     }
 
-    return await prisma.heroSlide.create({
+    const result = await prisma.heroSlide.create({
       data: {
         ...(slideData.id ? { id: slideData.id } : {}),
         title: slideData.title || 'RAWdeoDRIVE™',
@@ -325,9 +331,12 @@ export class CMSService {
         isActive: slideData.isActive !== undefined ? Boolean(slideData.isActive) : true,
       },
     });
+    dataCache.invalidate('cms');
+    return result;
   }
 
   static async deleteHeroSlide(id: string) {
+    dataCache.invalidate('cms');
     return await prisma.heroSlide.delete({
       where: { id },
     });
@@ -337,30 +346,32 @@ export class CMSService {
   // TESTIMONIALS
   // ==========================================
   static async getTestimonials(): Promise<TestimonialData[]> {
-    try {
-      const items = await prisma.testimonial.findMany({
-        where: { isPublished: true },
-        orderBy: { displayOrder: 'asc' },
-      });
-
-      if (items.length > 0) {
-        return items;
-      }
-
-      // Bootstrap default testimonials
-      for (const item of DEFAULT_TESTIMONIALS) {
-        await prisma.testimonial.upsert({
-          where: { id: item.id },
-          update: item,
-          create: item,
+    return await dataCache.getOrFetch('cms_testimonials_published', async () => {
+      try {
+        const items = await prisma.testimonial.findMany({
+          where: { isPublished: true },
+          orderBy: { displayOrder: 'asc' },
         });
-      }
 
-      return DEFAULT_TESTIMONIALS;
-    } catch (err) {
-      console.warn('[CMSService] Testimonials query failed, returning defaults:', err);
-      return DEFAULT_TESTIMONIALS;
-    }
+        if (items.length > 0) {
+          return items;
+        }
+
+        // Bootstrap default testimonials
+        for (const item of DEFAULT_TESTIMONIALS) {
+          await prisma.testimonial.upsert({
+            where: { id: item.id },
+            update: item,
+            create: item,
+          });
+        }
+
+        return DEFAULT_TESTIMONIALS;
+      } catch (err) {
+        console.warn('[CMSService] Testimonials query failed, returning defaults:', err);
+        return DEFAULT_TESTIMONIALS;
+      }
+    }, 120 * 1000);
   }
 
   static async getAllTestimonials(): Promise<TestimonialData[]> {
@@ -390,12 +401,13 @@ export class CMSService {
   }
 
   static async saveTestimonial(data: Partial<TestimonialData> & { id?: string }) {
+    dataCache.invalidate('cms');
     if (data.id) {
       const existing = await prisma.testimonial.findUnique({
         where: { id: data.id },
       });
       if (existing) {
-        return await prisma.testimonial.update({
+        const result = await prisma.testimonial.update({
           where: { id: data.id },
           data: {
             clientName: data.clientName !== undefined ? data.clientName : existing.clientName,
@@ -410,10 +422,12 @@ export class CMSService {
             displayOrder: data.displayOrder !== undefined ? Number(data.displayOrder) : existing.displayOrder,
           },
         });
+        dataCache.invalidate('cms');
+        return result;
       }
     }
 
-    return await prisma.testimonial.create({
+    const result = await prisma.testimonial.create({
       data: {
         clientName: data.clientName || 'Verified Client',
         clientRole: data.clientRole || 'Verified Connoisseur',
@@ -427,9 +441,12 @@ export class CMSService {
         displayOrder: data.displayOrder !== undefined ? Number(data.displayOrder) : 0,
       },
     });
+    dataCache.invalidate('cms');
+    return result;
   }
 
   static async deleteTestimonial(id: string) {
+    dataCache.invalidate('cms');
     return await prisma.testimonial.delete({
       where: { id },
     });
@@ -439,30 +456,32 @@ export class CMSService {
   // FAQS
   // ==========================================
   static async getFAQs(): Promise<FAQData[]> {
-    try {
-      const items = await prisma.fAQ.findMany({
-        where: { isPublished: true },
-        orderBy: { displayOrder: 'asc' },
-      });
-
-      if (items.length > 0) {
-        return items;
-      }
-
-      // Bootstrap default FAQs
-      for (const item of DEFAULT_FAQS) {
-        await prisma.fAQ.upsert({
-          where: { id: item.id },
-          update: item,
-          create: item,
+    return await dataCache.getOrFetch('cms_faqs_published', async () => {
+      try {
+        const items = await prisma.fAQ.findMany({
+          where: { isPublished: true },
+          orderBy: { displayOrder: 'asc' },
         });
-      }
 
-      return DEFAULT_FAQS;
-    } catch (err) {
-      console.warn('[CMSService] FAQs query failed, returning defaults:', err);
-      return DEFAULT_FAQS;
-    }
+        if (items.length > 0) {
+          return items;
+        }
+
+        // Bootstrap default FAQs
+        for (const item of DEFAULT_FAQS) {
+          await prisma.fAQ.upsert({
+            where: { id: item.id },
+            update: item,
+            create: item,
+          });
+        }
+
+        return DEFAULT_FAQS;
+      } catch (err) {
+        console.warn('[CMSService] FAQs query failed, returning defaults:', err);
+        return DEFAULT_FAQS;
+      }
+    }, 120 * 1000);
   }
 
   static async getAllFAQs(): Promise<FAQData[]> {
@@ -492,12 +511,13 @@ export class CMSService {
   }
 
   static async saveFAQ(data: Partial<FAQData> & { id?: string }) {
+    dataCache.invalidate('cms');
     if (data.id) {
       const existing = await prisma.fAQ.findUnique({
         where: { id: data.id },
       });
       if (existing) {
-        return await prisma.fAQ.update({
+        const result = await prisma.fAQ.update({
           where: { id: data.id },
           data: {
             question: data.question !== undefined ? data.question : existing.question,
@@ -507,10 +527,12 @@ export class CMSService {
             isPublished: data.isPublished !== undefined ? Boolean(data.isPublished) : existing.isPublished,
           },
         });
+        dataCache.invalidate('cms');
+        return result;
       }
     }
 
-    return await prisma.fAQ.create({
+    const result = await prisma.fAQ.create({
       data: {
         question: data.question || 'Frequently Asked Question',
         answer: data.answer || '',
@@ -519,9 +541,12 @@ export class CMSService {
         isPublished: data.isPublished !== undefined ? Boolean(data.isPublished) : true,
       },
     });
+    dataCache.invalidate('cms');
+    return result;
   }
 
   static async deleteFAQ(id: string) {
+    dataCache.invalidate('cms');
     return await prisma.fAQ.delete({
       where: { id },
     });
@@ -531,20 +556,22 @@ export class CMSService {
   // CMS PAGES
   // ==========================================
   static async getPage(slug: string) {
-    try {
-      const page = await prisma.cMSPage.findUnique({
-        where: { slug },
-        include: { sections: { orderBy: { displayOrder: 'asc' } } },
-      });
-      if (page) return page;
-    } catch {}
+    return await dataCache.getOrFetch(`cms_page_${slug}`, async () => {
+      try {
+        const page = await prisma.cMSPage.findUnique({
+          where: { slug },
+          include: { sections: { orderBy: { displayOrder: 'asc' } } },
+        });
+        if (page) return page;
+      } catch {}
 
-    return {
-      slug,
-      title: slug.toUpperCase().replace(/-/g, ' '),
-      content: '',
-      sections: [],
-    };
+      return {
+        slug,
+        title: slug.toUpperCase().replace(/-/g, ' '),
+        content: '',
+        sections: [],
+      };
+    }, 120 * 1000);
   }
 }
 

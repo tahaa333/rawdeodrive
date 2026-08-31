@@ -1,9 +1,10 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
 import AuditService from '@/lib/services/AuditService';
 import AuthService from '@/lib/services/AuthService';
 import { revalidatePath } from 'next/cache';
+import dataCache from '@/lib/cache/dataCache';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,6 +50,11 @@ export async function POST(req: NextRequest) {
       });
       mockStore.products.sort((a, b) => ((a as any).displayOrder || 0) - ((b as any).displayOrder || 0));
     }
+
+    // Invalidate caches
+    dataCache.invalidate('product');
+    dataCache.invalidate('published_shop');
+    dataCache.invalidate('home_featured');
 
     // 3. Revalidate Paths
     try {

@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import './globals.css';
 import { CartProvider } from '@/lib/cart/CartContext';
@@ -6,6 +7,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { AccessibilityMenu } from '@/components/accessibility/AccessibilityMenu';
+import TopLoader from '@/components/layout/TopLoader';
 import { generateOrganizationSchema } from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
@@ -113,6 +115,9 @@ export default function RootLayout({
       </head>
       <body className="bg-[#050505] dark:bg-[#050505] text-[#18130E] dark:text-white min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-black">
         <ThemeProvider>
+          <Suspense fallback={null}>
+            <TopLoader />
+          </Suspense>
           <CartProvider>
             <Navbar />
             <CartDrawer />

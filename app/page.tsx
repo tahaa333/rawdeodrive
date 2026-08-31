@@ -13,46 +13,44 @@ import CMSService from '@/lib/services/CMSService';
 import BlogService from '@/lib/services/BlogService';
 import prisma from '@/lib/db/prisma';
 import mockStore from '@/lib/db/mockStore';
+import dataCache from '@/lib/cache/dataCache';
 
 // Dynamic server-side rendering for up-to-date CMS & products
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function HomePage() {
-  // Fetch hero slides, testimonials, and FAQs from CMS
-  const heroSlides = await CMSService.getHeroSlides();
-  const testimonials = await CMSService.getTestimonials();
-  const faqs = await CMSService.getFAQs();
-  const blogs = await BlogService.getPublishedBlogs({ limit: 4 });
-
-  // Query live catalogue products directly from MySQL (Top 4 Priority Only)
-  let catalogueProducts: any[] = [];
-  try {
-    const dbProds = await prisma.product.findMany({
-      where: { isPublished: true },
-      include: { images: true, category: true },
-      orderBy: { displayOrder: 'asc' },
-    });
-    if (dbProds && dbProds.length > 0) {
-      catalogueProducts = dbProds.map((p) => ({
-        ...p,
-        price: Number(p.price),
-        salePrice: p.salePrice ? Number(p.salePrice) : null,
-        categoryName: p.category?.name || 'Luxury Formulation',
-      }));
-    } else {
-      catalogueProducts = mockStore.products
+  // Fetch hero slides, testimonials, FAQs, blogs, and products in parallel via fast cache
+  const [heroSlides, testimonials, faqs, blogs, catalogueProducts] = await Promise.all([
+    CMSService.getHeroSlides(),
+    CMSService.getTestimonials(),
+    CMSService.getFAQs(),
+    BlogService.getPublishedBlogs({ limit: 4 }),
+    dataCache.getOrFetch('home_featured_products', async () => {
+      try {
+        const dbProds = await prisma.product.findMany({
+          where: { isPublished: true },
+          include: { images: true, category: true },
+          orderBy: { displayOrder: 'asc' },
+          take: 4,
+        });
+        if (dbProds && dbProds.length > 0) {
+          return dbProds.map((p) => ({
+            ...p,
+            price: Number(p.price),
+            salePrice: p.salePrice ? Number(p.salePrice) : null,
+            categoryName: p.category?.name || 'Luxury Formulation',
+          }));
+        }
+      } catch (err) {
+        console.warn('[HomePage] Product query failed:', err);
+      }
+      return mockStore.products
         .filter((p) => p.isPublished !== false)
-        .sort((a, b) => ((a as any).displayOrder || 0) - ((b as any).displayOrder || 0));
-    }
-  } catch (err) {
-    catalogueProducts = mockStore.products
-      .filter((p) => p.isPublished !== false)
-      .sort((a, b) => ((a as any).displayOrder || 0) - ((b as any).displayOrder || 0));
-  }
-
-  // Strictly take top 4 priority formulations for the homepage storefront
-  catalogueProducts = catalogueProducts.slice(0, 4);
+        .sort((a, b) => ((a as any).displayOrder || 0) - ((b as any).displayOrder || 0))
+        .slice(0, 4);
+    }, 60 * 1000),
+  ]);
 
   return (
     <div className="relative flex flex-col w-full bg-[#050505] dark:bg-[#050505] bg-[#FAF4EB] text-[#18130E] dark:text-white overflow-hidden min-h-screen transition-colors duration-500">
@@ -193,9 +191,9 @@ export default async function HomePage() {
                   : 'grid grid-cols-2 lg:grid-cols-4 max-w-7xl mx-auto gap-3 sm:gap-6 lg:gap-8'
               }
             >
-              {catalogueProducts.map((product) => (
+              {catalogueProducts.map((product: any) => (
                 <div key={product.id} className={catalogueProducts.length === 1 ? 'w-full max-w-sm' : 'w-full'}>
-                  <ProductCard product={product} />
+                  <ProductCard product={product as any} />
                 </div>
               ))}
             </div>

@@ -1,5 +1,6 @@
 import prisma from '@/lib/db/prisma';
 import mockStore, { MockBlogPost } from '@/lib/db/mockStore';
+import dataCache from '@/lib/cache/dataCache';
 
 export interface BlogFilterOptions {
   limit?: number;
@@ -14,75 +15,78 @@ export class BlogService {
    */
   static async getPublishedBlogs(options: BlogFilterOptions = {}) {
     const { limit, category, search } = options;
+    const cacheKey = `blogs_published_${limit || 'all'}_${category || 'all'}_${search || 'none'}`;
 
-    try {
-      const whereClause: any = { isPublished: true };
+    return await dataCache.getOrFetch(cacheKey, async () => {
+      try {
+        const whereClause: any = { isPublished: true };
+
+        if (category && category !== 'all' && category !== 'All') {
+          whereClause.category = category;
+        }
+
+        if (search && search.trim()) {
+          const q = search.trim();
+          whereClause.OR = [
+            { title: { contains: q } },
+            { excerpt: { contains: q } },
+            { content: { contains: q } },
+            { category: { contains: q } },
+            { authorName: { contains: q } },
+          ];
+        }
+
+        const dbBlogs = await prisma.blogPost.findMany({
+          where: whereClause,
+          orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'asc' }, { publishedAt: 'desc' }],
+          take: limit ? Number(limit) : undefined,
+        });
+
+        if (dbBlogs && dbBlogs.length > 0) {
+          return dbBlogs.map((b) => ({
+            ...b,
+            images: Array.isArray(b.images) ? (b.images as string[]) : [],
+            publishedAt: b.publishedAt.toISOString(),
+            createdAt: b.createdAt.toISOString(),
+            updatedAt: b.updatedAt.toISOString(),
+          }));
+        }
+      } catch (err) {
+        console.error('[BlogService.getPublishedBlogs Error]:', err);
+      }
+
+      // Fallback to in-memory store if DB query returned 0 rows or errored
+      let filtered = mockStore.blogs.filter((b) => b.isPublished !== false);
 
       if (category && category !== 'all' && category !== 'All') {
-        whereClause.category = category;
+        filtered = filtered.filter((b) => b.category.toLowerCase() === category.toLowerCase());
       }
 
       if (search && search.trim()) {
-        const q = search.trim();
-        whereClause.OR = [
-          { title: { contains: q } },
-          { excerpt: { contains: q } },
-          { content: { contains: q } },
-          { category: { contains: q } },
-          { authorName: { contains: q } },
-        ];
+        const q = search.toLowerCase();
+        filtered = filtered.filter(
+          (b) =>
+            b.title.toLowerCase().includes(q) ||
+            b.excerpt.toLowerCase().includes(q) ||
+            b.content.toLowerCase().includes(q) ||
+            b.category.toLowerCase().includes(q) ||
+            b.authorName.toLowerCase().includes(q)
+        );
       }
 
-      const dbBlogs = await prisma.blogPost.findMany({
-        where: whereClause,
-        orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'asc' }, { publishedAt: 'desc' }],
-        take: limit ? Number(limit) : undefined,
+      filtered.sort((a, b) => {
+        if (a.isFeatured && !b.isFeatured) return -1;
+        if (!a.isFeatured && b.isFeatured) return 1;
+        if (a.displayOrder !== b.displayOrder) return a.displayOrder - b.displayOrder;
+        return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
       });
 
-      if (dbBlogs && dbBlogs.length > 0) {
-        return dbBlogs.map((b) => ({
-          ...b,
-          images: Array.isArray(b.images) ? (b.images as string[]) : [],
-          publishedAt: b.publishedAt.toISOString(),
-          createdAt: b.createdAt.toISOString(),
-          updatedAt: b.updatedAt.toISOString(),
-        }));
+      if (limit) {
+        return filtered.slice(0, limit);
       }
-    } catch (err) {
-      console.error('[BlogService.getPublishedBlogs Error]:', err);
-    }
 
-    // Fallback to in-memory store if DB query returned 0 rows or errored
-    let filtered = mockStore.blogs.filter((b) => b.isPublished !== false);
-
-    if (category && category !== 'all' && category !== 'All') {
-      filtered = filtered.filter((b) => b.category.toLowerCase() === category.toLowerCase());
-    }
-
-    if (search && search.trim()) {
-      const q = search.toLowerCase();
-      filtered = filtered.filter(
-        (b) =>
-          b.title.toLowerCase().includes(q) ||
-          b.excerpt.toLowerCase().includes(q) ||
-          b.content.toLowerCase().includes(q) ||
-          b.category.toLowerCase().includes(q) ||
-          b.authorName.toLowerCase().includes(q)
-      );
-    }
-
-    filtered.sort((a, b) => {
-      if (a.isFeatured && !b.isFeatured) return -1;
-      if (!a.isFeatured && b.isFeatured) return 1;
-      if (a.displayOrder !== b.displayOrder) return a.displayOrder - b.displayOrder;
-      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
-    });
-
-    if (limit) {
-      return filtered.slice(0, limit);
-    }
-
-    return filtered;
+      return filtered;
+    }, 60 * 1000);
   }
 
   /**
@@ -90,36 +94,39 @@ export class BlogService {
    */
   static async getBlogBySlug(slug: string, options: { publishedOnly?: boolean } = { publishedOnly: true }) {
     const { publishedOnly = true } = options;
+    const cacheKey = `blog_slug_${slug}_${publishedOnly ? 'pub' : 'all'}`;
 
-    try {
-      const whereClause: any = { slug };
-      if (publishedOnly) {
-        whereClause.isPublished = true;
+    return await dataCache.getOrFetch(cacheKey, async () => {
+      try {
+        const whereClause: any = { slug };
+        if (publishedOnly) {
+          whereClause.isPublished = true;
+        }
+
+        const post = await prisma.blogPost.findFirst({
+          where: whereClause,
+        });
+
+        if (post) {
+          return {
+            ...post,
+            images: Array.isArray(post.images) ? (post.images as string[]) : [],
+            publishedAt: post.publishedAt.toISOString(),
+            createdAt: post.createdAt.toISOString(),
+            updatedAt: post.updatedAt.toISOString(),
+          };
+        }
+      } catch (err) {
+        console.error('[BlogService.getBlogBySlug Error]:', err);
       }
 
-      const post = await prisma.blogPost.findFirst({
-        where: whereClause,
-      });
+      // Fallback in memory store
+      const fallback = mockStore.blogs.find(
+        (b) => b.slug === slug && (!publishedOnly || b.isPublished !== false)
+      );
 
-      if (post) {
-        return {
-          ...post,
-          images: Array.isArray(post.images) ? (post.images as string[]) : [],
-          publishedAt: post.publishedAt.toISOString(),
-          createdAt: post.createdAt.toISOString(),
-          updatedAt: post.updatedAt.toISOString(),
-        };
-      }
-    } catch (err) {
-      console.error('[BlogService.getBlogBySlug Error]:', err);
-    }
-
-    // Fallback in memory store
-    const fallback = mockStore.blogs.find(
-      (b) => b.slug === slug && (!publishedOnly || b.isPublished !== false)
-    );
-
-    return fallback || null;
+      return fallback || null;
+    }, 60 * 1000);
   }
 
   /**
@@ -151,6 +158,7 @@ export class BlogService {
    * Create a new Blog Post in MySQL database
    */
   static async createBlog(data: any) {
+    dataCache.invalidate('blog');
     const slug = (data.slug || data.title || '')
       .toLowerCase()
       .trim()
@@ -200,6 +208,7 @@ export class BlogService {
     };
 
     mockStore.blogs.unshift(itemToStore);
+    dataCache.invalidate('blog');
 
     if (created) {
       return {
@@ -218,6 +227,7 @@ export class BlogService {
    * Update an existing Blog Post in MySQL database
    */
   static async updateBlog(id: string, data: any) {
+    dataCache.invalidate('blog');
     const publishedAt = data.publishedAt ? new Date(data.publishedAt) : undefined;
 
     const updatePayload: any = {};
@@ -265,6 +275,8 @@ export class BlogService {
       };
     }
 
+    dataCache.invalidate('blog');
+
     if (updated) {
       return {
         ...updated,
@@ -282,6 +294,7 @@ export class BlogService {
    * Delete a Blog Post from MySQL database
    */
   static async deleteBlog(id: string) {
+    dataCache.invalidate('blog');
     try {
       await prisma.blogPost.delete({
         where: { id },
@@ -291,6 +304,7 @@ export class BlogService {
     }
 
     mockStore.blogs = mockStore.blogs.filter((b) => b.id !== id);
+    dataCache.invalidate('blog');
     return true;
   }
 }

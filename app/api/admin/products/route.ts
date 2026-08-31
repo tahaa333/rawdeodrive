@@ -4,6 +4,7 @@ import mockStore from '@/lib/db/mockStore';
 import AuditService from '@/lib/services/AuditService';
 import AuthService from '@/lib/services/AuthService';
 import { revalidatePath } from 'next/cache';
+import dataCache from '@/lib/cache/dataCache';
 
 export const dynamic = 'force-dynamic';
 
@@ -218,6 +219,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    dataCache.invalidate('product');
+    dataCache.invalidate('published_shop');
+    dataCache.invalidate('home_featured');
+
     try {
       revalidatePath('/');
       revalidatePath('/shop');
@@ -382,6 +387,10 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    dataCache.invalidate('product');
+    dataCache.invalidate('published_shop');
+    dataCache.invalidate('home_featured');
+
     try {
       revalidatePath('/');
       revalidatePath('/shop');
@@ -427,6 +436,10 @@ export async function DELETE(req: NextRequest) {
     const deleted = await prisma.product.delete({
       where: { id },
     });
+
+    dataCache.invalidate('product');
+    dataCache.invalidate('published_shop');
+    dataCache.invalidate('home_featured');
 
     try {
       revalidatePath('/');
