@@ -22,20 +22,35 @@ export async function POST(req: NextRequest) {
     // Update DB verification flag
     let user: any = null;
     try {
+      const session = await AuthService.getCustomerSession();
       if (channel === 'sms') {
-        const found = await prisma.user.findFirst({ where: { phone: cleanIdentifier } });
+        let found = await prisma.user.findFirst({ where: { phone: cleanIdentifier } });
+        if (!found && session?.userId) {
+          found = await prisma.user.findUnique({ where: { id: session.userId } });
+        }
         if (found) {
           user = await prisma.user.update({
             where: { id: found.id },
-            data: { phoneVerified: true, phoneVerifiedAt: new Date() },
+            data: {
+              phone: found.phone || cleanIdentifier,
+              phoneVerified: true,
+              phoneVerifiedAt: new Date(),
+            },
           });
         }
       } else {
-        const found = await prisma.user.findFirst({ where: { email: cleanIdentifier } });
+        let found = await prisma.user.findFirst({ where: { email: cleanIdentifier } });
+        if (!found && session?.userId) {
+          found = await prisma.user.findUnique({ where: { id: session.userId } });
+        }
         if (found) {
           user = await prisma.user.update({
             where: { id: found.id },
-            data: { emailVerified: true, emailVerifiedAt: new Date() },
+            data: {
+              email: found.email || cleanIdentifier,
+              emailVerified: true,
+              emailVerifiedAt: new Date(),
+            },
           });
         }
       }
@@ -46,7 +61,16 @@ export async function POST(req: NextRequest) {
     const response = NextResponse.json({
       success: true,
       message: 'Identity verified successfully.',
-      user: user ? { id: user.id, name: user.name, email: user.email } : undefined,
+      user: user
+        ? {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            emailVerified: user.emailVerified,
+            phoneVerified: user.phoneVerified,
+          }
+        : undefined,
     });
 
     // Issue customer session token if user exists

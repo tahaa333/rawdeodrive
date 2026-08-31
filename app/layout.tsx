@@ -51,10 +51,10 @@ export const metadata: Metadata = {
       'The greatest luxury is feeling faaabulous in your own body. Refinement over restriction. Savor our caffeine-free Cophee elixirs.',
     images: [
       {
-        url: '/assets/images/gold-wave.jpg',
+        url: '/assets/images/gold-logo.png',
         width: 1200,
         height: 630,
-        alt: 'RAWdeoDRIVE™ Luxury Brand Experience',
+        alt: 'RAWdeoDRIVE™ Creative Health Culture · The Art of Health',
       },
     ],
   },
@@ -62,11 +62,14 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'RAWdeoDRIVE™ | Creative Health Culture',
     description: 'The greatest luxury is feeling faaabulous in your own body. Savor our caffeine-free Cophee elixirs.',
-    images: ['/assets/images/gold-wave.jpg'],
+    images: ['/assets/images/gold-logo.png'],
   },
   icons: {
-    icon: '/assets/images/goldlogo.png',
-    apple: '/assets/images/goldlogo.png',
+    icon: [
+      { url: '/assets/images/logo.png', href: '/assets/images/logo.png' },
+    ],
+    shortcut: '/assets/images/logo.png',
+    apple: '/assets/images/logo.png',
   },
 };
 
@@ -80,6 +83,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" data-mode="dark" data-color="gold" data-font="default" data-font-size="normal">
       <head>
+        <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+        <link rel="shortcut icon" href="/assets/images/logo.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/assets/images/logo.png" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
